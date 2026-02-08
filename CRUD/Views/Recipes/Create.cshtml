@@ -60,7 +60,7 @@
             </div>
             <div class="flex-1">
                 <select asp-for="CountryId" asp-items="@ViewBag.Countries" class="form-input">
-                    <option>Select Country</option>
+                    <option value="">Select Country</option>
                 </select>
                 <span asp-validation-for="CountryId" class="text-red"></span>
             </div>
@@ -89,21 +89,21 @@
             <div class="w-25"></div>
             <div class="flex-1">
                 <button class="button button-green-back">Create</button>
+
+                <div asp-validation-summary="All" class="text-red"></div>
+                @if (ViewBag.Errors != null)
+                {
+                    <div class="text-red ml">
+                        <ul>
+                            @foreach (string error in ViewBag.Errors)
+                            {
+                                <li class="ml">@error</li>
+                            }
+                        </ul>
+                    </div>
+                }
             </div>
         </div>
-
-        <div asp-validation-summary="All" class="text-red"></div>
-        @* @if (ViewBag.Errors != null) *@
-        @* { *@
-        @*     <div class="text-red ml"> *@
-        @*         <ul> *@
-        @*             @foreach (string error in ViewBag.Errors) *@
-        @*             { *@
-        @*                 <li class="ml">@error</li> *@
-        @*             } *@
-        @*         </ul> *@
-        @*     </div> *@
-        @* } *@
     </form>
 </div>
 

@@ -104,20 +104,29 @@
                     Label = "Vegan",
                     SortByField = nameof(RecipeResponse.IsVegetarian)
                 })
+            <th>Options</th>
         </tr>
+
         </thead>
         <tbody>
-        @foreach (RecipeResponse property in Model)
+        @foreach (RecipeResponse recipe in Model)
         {
             <tr>
-                <td>@property.RecipeName</td>
-                <td>@property.AuthorMail</td>
-                <td>@property.PublishedOn?.ToString("dd MM yyyy")</td>
-                <td>@property.DaysSincePublished</td>
-                <td>@property.Difficulty</td>
-                <td>@property.CountryName</td>
-                <td>@property.Instructions</td>
-                <td>@property.IsVegetarian</td>
+                <td>@recipe.RecipeName</td>
+                <td>@recipe.AuthorMail</td>
+                <td>@recipe.PublishedOn?.ToString("dd MM yyyy")</td>
+                <td>@recipe.DaysSincePublished</td>
+                <td>@recipe.Difficulty</td>
+                <td>@recipe.CountryName</td>
+                <td>@recipe.Instructions</td>
+                <td>@recipe.IsVegetarian</td>
+                <td>
+                    <a asp-controller="Recipes"
+                       asp-action="Edit"
+                       asp-route-recipeId="@recipe.RecipeId">
+                        Edit
+                    </a>
+                </td>
             </tr>
         }
         </tbody>

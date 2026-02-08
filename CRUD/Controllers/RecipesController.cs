@@ -86,4 +86,46 @@ public class RecipesController : Controller
         var recipeResponse = _recipesService.AddRecipe(recipeAddRequest);
         return RedirectToAction("Index", "Recipes");
     }
+
+    [HttpGet]
+    [Route("[action]/{recipeId}")]
+    public IActionResult Edit(Guid recipeId)
+    {
+        var recipe = _recipesService.GetRecipeByRecipeId(recipeId);
+        if (recipe == null) return RedirectToAction("Index");
+        var personUpdateRequest = recipe.ToRecipeUpdateRequest();
+        ViewBag.Countries = _countriesService.GetAllCountries()
+            .Select(country => new SelectListItem
+            {
+                Text = country.CountryName,
+                Value = country.CountryId.ToString()
+            });
+
+        return View(personUpdateRequest);
+    }
+
+    [HttpPost]
+    [Route("[action]/{recipeId}")]
+    public IActionResult Edit(RecipeUpdateRequest recipeUpdateRequest)
+    {
+        var recipe = _recipesService.GetRecipeByRecipeId(recipeUpdateRequest.RecipeId);
+        if (recipe == null) return RedirectToAction("Index");
+
+        if (ModelState.IsValid)
+        {
+            var recipeResponse = _recipesService.UpdateRecipe(recipeUpdateRequest);
+            return RedirectToAction("Index", "Recipes");
+        }
+
+        ViewBag.Countries = _countriesService.GetAllCountries()
+            .Select(country => new SelectListItem
+            {
+                Text = country.CountryName,
+                Value = country.CountryId.ToString()
+            });
+        ViewBag.Errors = ModelState.Values.SelectMany(x => x.Errors)
+            .Select(x => x.ErrorMessage).ToList();
+
+        return View();
+    }
 }
