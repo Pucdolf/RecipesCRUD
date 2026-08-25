@@ -1,3 +1,4 @@
 <Solution>
-  <Project Path="CRUD/CRUD.csproj" />
+  <Project Path="CRUD.Tests/CRUD.Tests.csproj" Id="becf341c-4e0e-4214-96b1-760c12788cd8" />
+  <Project Path="CRUD/CRUD.Api.csproj" />
 </Solution>
