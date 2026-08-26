@@ -15,6 +15,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\CRUD.Contracts\CRUD.ServicesContracts.csproj" />
+    <ProjectReference Include="..\CRUD.Entities\CRUD.Entities.csproj" />
+    <ProjectReference Include="..\CRUD.Services\CRUD.Services.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 
