@@ -1,11 +1,50 @@
 ﻿using CRUD.Contracts;
+using CRUD.Entities;
 using CRUD.ServiceContracts.DTO;
 
 namespace CRUD.ServicesContracts
 {
     public class CountriesService : ICountriesService
     {
+
+        private readonly List<Country> _countries;
+
+        public CountriesService()
+        {
+            _countries = new List<Country>();
+        }
+
         public CountryResponse AddCountry(CountryAddRequest? countryAddRequest)
+        {
+            if (countryAddRequest is null)
+            {
+                throw new ArgumentNullException(nameof(countryAddRequest));
+            }
+
+            if (countryAddRequest.CountryName is null)
+            {
+                throw new ArgumentException(nameof(countryAddRequest.CountryName));
+            }
+
+            if (_countries.Any(country => country.CountryName == countryAddRequest.CountryName))
+            {
+                throw new ArgumentException("Given name of the country already exists", nameof(countryAddRequest.CountryName));
+            }
+
+            var country = countryAddRequest.ToCountry();
+
+            country.CountryId = Guid.NewGuid();
+
+            _countries.Add(country);
+
+            return country.ToResponse();
+        }
+
+        /// <summary>
+        /// Returns all countries from the list
+        /// </summary>
+        /// <returns>All countries fom the list as IReadOnlyList of CountryResponse </returns>
+        public List<CountryResponse> GetAllCountries()
         {
             throw new NotImplementedException();
         }

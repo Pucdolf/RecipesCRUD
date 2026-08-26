@@ -14,6 +14,10 @@ public class CountriesServiceTest
     }
 
 
+    #region AddCountry
+
+
+
     //When CountryAddRequest is null, it should throw ArgumentNullException
     [Fact]
     public void AddCountry_CountryIsNull()
@@ -85,9 +89,56 @@ public class CountriesServiceTest
 
         //Act
         CountryResponse countryResponse = _countriesService.AddCountry(countryAddRequest);
+        List<CountryResponse> countriesFromGetAllCountries = _countriesService.GetAllCountries();
 
         //Assert
         Assert.True(countryResponse.CountryId != Guid.Empty);
+        Assert.Contains(countryResponse, countriesFromGetAllCountries);
 
     }
+    #endregion
+
+
+    #region GetAllCountries
+
+    //The list of countries should be empty by default (before adding any countries)
+    [Fact]
+    public void GetAll_EmptyList()
+    {
+        //Act
+        var actual_country_response_list = _countriesService.GetAllCountries();
+        //Assert
+        Assert.Empty(actual_country_response_list);
+    }
+
+
+    [Fact]
+    public void GetAll_AddFewCountries()
+    {
+        //Arrange
+        List<CountryAddRequest> countriesRequestList = new List<CountryAddRequest>()
+        {
+            new() { CountryName = "Poland" },
+            new CountryAddRequest() { CountryName = "Japan" }
+        };
+
+        //Act
+
+        List<CountryResponse> countriesResponseList = new();
+        foreach (var countryRequest in countriesRequestList)
+        {
+            countriesResponseList.Add(_countriesService.AddCountry(countryRequest));
+        }
+
+        var actualCountriesResponseList = _countriesService.GetAllCountries();
+
+        //Assert
+        foreach (var expectedCountry in countriesResponseList)
+        {
+            Assert.Contains(expectedCountry, actualCountriesResponseList);
+        }
+
+    }
+    #endregion
+
 }
