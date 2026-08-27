@@ -1,4 +1,4 @@
-﻿using CRUD.ServiceContracts.DTO;
+﻿using CRUD.ServicesContracts.DTO;
 
 namespace CRUD.Contracts;
 

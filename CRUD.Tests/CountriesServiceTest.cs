@@ -1,5 +1,5 @@
 ﻿using CRUD.Contracts;
-using CRUD.ServiceContracts.DTO;
+using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts;
 
 namespace CRUD.Tests;

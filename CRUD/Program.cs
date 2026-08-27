@@ -8,8 +8,13 @@ if (builder.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
 }
 
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
+
 app.UseStaticFiles();
 app.UseRouting();
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();

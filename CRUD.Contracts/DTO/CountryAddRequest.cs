@@ -1,6 +1,6 @@
 ﻿using CRUD.Entities;
 
-namespace CRUD.ServiceContracts.DTO;
+namespace CRUD.ServicesContracts.DTO;
 
 /// <summary>
 /// DTO class for adding new Country
