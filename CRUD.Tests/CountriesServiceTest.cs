@@ -16,8 +16,6 @@ public class CountriesServiceTest
 
     #region AddCountry
 
-
-
     //When CountryAddRequest is null, it should throw ArgumentNullException
     [Fact]
     public void AddCountry_CountryIsNull()
@@ -50,7 +48,6 @@ public class CountriesServiceTest
         {
             //Act
             _countriesService.AddCountry(countryAddRequest);
-
         });
     }
 
@@ -94,10 +91,9 @@ public class CountriesServiceTest
         //Assert
         Assert.True(countryResponse.CountryId != Guid.Empty);
         Assert.Contains(countryResponse, countriesFromGetAllCountries);
-
     }
-    #endregion
 
+    #endregion
 
     #region GetAllCountries
 
@@ -137,8 +133,37 @@ public class CountriesServiceTest
         {
             Assert.Contains(expectedCountry, actualCountriesResponseList);
         }
-
     }
+
     #endregion
 
+
+    #region GetCountryById
+
+    [Fact]
+    //If we supply CountryId as null, it should return CountryResponse as null
+    public void GetCountryById_CountryIdIsNull()
+    {
+        //Arrange
+        Guid? CountryId = null;
+        //Act
+        CountryResponse? countryResponse = _countriesService.GetCountryById(CountryId);
+        //Assert
+        Assert.Null(countryResponse);
+    }
+
+    [Fact]
+    //If we supply a valid country id, it should return the matching country details as CountryResponse object
+    public void GetCountryById_CountryIsValid()
+    {
+        CountryAddRequest countryAddRequest = new CountryAddRequest(){CountryName = "Poland"};
+        var countryAddResponse = _countriesService.AddCountry(countryAddRequest);
+        
+        Guid countryId = countryAddResponse.CountryId;
+        var countryGetByIdResponse = _countriesService.GetCountryById(countryId);
+        
+        Assert.Equal(countryAddResponse, countryGetByIdResponse);
+    }
+
+    #endregion
 }

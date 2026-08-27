@@ -48,5 +48,19 @@ namespace CRUD.ServicesContracts
         {
             return _countries.Select(country => country.ToCountryResponse()).ToList();
         }
+
+        /// <summary>
+        /// Returns country object based on the given country id
+        /// </summary>
+        /// <param name="countryId">CountryID (guid) to search</param>
+        /// <returns>Matching country as CountryResponse type</returns>
+        public CountryResponse? GetCountryById(Guid? countryId)
+        {
+            if (countryId is null) return null;
+            var country = _countries.FirstOrDefault(country => country.CountryId == countryId);
+
+            if (country is null) return null;
+            return country.ToCountryResponse();
+        }
     }
 }
