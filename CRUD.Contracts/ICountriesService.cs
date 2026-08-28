@@ -1,6 +1,6 @@
 ﻿using CRUD.ServicesContracts.DTO;
 
-namespace CRUD.Contracts;
+namespace CRUD.ServicesContracts;
 
 /// <summary>
 /// Represents business logic for manipulating Country entity
