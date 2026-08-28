@@ -1,19 +1,14 @@
 ﻿using System.Globalization;
 using CRUD.Contracts;
 using CRUD.Contracts.Enums;
-using CRUD.ServicesContracts;
+using CRUD.Services;
 using CRUD.ServicesContracts.DTO;
 
 namespace CRUD.Tests;
 
 public class RecipeServiceTest
 {
-    private readonly IRecipesService _recipesService;
-
-    public RecipeServiceTest()
-    {
-        _recipesService = new RecipeService();
-    }
+    private readonly IRecipesService _recipesService = new RecipeService(new CountriesService());
 
     #region AddRecipe
 
@@ -61,12 +56,12 @@ public class RecipeServiceTest
 
     #endregion
 
-    #region GetAll
+    #region GetAllRecipes
 
-    [Fact]
-    public void GetAllRecipes()
-    {
-    }
+    // [Fact]
+    // public void GetAllRecipes()
+    // {
+    // }
 
     #endregion
 }

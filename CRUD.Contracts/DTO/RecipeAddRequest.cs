@@ -1,15 +1,21 @@
-﻿using CRUD.Contracts.Enums;
+﻿using System.ComponentModel.DataAnnotations;
+using CRUD.Contracts.Enums;
 using CRUD.Entities;
 
 namespace CRUD.ServicesContracts.DTO;
 
 /// <summary>
-/// Acts as a DTO for inserting a new recipe
+///     Acts as a DTO for inserting a new recipe
 /// </summary>
 public class RecipeAddRequest
 {
+    [Required(ErrorMessage = "Recipe name is required")]
     public string? RecipeName { get; set; }
+
+    [Required(ErrorMessage = "Author mail is required")]
+    [EmailAddress(ErrorMessage = "Email should be a valid email address ")]
     public string? AuthorMail { get; set; }
+
     public DateTime? PublishedOn { get; set; }
     public DifficultyOptions? Difficulty { get; set; }
     public Guid? CountryId { get; set; }
@@ -18,7 +24,7 @@ public class RecipeAddRequest
 
     public Recipe ToRecipe()
     {
-        return new Recipe()
+        return new Recipe
         {
             RecipeName = RecipeName,
             AuthorMail = AuthorMail,
