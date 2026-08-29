@@ -6,15 +6,15 @@ using CRUD.ServicesContracts.DTO;
 
 namespace CRUD.Services;
 
-public class RecipeService :  IRecipesService
+public class RecipeService : IRecipesService
 {
     private readonly ICountriesService _countriesService;
     private readonly List<Recipe> _recipes;
 
-    public RecipeService(ICountriesService countriesService)
+    public RecipeService()
     {
         _recipes = new List<Recipe>();
-        _countriesService = countriesService;
+        _countriesService = new CountriesService();
     }
 
     public RecipeResponse? AddRecipe(RecipeAddRequest? recipeAddRequest)
@@ -34,6 +34,16 @@ public class RecipeService :  IRecipesService
     public List<RecipeResponse>? GetAllRecipes()
     {
         throw new NotImplementedException();
+    }
+
+    public RecipeResponse? GetRecipeByRecipeId(Guid? id)
+    {
+        if (id == null) return null;
+
+        var recipe = _recipes.FirstOrDefault(r => r.RecipeId == id);
+
+        if (recipe == null) return null;
+        return ConvertToRecipeResponse(recipe);
     }
 
     private RecipeResponse ConvertToRecipeResponse(Recipe recipe)

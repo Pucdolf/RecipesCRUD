@@ -2,13 +2,64 @@
 using CRUD.Contracts;
 using CRUD.Contracts.Enums;
 using CRUD.Services;
+using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 
 namespace CRUD.Tests;
 
 public class RecipeServiceTest
 {
-    private readonly IRecipesService _recipesService = new RecipeService(new CountriesService());
+    private readonly ICountriesService _countriesService = new CountriesService();
+    private readonly IRecipesService _recipesService = new RecipeService();
+
+    #region GetAllRecipes
+
+    // [Fact]
+    // public void GetAllRecipes()
+    // {
+    // }
+
+    #endregion
+
+
+    #region GetRecipeById
+
+    //If we supply null as RecipeId, it should return null as RecipeResponse
+    [Fact]
+    public void GetRecipeById_RecipeIdIsNull()
+    {
+        Guid? recipeId = null;
+
+        var recipeResponse = _recipesService.GetRecipeByRecipeId(recipeId);
+
+        Assert.Null(recipeResponse);
+    }
+
+    //If we supply valid recipe id, it should return the valid person details as RecipeResponse object
+    [Fact]
+    public void GetRecipeById_RecipeIdIsValid()
+    {
+        var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
+        var countryResponse = _countriesService.AddCountry(countryAddRequest);
+
+        var recipeAddRequest = new RecipeAddRequest
+        {
+            RecipeName = "Test",
+            AuthorMail = "test@gmail.com",
+            Difficulty = DifficultyOptions.Expert,
+            CountryId = countryResponse.CountryId,
+            Instructions = "Boil it",
+            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
+            IsVegetarian = false
+        };
+
+        var recipeResponseFromAdd = _recipesService.AddRecipe(recipeAddRequest);
+        var recipeResponseFromGet = _recipesService.GetRecipeByRecipeId(recipeResponseFromAdd?.RecipeId);
+
+        Assert.Equal(recipeResponseFromAdd, recipeResponseFromGet);
+    }
+
+    #endregion
 
     #region AddRecipe
 
@@ -28,7 +79,7 @@ public class RecipeServiceTest
     [Fact]
     public void AddRecipe_RecipeNameIsNull()
     {
-        RecipeAddRequest recipeAddRequest = new RecipeAddRequest() { RecipeName = null };
+        var recipeAddRequest = new RecipeAddRequest { RecipeName = null };
         Assert.Throws<ArgumentException>(() => { _recipesService.AddRecipe(recipeAddRequest); });
     }
 
@@ -36,7 +87,7 @@ public class RecipeServiceTest
     [Fact]
     public void AddRecipe_RecipeIsValid()
     {
-        RecipeAddRequest recipeAddRequest = new RecipeAddRequest()
+        var recipeAddRequest = new RecipeAddRequest
         {
             RecipeName = "Test",
             AuthorMail = "Test Mail",
@@ -48,20 +99,11 @@ public class RecipeServiceTest
         };
 
         var recipeResponse = _recipesService.AddRecipe(recipeAddRequest);
-        List<RecipeResponse>? recipeResponseList = _recipesService.GetAllRecipes();
+        var recipeResponseList = _recipesService.GetAllRecipes();
 
         Assert.True(recipeResponse?.RecipeId != Guid.Empty);
         if (recipeResponseList != null) Assert.Contains(recipeResponse, recipeResponseList);
     }
-
-    #endregion
-
-    #region GetAllRecipes
-
-    // [Fact]
-    // public void GetAllRecipes()
-    // {
-    // }
 
     #endregion
 }
