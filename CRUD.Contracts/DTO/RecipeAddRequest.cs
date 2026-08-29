@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using CRUD.Contracts.Enums;
 using CRUD.Entities;
+using CRUD.ServicesContracts.Enums;
 
 namespace CRUD.ServicesContracts.DTO;
 

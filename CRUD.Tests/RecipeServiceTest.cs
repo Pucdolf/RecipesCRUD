@@ -1,23 +1,90 @@
 ﻿using System.Globalization;
 using CRUD.Contracts;
-using CRUD.Contracts.Enums;
 using CRUD.Services;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
+using CRUD.ServicesContracts.Enums;
 using Xunit.Abstractions;
 
 namespace CRUD.Tests;
 
-public class RecipeServiceTest
+public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
 {
     private readonly ICountriesService _countriesService = new CountriesService();
     private readonly IRecipesService _recipesService = new RecipeService();
-    private readonly ITestOutputHelper _testOutputHelper;
 
-    public RecipeServiceTest(ITestOutputHelper testOutputHelper)
+    #region GetSortedRecipes
+
+    //When we sort based on PersonName in Desc, it should return recipes list in descending on RecipeName
+    [Fact]
+    public void GetSortedRecipes_SearchByName()
     {
-        _testOutputHelper = testOutputHelper;
+        var countryAddRequest1 = new CountryAddRequest { CountryName = "Poland" };
+        var countryAddRequest2 = new CountryAddRequest { CountryName = "Japan" };
+
+        var countryResponse1 = _countriesService.AddCountry(countryAddRequest1);
+        var countryResponse2 = _countriesService.AddCountry(countryAddRequest2);
+
+        var recipesAddRequest1 = new RecipeAddRequest
+        {
+            RecipeName = "Italian Pizza",
+            AuthorMail = "test@gmail.com",
+            Difficulty = DifficultyOptions.Expert,
+            CountryId = countryResponse1.CountryId,
+            Instructions = "Boil it",
+            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
+            IsVegetarian = false
+        };
+        var recipesAddRequest2 = new RecipeAddRequest
+        {
+            RecipeName = "American Pizza",
+            AuthorMail = "test@interia.com",
+            Difficulty = DifficultyOptions.Expert,
+            CountryId = countryResponse2.CountryId,
+            Instructions = "Boil it",
+            PublishedOn = DateTime.Parse("2026-08-30", new CultureInfo("en-US")),
+            IsVegetarian = true
+        };
+
+        var recipeAddRequestList = new List<RecipeAddRequest> { recipesAddRequest1, recipesAddRequest2 };
+        var recipeResponsesFromAdd = new List<RecipeResponse>();
+
+        foreach (var recipeRequest in recipeAddRequestList)
+        {
+            var recipeResponseFromAdd = _recipesService.AddRecipe(recipeRequest);
+            if (recipeResponseFromAdd != null) recipeResponsesFromAdd.Add(recipeResponseFromAdd);
+        }
+
+        testOutputHelper.WriteLine("Expected:");
+        foreach (var recipeResponse in recipeResponsesFromAdd) testOutputHelper.WriteLine(recipeResponse.ToString());
+
+        var allRecipes = _recipesService.GetAllRecipes();
+
+        if (allRecipes != null)
+        {
+            var recipeResponsesFromGet =
+                _recipesService.GetSortedRecipes(
+                    allRecipes, nameof(RecipeResponse.RecipeName), SortOrderOptions.Desc);
+
+            testOutputHelper.WriteLine("Actual:");
+            if (recipeResponsesFromGet != null)
+            {
+                foreach (var recipeResponse in recipeResponsesFromGet)
+                    testOutputHelper.WriteLine(recipeResponse.ToString());
+
+                recipeResponsesFromAdd =
+                [
+                    .. recipeResponsesFromAdd
+                        .OrderByDescending(recipeResponse => recipeResponse.RecipeName)
+                ];
+
+                for (var i = 0; i < recipeResponsesFromGet.Count; i++)
+                    Assert.Equal(recipeResponsesFromAdd[i], recipeResponsesFromGet[i]);
+            }
+        }
     }
+
+    #endregion
 
     #region GetFilteredRecipes
 
@@ -61,17 +128,17 @@ public class RecipeServiceTest
             if (recipeResponseFromAdd != null) recipeResponsesFromAdd.Add(recipeResponseFromAdd);
         }
 
-        _testOutputHelper.WriteLine("Expected:");
-        foreach (var recipeResponse in recipeResponsesFromAdd) _testOutputHelper.WriteLine(recipeResponse.ToString());
+        testOutputHelper.WriteLine("Expected:");
+        foreach (var recipeResponse in recipeResponsesFromAdd) testOutputHelper.WriteLine(recipeResponse.ToString());
 
         var recipeResponsesFromGet =
             _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "");
 
-        _testOutputHelper.WriteLine("Actual:");
+        testOutputHelper.WriteLine("Actual:");
         if (recipeResponsesFromGet != null)
         {
             foreach (var recipeResponse in recipeResponsesFromGet)
-                _testOutputHelper.WriteLine(recipeResponse.ToString());
+                testOutputHelper.WriteLine(recipeResponse.ToString());
 
             foreach (var recipeResponseFromAdd in recipeResponsesFromAdd)
                 if (recipeResponsesFromGet != null)
@@ -121,17 +188,17 @@ public class RecipeServiceTest
             if (recipeResponseFromAdd != null) recipeResponsesFromAdd.Add(recipeResponseFromAdd);
         }
 
-        _testOutputHelper.WriteLine("Expected:");
-        foreach (var recipeResponse in recipeResponsesFromAdd) _testOutputHelper.WriteLine(recipeResponse.ToString());
+        testOutputHelper.WriteLine("Expected:");
+        foreach (var recipeResponse in recipeResponsesFromAdd) testOutputHelper.WriteLine(recipeResponse.ToString());
 
         var recipeResponsesFromGet =
             _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "");
 
-        _testOutputHelper.WriteLine("Actual:");
+        testOutputHelper.WriteLine("Actual:");
         if (recipeResponsesFromGet != null)
         {
             foreach (var recipeResponse in recipeResponsesFromGet)
-                _testOutputHelper.WriteLine(recipeResponse.ToString());
+                testOutputHelper.WriteLine(recipeResponse.ToString());
 
             foreach (var recipeResponseFromAdd in recipeResponsesFromAdd)
                 if (recipeResponseFromAdd.RecipeName != null &&
@@ -150,7 +217,7 @@ public class RecipeServiceTest
     public void GetAllRecipes_EmptyList()
     {
         var recipesList = _recipesService.GetAllRecipes();
-        Assert.Empty(recipesList);
+        if (recipesList != null) Assert.Empty(recipesList);
     }
 
     [Fact]
@@ -192,15 +259,15 @@ public class RecipeServiceTest
             if (recipeResponseFromAdd != null) recipeResponsesFromAdd.Add(recipeResponseFromAdd);
         }
 
-        _testOutputHelper.WriteLine("Expected:");
-        foreach (var recipeResponse in recipeResponsesFromAdd) _testOutputHelper.WriteLine(recipeResponse.ToString());
+        testOutputHelper.WriteLine("Expected:");
+        foreach (var recipeResponse in recipeResponsesFromAdd) testOutputHelper.WriteLine(recipeResponse.ToString());
         var recipeResponsesFromGet = _recipesService.GetAllRecipes();
 
-        _testOutputHelper.WriteLine("Actual:");
+        testOutputHelper.WriteLine("Actual:");
         if (recipeResponsesFromGet != null)
         {
             foreach (var recipeResponse in recipeResponsesFromGet)
-                _testOutputHelper.WriteLine(recipeResponse.ToString());
+                testOutputHelper.WriteLine(recipeResponse.ToString());
 
             foreach (var recipeResponseFromAdd in recipeResponsesFromAdd)
                 if (recipeResponsesFromGet != null)

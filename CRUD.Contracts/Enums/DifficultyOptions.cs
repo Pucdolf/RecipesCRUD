@@ -1,4 +1,4 @@
-﻿namespace CRUD.Contracts.Enums;
+﻿namespace CRUD.ServicesContracts.Enums;
 
 public enum DifficultyOptions
 {

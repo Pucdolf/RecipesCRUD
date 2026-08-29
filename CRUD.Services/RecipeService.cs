@@ -3,6 +3,7 @@ using CRUD.Entities;
 using CRUD.Services.Helpers;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
+using CRUD.ServicesContracts.Enums;
 
 namespace CRUD.Services;
 
@@ -106,6 +107,78 @@ public class RecipeService : IRecipesService
         }
 
         return matchingRecipes;
+    }
+
+    public List<RecipeResponse>? GetSortedRecipes(
+        List<RecipeResponse> allRecipes,
+        string sortBy, SortOrderOptions sortOrder)
+    {
+        if (string.IsNullOrEmpty(sortBy)) return allRecipes;
+
+        var sortedRecipes = (sortyBy: sortBy, sortOrder)
+            switch
+            {
+                (nameof(RecipeResponse.RecipeName), SortOrderOptions.Desc)
+                    => allRecipes.OrderByDescending(r => r.RecipeName,
+                        StringComparer.OrdinalIgnoreCase).ToList(),
+
+                (nameof(RecipeResponse.RecipeName), SortOrderOptions.Asc)
+                    => allRecipes.OrderBy(r => r.RecipeName,
+                        StringComparer.OrdinalIgnoreCase).ToList(),
+
+                (nameof(RecipeResponse.AuthorMail), SortOrderOptions.Desc)
+                    => allRecipes.OrderByDescending(r => r.AuthorMail,
+                        StringComparer.OrdinalIgnoreCase).ToList(),
+
+                (nameof(RecipeResponse.AuthorMail), SortOrderOptions.Asc)
+                    => allRecipes.OrderBy(r => r.AuthorMail,
+                        StringComparer.OrdinalIgnoreCase).ToList(),
+
+                (nameof(RecipeResponse.PublishedOn), SortOrderOptions.Desc)
+                    => allRecipes.OrderByDescending(r => r.PublishedOn).ToList(),
+
+                (nameof(RecipeResponse.PublishedOn), SortOrderOptions.Asc)
+                    => allRecipes.OrderBy(r => r.PublishedOn).ToList(),
+
+                (nameof(RecipeResponse.DaysSincePublished), SortOrderOptions.Desc)
+                    => allRecipes.OrderByDescending(r => r.DaysSincePublished).ToList(),
+
+                (nameof(RecipeResponse.DaysSincePublished), SortOrderOptions.Asc)
+                    => allRecipes.OrderBy(r => r.DaysSincePublished).ToList(),
+
+                (nameof(RecipeResponse.Difficulty), SortOrderOptions.Desc)
+                    => allRecipes.OrderByDescending(r => r.Difficulty,
+                        StringComparer.OrdinalIgnoreCase).ToList(),
+
+                (nameof(RecipeResponse.Difficulty), SortOrderOptions.Asc)
+                    => allRecipes.OrderBy(r => r.Difficulty,
+                        StringComparer.OrdinalIgnoreCase).ToList(),
+                (nameof(RecipeResponse.CountryName), SortOrderOptions.Desc)
+                    => allRecipes.OrderByDescending(r => r.CountryName,
+                        StringComparer.OrdinalIgnoreCase).ToList(),
+
+                (nameof(RecipeResponse.CountryName), SortOrderOptions.Asc)
+                    => allRecipes.OrderBy(r => r.CountryName,
+                        StringComparer.OrdinalIgnoreCase).ToList(),
+
+                (nameof(RecipeResponse.Instructions), SortOrderOptions.Desc)
+                    => allRecipes.OrderByDescending(r => r.Instructions,
+                        StringComparer.OrdinalIgnoreCase).ToList(),
+
+                (nameof(RecipeResponse.Instructions), SortOrderOptions.Asc)
+                    => allRecipes.OrderBy(r => r.Instructions,
+                        StringComparer.OrdinalIgnoreCase).ToList(),
+
+                (nameof(RecipeResponse.IsVegetarian), SortOrderOptions.Desc)
+                    => allRecipes.OrderByDescending(r => r.IsVegetarian).ToList(),
+
+                (nameof(RecipeResponse.IsVegetarian), SortOrderOptions.Asc)
+                    => allRecipes.OrderBy(r => r.IsVegetarian).ToList(),
+
+                _ => allRecipes
+            };
+
+        return sortedRecipes;
     }
 
     private RecipeResponse ConvertToRecipeResponse(Recipe recipe)
