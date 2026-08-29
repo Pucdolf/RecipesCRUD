@@ -19,41 +19,7 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
     [Fact]
     public void GetSortedRecipes_SearchByName()
     {
-        var countryAddRequest1 = new CountryAddRequest { CountryName = "Poland" };
-        var countryAddRequest2 = new CountryAddRequest { CountryName = "Japan" };
-
-        var countryResponse1 = _countriesService.AddCountry(countryAddRequest1);
-        var countryResponse2 = _countriesService.AddCountry(countryAddRequest2);
-
-        var recipesAddRequest1 = new RecipeAddRequest
-        {
-            RecipeName = "Italian Pizza",
-            AuthorMail = "test@gmail.com",
-            Difficulty = DifficultyOptions.Expert,
-            CountryId = countryResponse1.CountryId,
-            Instructions = "Boil it",
-            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
-            IsVegetarian = false
-        };
-        var recipesAddRequest2 = new RecipeAddRequest
-        {
-            RecipeName = "American Pizza",
-            AuthorMail = "test@interia.com",
-            Difficulty = DifficultyOptions.Expert,
-            CountryId = countryResponse2.CountryId,
-            Instructions = "Boil it",
-            PublishedOn = DateTime.Parse("2026-08-30", new CultureInfo("en-US")),
-            IsVegetarian = true
-        };
-
-        var recipeAddRequestList = new List<RecipeAddRequest> { recipesAddRequest1, recipesAddRequest2 };
-        var recipeResponsesFromAdd = new List<RecipeResponse>();
-
-        foreach (var recipeRequest in recipeAddRequestList)
-        {
-            var recipeResponseFromAdd = _recipesService.AddRecipe(recipeRequest);
-            if (recipeResponseFromAdd != null) recipeResponsesFromAdd.Add(recipeResponseFromAdd);
-        }
+        var recipeResponsesFromAdd = ArrangeTwoRecipes("Italian Pizza", "American Pizza");
 
         testOutputHelper.WriteLine("Expected:");
         foreach (var recipeResponse in recipeResponsesFromAdd) testOutputHelper.WriteLine(recipeResponse.ToString());
@@ -86,11 +52,7 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
 
     #endregion
 
-    #region GetFilteredRecipes
-
-    //If the search text is empty and search by is "RecipeName", it should return all recipes
-    [Fact]
-    public void GetFilteredRecipes_EmptySearchText()
+    private List<RecipeResponse> ArrangeTwoRecipes(string recipeName1, string recipeName2)
     {
         var countryAddRequest1 = new CountryAddRequest { CountryName = "Poland" };
         var countryAddRequest2 = new CountryAddRequest { CountryName = "Japan" };
@@ -100,7 +62,7 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
 
         var recipesAddRequest1 = new RecipeAddRequest
         {
-            RecipeName = "Test",
+            RecipeName = recipeName1,
             AuthorMail = "test@gmail.com",
             Difficulty = DifficultyOptions.Expert,
             CountryId = countryResponse1.CountryId,
@@ -110,7 +72,7 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
         };
         var recipesAddRequest2 = new RecipeAddRequest
         {
-            RecipeName = "Test1",
+            RecipeName = recipeName2,
             AuthorMail = "test@interia.com",
             Difficulty = DifficultyOptions.Expert,
             CountryId = countryResponse2.CountryId,
@@ -120,13 +82,22 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
         };
 
         var recipeAddRequestList = new List<RecipeAddRequest> { recipesAddRequest1, recipesAddRequest2 };
-        var recipeResponsesFromAdd = new List<RecipeResponse>();
 
-        foreach (var recipeRequest in recipeAddRequestList)
-        {
-            var recipeResponseFromAdd = _recipesService.AddRecipe(recipeRequest);
-            if (recipeResponseFromAdd != null) recipeResponsesFromAdd.Add(recipeResponseFromAdd);
-        }
+        return recipeAddRequestList
+            .Select(r =>
+                _recipesService.AddRecipe(r))
+            .Where(r => r != null)
+            .ToList()!;
+    }
+
+
+    #region GetFilteredRecipes
+
+    //If the search text is empty and search by is "RecipeName", it should return all recipes
+    [Fact]
+    public void GetFilteredRecipes_EmptySearchText()
+    {
+        var recipeResponsesFromAdd = ArrangeTwoRecipes("Test", "Test1");
 
         testOutputHelper.WriteLine("Expected:");
         foreach (var recipeResponse in recipeResponsesFromAdd) testOutputHelper.WriteLine(recipeResponse.ToString());
@@ -152,41 +123,7 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
     [Fact]
     public void GetFilteredRecipes_SearchByRecipeName()
     {
-        var countryAddRequest1 = new CountryAddRequest { CountryName = "Poland" };
-        var countryAddRequest2 = new CountryAddRequest { CountryName = "Japan" };
-
-        var countryResponse1 = _countriesService.AddCountry(countryAddRequest1);
-        var countryResponse2 = _countriesService.AddCountry(countryAddRequest2);
-
-        var recipesAddRequest1 = new RecipeAddRequest
-        {
-            RecipeName = "Italian Pizza",
-            AuthorMail = "test@gmail.com",
-            Difficulty = DifficultyOptions.Expert,
-            CountryId = countryResponse1.CountryId,
-            Instructions = "Boil it",
-            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
-            IsVegetarian = false
-        };
-        var recipesAddRequest2 = new RecipeAddRequest
-        {
-            RecipeName = "American Pizza",
-            AuthorMail = "test@interia.com",
-            Difficulty = DifficultyOptions.Expert,
-            CountryId = countryResponse2.CountryId,
-            Instructions = "Boil it",
-            PublishedOn = DateTime.Parse("2026-08-30", new CultureInfo("en-US")),
-            IsVegetarian = true
-        };
-
-        var recipeAddRequestList = new List<RecipeAddRequest> { recipesAddRequest1, recipesAddRequest2 };
-        var recipeResponsesFromAdd = new List<RecipeResponse>();
-
-        foreach (var recipeRequest in recipeAddRequestList)
-        {
-            var recipeResponseFromAdd = _recipesService.AddRecipe(recipeRequest);
-            if (recipeResponseFromAdd != null) recipeResponsesFromAdd.Add(recipeResponseFromAdd);
-        }
+        var recipeResponsesFromAdd = ArrangeTwoRecipes("Italian Pizza", "American Pizza");
 
         testOutputHelper.WriteLine("Expected:");
         foreach (var recipeResponse in recipeResponsesFromAdd) testOutputHelper.WriteLine(recipeResponse.ToString());
@@ -223,41 +160,7 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
     [Fact]
     public void GetAllRecipes_ValidList()
     {
-        var countryAddRequest1 = new CountryAddRequest { CountryName = "Poland" };
-        var countryAddRequest2 = new CountryAddRequest { CountryName = "Japan" };
-
-        var countryResponse1 = _countriesService.AddCountry(countryAddRequest1);
-        var countryResponse2 = _countriesService.AddCountry(countryAddRequest2);
-
-        var recipesAddRequest1 = new RecipeAddRequest
-        {
-            RecipeName = "Test",
-            AuthorMail = "test@gmail.com",
-            Difficulty = DifficultyOptions.Expert,
-            CountryId = countryResponse1.CountryId,
-            Instructions = "Boil it",
-            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
-            IsVegetarian = false
-        };
-        var recipesAddRequest2 = new RecipeAddRequest
-        {
-            RecipeName = "Test1",
-            AuthorMail = "test@interia.com",
-            Difficulty = DifficultyOptions.Expert,
-            CountryId = countryResponse2.CountryId,
-            Instructions = "Boil it",
-            PublishedOn = DateTime.Parse("2026-08-30", new CultureInfo("en-US")),
-            IsVegetarian = true
-        };
-
-        var recipeAddRequestList = new List<RecipeAddRequest> { recipesAddRequest1, recipesAddRequest2 };
-        var recipeResponsesFromAdd = new List<RecipeResponse>();
-
-        foreach (var recipeRequest in recipeAddRequestList)
-        {
-            var recipeResponseFromAdd = _recipesService.AddRecipe(recipeRequest);
-            if (recipeResponseFromAdd != null) recipeResponsesFromAdd.Add(recipeResponseFromAdd);
-        }
+        var recipeResponsesFromAdd = ArrangeTwoRecipes("Italian Pizza", "Amerian Pizza");
 
         testOutputHelper.WriteLine("Expected:");
         foreach (var recipeResponse in recipeResponsesFromAdd) testOutputHelper.WriteLine(recipeResponse.ToString());
