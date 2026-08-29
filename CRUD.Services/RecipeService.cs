@@ -33,7 +33,9 @@ public class RecipeService : IRecipesService
 
     public List<RecipeResponse>? GetAllRecipes()
     {
-        throw new NotImplementedException();
+        if (_recipes is null) return null;
+
+        return _recipes.Select(r => r.ToRecipeResponse()).ToList();
     }
 
     public RecipeResponse? GetRecipeByRecipeId(Guid? id)

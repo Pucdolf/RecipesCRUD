@@ -14,10 +14,54 @@ public class RecipeServiceTest
 
     #region GetAllRecipes
 
-    // [Fact]
-    // public void GetAllRecipes()
-    // {
-    // }
+    [Fact]
+    public void GetAllRecipes_EmptyList()
+    {
+        var recipesList = _recipesService.GetAllRecipes();
+        Assert.Empty(recipesList);
+    }
+
+    [Fact]
+    public void GetAllRecipes_ValidList()
+    {
+        var countryAddRequest1 = new CountryAddRequest { CountryName = "Poland" };
+        var countryAddRequest2 = new CountryAddRequest { CountryName = "Japan" };
+
+        var countryResponse1 = _countriesService.AddCountry(countryAddRequest1);
+        var countryResponse2 = _countriesService.AddCountry(countryAddRequest2);
+
+        var recipesAddRequest1 = new RecipeAddRequest
+        {
+            RecipeName = "Test",
+            AuthorMail = "test@gmail.com",
+            Difficulty = DifficultyOptions.Expert,
+            CountryId = countryResponse1.CountryId,
+            Instructions = "Boil it",
+            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
+            IsVegetarian = false
+        };
+        var recipesAddRequest2 = new RecipeAddRequest
+        {
+            RecipeName = "Test1",
+            AuthorMail = "test@interia.com",
+            Difficulty = DifficultyOptions.Expert,
+            CountryId = countryResponse2.CountryId,
+            Instructions = "Boil it",
+            PublishedOn = DateTime.Parse("2026-08-30", new CultureInfo("en-US")),
+            IsVegetarian = true
+        };
+
+        var recipeResponseFromAdd1 = _recipesService.AddRecipe(recipesAddRequest1);
+        var recipeResponseFromAdd2 = _recipesService.AddRecipe(recipesAddRequest2);
+
+        var recipeResponses = _recipesService.GetAllRecipes();
+
+        if (recipeResponses is not null)
+        {
+            Assert.Contains(recipeResponseFromAdd1, recipeResponses);
+            Assert.Contains(recipeResponseFromAdd2, recipeResponses);
+        }
+    }
 
     #endregion
 
@@ -90,7 +134,7 @@ public class RecipeServiceTest
         var recipeAddRequest = new RecipeAddRequest
         {
             RecipeName = "Test",
-            AuthorMail = "Test Mail",
+            AuthorMail = "test@gmail.com",
             Difficulty = DifficultyOptions.Expert,
             CountryId = Guid.NewGuid(),
             Instructions = "Boil it",
