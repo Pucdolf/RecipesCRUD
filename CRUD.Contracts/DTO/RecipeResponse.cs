@@ -3,7 +3,7 @@
 namespace CRUD.ServicesContracts.DTO;
 
 /// <summary>
-/// Represents DTO class that is used as return type of most methods of Recipe Service
+///     Represents DTO class that is used as return type of most methods of Recipe Service
 /// </summary>
 public class RecipeResponse
 {
@@ -37,18 +37,30 @@ public class RecipeResponse
     {
         return base.GetHashCode();
     }
+
+    public override string ToString()
+    {
+        return $"RecipeId: {RecipeId}, " +
+               $"RecipeName: {RecipeName}, " +
+               $"AuthorMail:  {AuthorMail}, " +
+               $"PublishedOn: {PublishedOn?.ToString("dd MM yyyy")}, " +
+               $"Difficulty: {Difficulty}, " +
+               $"CountryName: {CountryName}, " +
+               $"Instructions: {Instructions}, " +
+               $"IsVegetarian: {IsVegetarian}, ";
+    }
 }
 
 public static class RecipeResponseExtensions
 {
     /// <summary>
-    /// An extension method to convert an object of Recipe class into RcipeResponse class
+    ///     An extension method to convert an object of Recipe class into RcipeResponse class
     /// </summary>
     /// <param name="recipe">The Recipe object to convert</param>
     /// <returns>Returns the converted RecipeResponse object</returns>
     public static RecipeResponse ToRecipeResponse(this Recipe recipe)
     {
-        return new RecipeResponse()
+        return new RecipeResponse
         {
             RecipeId = recipe.RecipeId,
             RecipeName = recipe.RecipeName,

@@ -48,6 +48,66 @@ public class RecipeService : IRecipesService
         return ConvertToRecipeResponse(recipe);
     }
 
+    public List<RecipeResponse>? GetFilteredRecipes(string searchBy, string? searchString)
+    {
+        var allRecipes = GetAllRecipes();
+        List<RecipeResponse>? matchingRecipes;
+
+        if (string.IsNullOrEmpty(searchBy) || string.IsNullOrEmpty(searchString))
+            return allRecipes;
+
+        switch (searchBy)
+        {
+            case nameof(Recipe.RecipeName):
+                matchingRecipes = allRecipes?.Where(recipe =>
+                    string.IsNullOrEmpty(recipe.RecipeName) ||
+                    recipe.RecipeName.Contains(searchString,
+                        StringComparison.OrdinalIgnoreCase)).ToList();
+                break;
+
+            case nameof(Recipe.AuthorMail):
+                matchingRecipes = allRecipes?.Where(recipe =>
+                    string.IsNullOrEmpty(recipe.AuthorMail) ||
+                    recipe.AuthorMail.Contains(searchString,
+                        StringComparison.OrdinalIgnoreCase)).ToList();
+                break;
+
+            case nameof(Recipe.PublishedOn):
+                matchingRecipes = allRecipes?.Where(recipe =>
+                    recipe.PublishedOn == null ||
+                    recipe.PublishedOn.Value.ToString("dd MM yyyy").Contains(
+                        searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                break;
+
+            case nameof(Recipe.Difficulty):
+                matchingRecipes = allRecipes?.Where(recipe =>
+                    string.IsNullOrEmpty(recipe.Difficulty) ||
+                    recipe.Difficulty.ToString().Contains(
+                        searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                break;
+
+            case nameof(Recipe.CountryId):
+                matchingRecipes = allRecipes?.Where(recipe =>
+                    recipe.CountryId != null &&
+                    recipe.CountryId.Value.ToString().Contains(
+                        searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                break;
+
+            case nameof(Recipe.Instructions):
+                matchingRecipes = allRecipes?.Where(recipe =>
+                    string.IsNullOrEmpty(recipe.Instructions) ||
+                    recipe.Instructions.Contains(
+                        searchString, StringComparison.OrdinalIgnoreCase)).ToList();
+                break;
+
+            default:
+                matchingRecipes = allRecipes;
+                break;
+        }
+
+        return matchingRecipes;
+    }
+
     private RecipeResponse ConvertToRecipeResponse(Recipe recipe)
     {
         var recipeResponse = recipe.ToRecipeResponse();

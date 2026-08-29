@@ -4,6 +4,7 @@ using CRUD.Contracts.Enums;
 using CRUD.Services;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
+using Xunit.Abstractions;
 
 namespace CRUD.Tests;
 
@@ -11,6 +12,137 @@ public class RecipeServiceTest
 {
     private readonly ICountriesService _countriesService = new CountriesService();
     private readonly IRecipesService _recipesService = new RecipeService();
+    private readonly ITestOutputHelper _testOutputHelper;
+
+    public RecipeServiceTest(ITestOutputHelper testOutputHelper)
+    {
+        _testOutputHelper = testOutputHelper;
+    }
+
+    #region GetFilteredRecipes
+
+    //If the search text is empty and search by is "RecipeName", it should return all recipes
+    [Fact]
+    public void GetFilteredRecipes_EmptySearchText()
+    {
+        var countryAddRequest1 = new CountryAddRequest { CountryName = "Poland" };
+        var countryAddRequest2 = new CountryAddRequest { CountryName = "Japan" };
+
+        var countryResponse1 = _countriesService.AddCountry(countryAddRequest1);
+        var countryResponse2 = _countriesService.AddCountry(countryAddRequest2);
+
+        var recipesAddRequest1 = new RecipeAddRequest
+        {
+            RecipeName = "Test",
+            AuthorMail = "test@gmail.com",
+            Difficulty = DifficultyOptions.Expert,
+            CountryId = countryResponse1.CountryId,
+            Instructions = "Boil it",
+            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
+            IsVegetarian = false
+        };
+        var recipesAddRequest2 = new RecipeAddRequest
+        {
+            RecipeName = "Test1",
+            AuthorMail = "test@interia.com",
+            Difficulty = DifficultyOptions.Expert,
+            CountryId = countryResponse2.CountryId,
+            Instructions = "Boil it",
+            PublishedOn = DateTime.Parse("2026-08-30", new CultureInfo("en-US")),
+            IsVegetarian = true
+        };
+
+        var recipeAddRequestList = new List<RecipeAddRequest> { recipesAddRequest1, recipesAddRequest2 };
+        var recipeResponsesFromAdd = new List<RecipeResponse>();
+
+        foreach (var recipeRequest in recipeAddRequestList)
+        {
+            var recipeResponseFromAdd = _recipesService.AddRecipe(recipeRequest);
+            if (recipeResponseFromAdd != null) recipeResponsesFromAdd.Add(recipeResponseFromAdd);
+        }
+
+        _testOutputHelper.WriteLine("Expected:");
+        foreach (var recipeResponse in recipeResponsesFromAdd) _testOutputHelper.WriteLine(recipeResponse.ToString());
+
+        var recipeResponsesFromGet =
+            _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "");
+
+        _testOutputHelper.WriteLine("Actual:");
+        if (recipeResponsesFromGet != null)
+        {
+            foreach (var recipeResponse in recipeResponsesFromGet)
+                _testOutputHelper.WriteLine(recipeResponse.ToString());
+
+            foreach (var recipeResponseFromAdd in recipeResponsesFromAdd)
+                if (recipeResponsesFromGet != null)
+                    Assert.Contains(recipeResponseFromAdd, recipeResponsesFromGet);
+        }
+    }
+
+
+    //First I will add few recipes; and then i'll search based on recipe name with some search string
+    //It should return matching recipes
+    [Fact]
+    public void GetFilteredRecipes_SearchByRecipeName()
+    {
+        var countryAddRequest1 = new CountryAddRequest { CountryName = "Poland" };
+        var countryAddRequest2 = new CountryAddRequest { CountryName = "Japan" };
+
+        var countryResponse1 = _countriesService.AddCountry(countryAddRequest1);
+        var countryResponse2 = _countriesService.AddCountry(countryAddRequest2);
+
+        var recipesAddRequest1 = new RecipeAddRequest
+        {
+            RecipeName = "Italian Pizza",
+            AuthorMail = "test@gmail.com",
+            Difficulty = DifficultyOptions.Expert,
+            CountryId = countryResponse1.CountryId,
+            Instructions = "Boil it",
+            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
+            IsVegetarian = false
+        };
+        var recipesAddRequest2 = new RecipeAddRequest
+        {
+            RecipeName = "American Pizza",
+            AuthorMail = "test@interia.com",
+            Difficulty = DifficultyOptions.Expert,
+            CountryId = countryResponse2.CountryId,
+            Instructions = "Boil it",
+            PublishedOn = DateTime.Parse("2026-08-30", new CultureInfo("en-US")),
+            IsVegetarian = true
+        };
+
+        var recipeAddRequestList = new List<RecipeAddRequest> { recipesAddRequest1, recipesAddRequest2 };
+        var recipeResponsesFromAdd = new List<RecipeResponse>();
+
+        foreach (var recipeRequest in recipeAddRequestList)
+        {
+            var recipeResponseFromAdd = _recipesService.AddRecipe(recipeRequest);
+            if (recipeResponseFromAdd != null) recipeResponsesFromAdd.Add(recipeResponseFromAdd);
+        }
+
+        _testOutputHelper.WriteLine("Expected:");
+        foreach (var recipeResponse in recipeResponsesFromAdd) _testOutputHelper.WriteLine(recipeResponse.ToString());
+
+        var recipeResponsesFromGet =
+            _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "");
+
+        _testOutputHelper.WriteLine("Actual:");
+        if (recipeResponsesFromGet != null)
+        {
+            foreach (var recipeResponse in recipeResponsesFromGet)
+                _testOutputHelper.WriteLine(recipeResponse.ToString());
+
+            foreach (var recipeResponseFromAdd in recipeResponsesFromAdd)
+                if (recipeResponseFromAdd.RecipeName != null &&
+                    recipeResponseFromAdd.RecipeName.Contains("Pizza",
+                        StringComparison.InvariantCultureIgnoreCase))
+                    if (recipeResponsesFromGet != null)
+                        Assert.Contains(recipeResponseFromAdd, recipeResponsesFromGet);
+        }
+    }
+
+    #endregion
 
     #region GetAllRecipes
 
@@ -51,20 +183,32 @@ public class RecipeServiceTest
             IsVegetarian = true
         };
 
-        var recipeResponseFromAdd1 = _recipesService.AddRecipe(recipesAddRequest1);
-        var recipeResponseFromAdd2 = _recipesService.AddRecipe(recipesAddRequest2);
+        var recipeAddRequestList = new List<RecipeAddRequest> { recipesAddRequest1, recipesAddRequest2 };
+        var recipeResponsesFromAdd = new List<RecipeResponse>();
 
-        var recipeResponses = _recipesService.GetAllRecipes();
-
-        if (recipeResponses is not null)
+        foreach (var recipeRequest in recipeAddRequestList)
         {
-            Assert.Contains(recipeResponseFromAdd1, recipeResponses);
-            Assert.Contains(recipeResponseFromAdd2, recipeResponses);
+            var recipeResponseFromAdd = _recipesService.AddRecipe(recipeRequest);
+            if (recipeResponseFromAdd != null) recipeResponsesFromAdd.Add(recipeResponseFromAdd);
+        }
+
+        _testOutputHelper.WriteLine("Expected:");
+        foreach (var recipeResponse in recipeResponsesFromAdd) _testOutputHelper.WriteLine(recipeResponse.ToString());
+        var recipeResponsesFromGet = _recipesService.GetAllRecipes();
+
+        _testOutputHelper.WriteLine("Actual:");
+        if (recipeResponsesFromGet != null)
+        {
+            foreach (var recipeResponse in recipeResponsesFromGet)
+                _testOutputHelper.WriteLine(recipeResponse.ToString());
+
+            foreach (var recipeResponseFromAdd in recipeResponsesFromAdd)
+                if (recipeResponsesFromGet != null)
+                    Assert.Contains(recipeResponseFromAdd, recipeResponsesFromGet);
         }
     }
 
     #endregion
-
 
     #region GetRecipeById
 
