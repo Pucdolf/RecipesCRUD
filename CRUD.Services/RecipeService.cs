@@ -1,4 +1,5 @@
-﻿using CRUD.Contracts;
+﻿using System.Reflection;
+using CRUD.Contracts;
 using CRUD.Entities;
 using CRUD.Services.Helpers;
 using CRUD.ServicesContracts;
@@ -114,71 +115,29 @@ public class RecipeService : IRecipesService
         string sortBy, SortOrderOptions sortOrder)
     {
         if (string.IsNullOrEmpty(sortBy)) return allRecipes;
+        var property = typeof(RecipeResponse).GetProperty(
+            sortBy,
+            BindingFlags.Public | //tylko public
+            BindingFlags.Instance | //bez static
+            BindingFlags.IgnoreCase);
 
-        var sortedRecipes = (sortyBy: sortBy, sortOrder)
-            switch
-            {
-                (nameof(RecipeResponse.RecipeName), SortOrderOptions.Desc)
-                    => allRecipes.OrderByDescending(r => r.RecipeName,
-                        StringComparer.OrdinalIgnoreCase).ToList(),
+        if (property == null) return allRecipes;
 
-                (nameof(RecipeResponse.RecipeName), SortOrderOptions.Asc)
-                    => allRecipes.OrderBy(r => r.RecipeName,
-                        StringComparer.OrdinalIgnoreCase).ToList(),
+        var comparer = Comparer<object?>.Create(CompareValues);
+        var sortedRecipes =
+            sortOrder == SortOrderOptions.Desc
+                ? allRecipes.OrderByDescending(recipe => property.GetValue(recipe), comparer)
+                : allRecipes.OrderBy(recipe => property.GetValue(recipe), comparer);
 
-                (nameof(RecipeResponse.AuthorMail), SortOrderOptions.Desc)
-                    => allRecipes.OrderByDescending(r => r.AuthorMail,
-                        StringComparer.OrdinalIgnoreCase).ToList(),
+        return sortedRecipes.ToList();
+    }
 
-                (nameof(RecipeResponse.AuthorMail), SortOrderOptions.Asc)
-                    => allRecipes.OrderBy(r => r.AuthorMail,
-                        StringComparer.OrdinalIgnoreCase).ToList(),
-
-                (nameof(RecipeResponse.PublishedOn), SortOrderOptions.Desc)
-                    => allRecipes.OrderByDescending(r => r.PublishedOn).ToList(),
-
-                (nameof(RecipeResponse.PublishedOn), SortOrderOptions.Asc)
-                    => allRecipes.OrderBy(r => r.PublishedOn).ToList(),
-
-                (nameof(RecipeResponse.DaysSincePublished), SortOrderOptions.Desc)
-                    => allRecipes.OrderByDescending(r => r.DaysSincePublished).ToList(),
-
-                (nameof(RecipeResponse.DaysSincePublished), SortOrderOptions.Asc)
-                    => allRecipes.OrderBy(r => r.DaysSincePublished).ToList(),
-
-                (nameof(RecipeResponse.Difficulty), SortOrderOptions.Desc)
-                    => allRecipes.OrderByDescending(r => r.Difficulty,
-                        StringComparer.OrdinalIgnoreCase).ToList(),
-
-                (nameof(RecipeResponse.Difficulty), SortOrderOptions.Asc)
-                    => allRecipes.OrderBy(r => r.Difficulty,
-                        StringComparer.OrdinalIgnoreCase).ToList(),
-                (nameof(RecipeResponse.CountryName), SortOrderOptions.Desc)
-                    => allRecipes.OrderByDescending(r => r.CountryName,
-                        StringComparer.OrdinalIgnoreCase).ToList(),
-
-                (nameof(RecipeResponse.CountryName), SortOrderOptions.Asc)
-                    => allRecipes.OrderBy(r => r.CountryName,
-                        StringComparer.OrdinalIgnoreCase).ToList(),
-
-                (nameof(RecipeResponse.Instructions), SortOrderOptions.Desc)
-                    => allRecipes.OrderByDescending(r => r.Instructions,
-                        StringComparer.OrdinalIgnoreCase).ToList(),
-
-                (nameof(RecipeResponse.Instructions), SortOrderOptions.Asc)
-                    => allRecipes.OrderBy(r => r.Instructions,
-                        StringComparer.OrdinalIgnoreCase).ToList(),
-
-                (nameof(RecipeResponse.IsVegetarian), SortOrderOptions.Desc)
-                    => allRecipes.OrderByDescending(r => r.IsVegetarian).ToList(),
-
-                (nameof(RecipeResponse.IsVegetarian), SortOrderOptions.Asc)
-                    => allRecipes.OrderBy(r => r.IsVegetarian).ToList(),
-
-                _ => allRecipes
-            };
-
-        return sortedRecipes;
+    private static int CompareValues(object? x, object? y)
+    {
+        return x is string sx &&
+               y is string sy
+            ? string.Compare(sx, sy, StringComparison.OrdinalIgnoreCase)
+            : Comparer<object>.Default.Compare(x!, y!);
     }
 
     private RecipeResponse ConvertToRecipeResponse(Recipe recipe)
