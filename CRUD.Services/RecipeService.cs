@@ -134,7 +134,33 @@ public class RecipeService : IRecipesService
 
     public RecipeResponse? UpdateRecipe(RecipeUpdateRequest? recipeUpdateRequest)
     {
-        throw new NotImplementedException();
+        if (recipeUpdateRequest == null) throw new ArgumentNullException(nameof(recipeUpdateRequest));
+
+        ValidationHelper.ModelValidation(recipeUpdateRequest);
+
+        var recipe = _recipes.FirstOrDefault(r => r.RecipeId == recipeUpdateRequest.RecipeId);
+
+        if (recipe == null) throw new ArgumentException("Given recipe id doesn't exist");
+
+        recipe.RecipeName = recipeUpdateRequest.RecipeName;
+        recipe.AuthorMail = recipeUpdateRequest.AuthorMail;
+        recipe.CountryId = recipeUpdateRequest.CountryId;
+        recipe.Difficulty = recipeUpdateRequest.Difficulty.ToString();
+        recipe.Instructions = recipeUpdateRequest.Instructions;
+        recipe.IsVegetarian = recipeUpdateRequest.IsVegetarian;
+        recipe.PublishedOn = recipeUpdateRequest.PublishedOn;
+
+        return recipe.ToRecipeResponse();
+    }
+
+    public bool DeleteRecipe(Guid? recipeId)
+    {
+        if (recipeId is null) throw new ArgumentNullException(nameof(recipeId));
+
+        var recipe = _recipes.FirstOrDefault(r => r.RecipeId == recipeId);
+        if (recipe == null) return false;
+
+        return _recipes.Remove(recipe);
     }
 
     private static int CompareValues(object? x, object? y)

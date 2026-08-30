@@ -53,4 +53,12 @@ public interface IRecipesService
     /// <param name="recipeUpdateRequest"></param>
     /// <returns>Returns updated recipe as RecipeResponse type</returns>
     RecipeResponse? UpdateRecipe(RecipeUpdateRequest? recipeUpdateRequest);
+
+    
+    /// <summary>
+    /// Deletes recipe based on given id
+    /// </summary>
+    /// <param name="recipeId">The id of recipe to be deleted</param>
+    /// <returns>True if deletion is successfull, false if not</returns>
+    bool DeleteRecipe(Guid? recipeId);
 }

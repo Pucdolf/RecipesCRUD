@@ -16,7 +16,7 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
 
     #region GetSortedRecipes
 
-    //When we sort based on PersonName in Desc, it should return recipes list in descending on RecipeName
+    //When we sort based on RecipeName in Desc, it should return recipes list in descending on RecipeName
     [Fact]
     public void GetSortedRecipes_SearchByName()
     {
@@ -142,7 +142,7 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
         Assert.Null(recipeResponse);
     }
 
-    //If we supply valid recipe id, it should return the valid person details as RecipeResponse object
+    //If we supply valid recipe id, it should return the valid recipe details as RecipeResponse object
     [Fact]
     public void GetRecipeById_RecipeIdIsValid()
     {
@@ -244,6 +244,11 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
         RecipeAddRequest? recipeAddRequest = new RecipeAddRequest
         {
             RecipeName = "Kebab",
+            AuthorMail = "test@gmail.com",
+            Difficulty = DifficultyOptions.Expert,
+            Instructions = "Boil it",
+            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
+            IsVegetarian = false,
             CountryId = countryResponseFromAdd.CountryId,
         };
         var recipeResponseFromAdd = _recipesService.AddRecipe(recipeAddRequest);
@@ -285,12 +290,46 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
 
         var recipeResponseFromUpdate = _recipesService.UpdateRecipe(recipeUpdateRequest);
         var recipeResponseFromGetId = _recipesService.GetRecipeByRecipeId(recipeResponseFromUpdate?.RecipeId);
-        
+
         Assert.Equal(recipeResponseFromUpdate, recipeResponseFromGetId);
     }
 
     #endregion
 
+    #region DeleteRecipe
+
+    //If supplied RecipeId is valid, it should return false
+    [Fact]
+    public void DeleteRecipe_ValidRecipeId()
+    {
+        CountryAddRequest countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
+        var countryResponseFromAdd = _countriesService.AddCountry(countryAddRequest);
+
+        RecipeAddRequest? recipeAddRequest = new RecipeAddRequest()
+        {
+            RecipeName = "Kielbasa",
+            AuthorMail = "test@gmail.com",
+            CountryId = countryResponseFromAdd.CountryId,
+            Instructions = "Boil it",
+            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
+            Difficulty = DifficultyOptions.Normal,
+            IsVegetarian = false
+        };
+        var recipeResponse = _recipesService.AddRecipe(recipeAddRequest);
+
+        bool isDeleted = _recipesService.DeleteRecipe(recipeResponse?.RecipeId);
+        Assert.True(isDeleted);
+    }
+
+    //If supplied RecipeId is invalid, it should return false
+    [Fact]
+    public void DeleteRecipe_InvalidRecipeId()
+    {
+        bool isDeleted = _recipesService.DeleteRecipe(Guid.NewGuid());
+        Assert.True(isDeleted);
+    }
+
+    #endregion
 
     #region Helpers
 
