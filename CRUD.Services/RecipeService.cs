@@ -13,10 +13,124 @@ public class RecipeService : IRecipesService
     private readonly ICountriesService _countriesService;
     private readonly List<Recipe> _recipes;
 
-    public RecipeService()
+    public RecipeService(bool initialize = true)
     {
         _recipes = new List<Recipe>();
         _countriesService = new CountriesService();
+        if (initialize)
+            _recipes.AddRange(new List<Recipe>
+            {
+                new()
+                {
+                    RecipeId = Guid.Parse("F30F5EC5-FD39-4781-A4AB-D2B244F56D26"),
+                    RecipeName = "Cheeseburger",
+                    AuthorMail = "john.doe@example.com",
+                    CountryId = Guid.Parse("6B9E8CCF-DCBC-41F5-BEC7-68DE05A454C3"), // United States
+                    PublishedOn = new DateTime(2023, 4, 12),
+                    Difficulty = DifficultyOptions.Easy.ToString(),
+                    Instructions = "Grill the patty, add cheese, assemble the burger.",
+                    IsVegetarian = false
+                },
+                new()
+                {
+                    RecipeId = Guid.Parse("1A2B3C4D-5E6F-4A7B-8C9D-0E1F2A3B4C5D"),
+                    RecipeName = "Bigos",
+                    AuthorMail = "anna.kowalska@example.com",
+                    CountryId = Guid.Parse("72449307-C8D7-4800-B940-B6420F31ADF4"), // Poland
+                    PublishedOn = new DateTime(2022, 11, 3),
+                    Difficulty = DifficultyOptions.Hard.ToString(),
+                    Instructions = "Simmer sauerkraut, cabbage and meat for several hours.",
+                    IsVegetarian = false
+                },
+                new()
+                {
+                    RecipeId = Guid.Parse("2B3C4D5E-6F7A-4B8C-9D0E-1F2A3B4C5D6E"),
+                    RecipeName = "Ramen",
+                    AuthorMail = "kenji.tanaka@example.com",
+                    CountryId = Guid.Parse("3078BCA4-500E-444F-A3E8-4A8EC14B76A6"), // Japan
+                    PublishedOn = new DateTime(2023, 1, 20),
+                    Difficulty = DifficultyOptions.Expert.ToString(),
+                    Instructions = "Prepare broth for 12 hours, cook noodles, assemble toppings.",
+                    IsVegetarian = false
+                },
+                new()
+                {
+                    RecipeId = Guid.Parse("3C4D5E6F-7A8B-4C9D-0E1F-2A3B4C5D6E7F"),
+                    RecipeName = "Croissant",
+                    AuthorMail = "marie.dubois@example.com",
+                    CountryId = Guid.Parse("ABCD7DC4-578C-4A02-85CC-A83F74C8CB6F"), // France
+                    PublishedOn = new DateTime(2021, 9, 15),
+                    Difficulty = DifficultyOptions.Hard.ToString(),
+                    Instructions = "Laminate the dough with butter and proof before baking.",
+                    IsVegetarian = true
+                },
+                new()
+                {
+                    RecipeId = Guid.Parse("4D5E6F7A-8B9C-4D0E-1F2A-3B4C5D6E7F8A"),
+                    RecipeName = "Margherita Pizza",
+                    AuthorMail = "luca.rossi@example.com",
+                    CountryId = Guid.Parse("10CC6EB0-458D-43AF-B094-A4D0EEFDD3C1"), // Italy
+                    PublishedOn = new DateTime(2023, 6, 2),
+                    Difficulty = DifficultyOptions.Normal.ToString(),
+                    Instructions = "Top the dough with tomato sauce, mozzarella and basil, then bake.",
+                    IsVegetarian = true
+                },
+                new()
+                {
+                    RecipeId = Guid.Parse("5E6F7A8B-9C0D-4E1F-2A3B-4C5D6E7F8A9B"),
+                    RecipeName = "Apple Pie",
+                    AuthorMail = "john.doe@example.com",
+                    CountryId = Guid.Parse("6B9E8CCF-DCBC-41F5-BEC7-68DE05A454C3"), // United States
+                    PublishedOn = new DateTime(2022, 10, 30),
+                    Difficulty = DifficultyOptions.Normal.ToString(),
+                    Instructions = "Fill the pastry with spiced apples and bake until golden.",
+                    IsVegetarian = true
+                },
+                new()
+                {
+                    RecipeId = Guid.Parse("6F7A8B9C-0D1E-4F2A-3B4C-5D6E7F8A9B0C"),
+                    RecipeName = "Pierogi",
+                    AuthorMail = "anna.kowalska@example.com",
+                    CountryId = Guid.Parse("72449307-C8D7-4800-B940-B6420F31ADF4"), // Poland
+                    PublishedOn = new DateTime(2023, 3, 8),
+                    Difficulty = DifficultyOptions.Normal.ToString(),
+                    Instructions = "Fill dumpling dough with potato and cheese, then boil.",
+                    IsVegetarian = true
+                },
+                new()
+                {
+                    RecipeId = Guid.Parse("7A8B9C0D-1E2F-4A3B-4C5D-6E7F8A9B0C1D"),
+                    RecipeName = "Sushi Rolls",
+                    AuthorMail = "kenji.tanaka@example.com",
+                    CountryId = Guid.Parse("3078BCA4-500E-444F-A3E8-4A8EC14B76A6"), // Japan
+                    PublishedOn = new DateTime(2023, 7, 19),
+                    Difficulty = DifficultyOptions.Hard.ToString(),
+                    Instructions = "Season the rice, layer fillings on nori, and roll tightly.",
+                    IsVegetarian = false
+                },
+                new()
+                {
+                    RecipeId = Guid.Parse("8B9C0D1E-2F3A-4B4C-5D6E-7F8A9B0C1D2E"),
+                    RecipeName = "Ratatouille",
+                    AuthorMail = "marie.dubois@example.com",
+                    CountryId = Guid.Parse("ABCD7DC4-578C-4A02-85CC-A83F74C8CB6F"), // France
+                    PublishedOn = new DateTime(2022, 8, 25),
+                    Difficulty = DifficultyOptions.Easy.ToString(),
+                    Instructions = "Stew sliced vegetables together with herbs and olive oil.",
+                    IsVegetarian = true
+                },
+                new()
+                {
+                    RecipeId = Guid.Parse("9C0D1E2F-3A4B-4C5D-6E7F-8A9B0C1D2E3F"),
+                    RecipeName = "Tiramisu",
+                    AuthorMail = "luca.rossi@example.com",
+                    CountryId = Guid.Parse("10CC6EB0-458D-43AF-B094-A4D0EEFDD3C1"), // Italy
+                    PublishedOn = new DateTime(2023, 2, 14),
+                    Difficulty = DifficultyOptions.Easy.ToString(),
+                    Instructions = "Layer coffee-soaked ladyfingers with mascarpone cream and cocoa.",
+                    IsVegetarian = true
+                }
+            });
     }
 
     public RecipeResponse? AddRecipe(RecipeAddRequest? recipeAddRequest)

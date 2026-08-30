@@ -10,7 +10,7 @@ namespace CRUD.Tests;
 
 public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
 {
-    private readonly ICountriesService _countriesService = new CountriesService();
+    private readonly ICountriesService _countriesService = new CountriesService(false);
     private readonly IRecipesService _recipesService = new RecipeService();
 
 
@@ -230,7 +230,7 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
     [Fact]
     public void UpdateRecipe_InvalidRecipeId()
     {
-        RecipeUpdateRequest? recipeUpdateRequest = new RecipeUpdateRequest { RecipeId = Guid.NewGuid() };
+        var recipeUpdateRequest = new RecipeUpdateRequest { RecipeId = Guid.NewGuid() };
         Assert.Throws<ArgumentException>(() => { _recipesService.UpdateRecipe(recipeUpdateRequest); });
     }
 
@@ -238,10 +238,10 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
     [Fact]
     public void UpdateRecipe_RecipeNameIsNull()
     {
-        CountryAddRequest countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
+        var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
         var countryResponseFromAdd = _countriesService.AddCountry(countryAddRequest);
 
-        RecipeAddRequest? recipeAddRequest = new RecipeAddRequest
+        var recipeAddRequest = new RecipeAddRequest
         {
             RecipeName = "Kebab",
             AuthorMail = "test@gmail.com",
@@ -249,11 +249,11 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
             Instructions = "Boil it",
             PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
             IsVegetarian = false,
-            CountryId = countryResponseFromAdd.CountryId,
+            CountryId = countryResponseFromAdd.CountryId
         };
         var recipeResponseFromAdd = _recipesService.AddRecipe(recipeAddRequest);
 
-        RecipeUpdateRequest? recipeUpdateRequest = recipeResponseFromAdd?.ToRecipeUpdateRequest();
+        var recipeUpdateRequest = recipeResponseFromAdd?.ToRecipeUpdateRequest();
         recipeUpdateRequest?.RecipeName = null;
 
         Assert.Throws<ArgumentException>(() =>
@@ -269,10 +269,10 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
     public void UpdateRecipe_RecipeIsValid()
     {
         //Arrange 
-        CountryAddRequest countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
+        var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
         var countryResponseFromAdd = _countriesService.AddCountry(countryAddRequest);
 
-        RecipeAddRequest? recipeAddRequest = new RecipeAddRequest()
+        var recipeAddRequest = new RecipeAddRequest
         {
             RecipeName = "Kielbasa",
             AuthorMail = "test@gmail.com",
@@ -283,7 +283,7 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
             IsVegetarian = false
         };
         var recipeResponseFromAdd = _recipesService.AddRecipe(recipeAddRequest);
-        RecipeUpdateRequest? recipeUpdateRequest = recipeResponseFromAdd?.ToRecipeUpdateRequest();
+        var recipeUpdateRequest = recipeResponseFromAdd?.ToRecipeUpdateRequest();
 
         recipeUpdateRequest?.RecipeName = "Berlinki";
         recipeUpdateRequest?.AuthorMail = "jakub@gmail.com";
@@ -302,10 +302,10 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
     [Fact]
     public void DeleteRecipe_ValidRecipeId()
     {
-        CountryAddRequest countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
+        var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
         var countryResponseFromAdd = _countriesService.AddCountry(countryAddRequest);
 
-        RecipeAddRequest? recipeAddRequest = new RecipeAddRequest()
+        var recipeAddRequest = new RecipeAddRequest
         {
             RecipeName = "Kielbasa",
             AuthorMail = "test@gmail.com",
@@ -317,7 +317,7 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
         };
         var recipeResponse = _recipesService.AddRecipe(recipeAddRequest);
 
-        bool isDeleted = _recipesService.DeleteRecipe(recipeResponse?.RecipeId);
+        var isDeleted = _recipesService.DeleteRecipe(recipeResponse?.RecipeId);
         Assert.True(isDeleted);
     }
 
@@ -325,8 +325,8 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
     [Fact]
     public void DeleteRecipe_InvalidRecipeId()
     {
-        bool isDeleted = _recipesService.DeleteRecipe(Guid.NewGuid());
-        Assert.True(isDeleted);
+        var isDeleted = _recipesService.DeleteRecipe(Guid.NewGuid());
+        Assert.False(isDeleted);
     }
 
     #endregion
