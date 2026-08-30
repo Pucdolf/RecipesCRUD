@@ -1,4 +1,5 @@
 ﻿using CRUD.Entities;
+using CRUD.ServicesContracts.Enums;
 
 namespace CRUD.ServicesContracts.DTO;
 
@@ -49,9 +50,25 @@ public class RecipeResponse
                $"Instructions: {Instructions}, " +
                $"IsVegetarian: {IsVegetarian}, ";
     }
+
+    public RecipeUpdateRequest ToRecipeUpdateRequest()
+    {
+        return new RecipeUpdateRequest
+        {
+            RecipeId = RecipeId,
+            RecipeName = RecipeName,
+            AuthorMail = AuthorMail,
+            PublishedOn = PublishedOn,
+            Difficulty = (DifficultyOptions)Enum.Parse(
+                typeof(DifficultyOptions), Difficulty ?? "", true),
+            CountryId = CountryId,
+            Instructions = Instructions,
+            IsVegetarian = IsVegetarian,
+        };
+    }
 }
 
-public static class RecipeResponseExtensions
+public static class RecipeExtensions
 {
     /// <summary>
     ///     An extension method to convert an object of Recipe class into RcipeResponse class

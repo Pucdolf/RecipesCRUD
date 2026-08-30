@@ -132,6 +132,11 @@ public class RecipeService : IRecipesService
         return sortedRecipes.ToList();
     }
 
+    public RecipeResponse? UpdateRecipe(RecipeUpdateRequest? recipeUpdateRequest)
+    {
+        throw new NotImplementedException();
+    }
+
     private static int CompareValues(object? x, object? y)
     {
         return x is string sx &&

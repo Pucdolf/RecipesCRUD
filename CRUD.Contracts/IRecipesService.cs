@@ -45,4 +45,12 @@ public interface IRecipesService
     /// <param name="sortOrder">Parameter defining the sorting order</param>
     /// <returns>Returns List of RecipeResponses sorted based on sortBy and sortOrder</returns>
     List<RecipeResponse>? GetSortedRecipes(List<RecipeResponse> allRecipes, string sortBy, SortOrderOptions sortOrder);
+
+
+    /// <summary>
+    ///  Updated Recipe data based on given id 
+    /// </summary>
+    /// <param name="recipeUpdateRequest"></param>
+    /// <returns>Returns updated recipe as RecipeResponse type</returns>
+    RecipeResponse? UpdateRecipe(RecipeUpdateRequest? recipeUpdateRequest);
 }

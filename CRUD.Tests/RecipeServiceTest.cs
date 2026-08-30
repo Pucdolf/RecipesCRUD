@@ -214,6 +214,84 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
 
     #endregion
 
+    #region UpdateRecipe
+
+    //When RecipeUpdateRequest is supplied as null, it should throw ArgumentNullException
+    [Fact]
+    public void UpdateRecipe_RecipeIsNull()
+    {
+        RecipeUpdateRequest? recipeUpdateRequest = null;
+
+        Assert.Throws<ArgumentNullException>(() => { _recipesService.UpdateRecipe(recipeUpdateRequest); });
+    }
+
+
+    //When supplied id is invalid it should throw ArgumentException
+    [Fact]
+    public void UpdateRecipe_InvalidRecipeId()
+    {
+        RecipeUpdateRequest? recipeUpdateRequest = new RecipeUpdateRequest { RecipeId = Guid.NewGuid() };
+        Assert.Throws<ArgumentException>(() => { _recipesService.UpdateRecipe(recipeUpdateRequest); });
+    }
+
+    //When supplied Recipe name is null it should throw ArgumentException
+    [Fact]
+    public void UpdateRecipe_RecipeNameIsNull()
+    {
+        CountryAddRequest countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
+        var countryResponseFromAdd = _countriesService.AddCountry(countryAddRequest);
+
+        RecipeAddRequest? recipeAddRequest = new RecipeAddRequest
+        {
+            RecipeName = "Kebab",
+            CountryId = countryResponseFromAdd.CountryId,
+        };
+        var recipeResponseFromAdd = _recipesService.AddRecipe(recipeAddRequest);
+
+        RecipeUpdateRequest? recipeUpdateRequest = recipeResponseFromAdd?.ToRecipeUpdateRequest();
+        recipeUpdateRequest?.RecipeName = null;
+
+        Assert.Throws<ArgumentException>(() =>
+            _recipesService.UpdateRecipe(recipeUpdateRequest)
+        );
+
+
+        Assert.Throws<ArgumentException>(() => { _recipesService.UpdateRecipe(recipeUpdateRequest); });
+    }
+
+    //First, add a new recipe and try to update the recipe name and authormail
+    [Fact]
+    public void UpdateRecipe_RecipeIsValid()
+    {
+        //Arrange 
+        CountryAddRequest countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
+        var countryResponseFromAdd = _countriesService.AddCountry(countryAddRequest);
+
+        RecipeAddRequest? recipeAddRequest = new RecipeAddRequest()
+        {
+            RecipeName = "Kielbasa",
+            AuthorMail = "test@gmail.com",
+            CountryId = countryResponseFromAdd.CountryId,
+            Instructions = "Boil it",
+            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
+            Difficulty = DifficultyOptions.Normal,
+            IsVegetarian = false
+        };
+        var recipeResponseFromAdd = _recipesService.AddRecipe(recipeAddRequest);
+        RecipeUpdateRequest? recipeUpdateRequest = recipeResponseFromAdd?.ToRecipeUpdateRequest();
+
+        recipeUpdateRequest?.RecipeName = "Berlinki";
+        recipeUpdateRequest?.AuthorMail = "jakub@gmail.com";
+
+        var recipeResponseFromUpdate = _recipesService.UpdateRecipe(recipeUpdateRequest);
+        var recipeResponseFromGetId = _recipesService.GetRecipeByRecipeId(recipeResponseFromUpdate?.RecipeId);
+        
+        Assert.Equal(recipeResponseFromUpdate, recipeResponseFromGetId);
+    }
+
+    #endregion
+
+
     #region Helpers
 
     private List<RecipeResponse> ArrangeTwoRecipes(string recipeName1, string recipeName2)
