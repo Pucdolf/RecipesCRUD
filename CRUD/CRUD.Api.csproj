@@ -15,4 +15,9 @@
         <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.0.2"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <ProjectReference Include="..\CRUD.Contracts\CRUD.ServicesContracts.csproj"/>
+        <ProjectReference Include="..\CRUD.Services\CRUD.Services.csproj"/>
+    </ItemGroup>
+
 </Project>
