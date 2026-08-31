@@ -1,5 +1,6 @@
 using CRUD.Contracts;
 using CRUD.ServicesContracts.DTO;
+using CRUD.ServicesContracts.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CRUD.Api.Controllers;
@@ -17,7 +18,11 @@ public class RecipesController : Controller
     [HttpGet]
     [Route("index")]
     [Route("/")]
-    public ActionResult Index(string? searchBy, string? searchString)
+    public ActionResult Index(
+        string? searchBy,
+        string? searchString,
+        string? sortBy = nameof(RecipeResponse.RecipeName),
+        SortOrderOptions sortOrder = SortOrderOptions.Asc)
     {
         ViewBag.SearchFields = new Dictionary<string, string>
         {
@@ -34,6 +39,11 @@ public class RecipesController : Controller
         ViewBag.CurrentSearchBy = searchBy;
         ViewBag.CurrentSearchString = searchString;
 
-        return View(recipes);
+        var sortedRecipes =
+            _recipesService.GetSortedRecipes(recipes!, sortBy!, sortOrder);
+        ViewBag.CurrentSortBy = sortBy;
+        ViewBag.CurrentSortOrder = sortOrder.ToString();
+
+        return View(sortedRecipes);
     }
 }
