@@ -4,34 +4,66 @@
     ViewBag.Title = "Recipes";
 }
 
-<h1>Recipes</h1>
-<table class="table w-100 mt">
-    <thead>
-    <tr>
-        <th>Recipe Name</th>
-        <th>Author Mail</th>
-        <th>Published On</th>
-        <th>Days</th>
-        <th>Difficulty</th>
-        <th>Country</th>
-        <th>Instructions</th>
-        <th>Vegan</th>
-    </tr>
-    </thead>
-    <tbody>
-    @foreach (RecipeResponse property in Model)
-    {
+<form action="~/recipes/index" method="get">
+
+    <h1>Recipes</h1>
+    <div class="box flex filter-bar">
+        <div class="flex-1">
+            <label for="SearchBy" class="form-label">Search by</label>
+            <select id="SearchBy" class="form-input" name="searchBy">
+                @foreach (var field in ViewBag.SearchFields)
+                {
+                    if (field.Key == ViewBag.CurrentSearchBy)
+                    {
+                        <option value="@field.Key" selected="selected">@field.Value</option>
+                    }
+                    else
+                    {
+                        <option value="@field.Key">@field.Value</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="flex-1">
+            <label for="Search" class="form-label">Search</label>
+            <input type="search" id="Search" class="form-input" placeholder="Search" name="searchString"
+                   value="@ViewBag.CurrentSearchString"/>
+        </div>
+        <div class="flex-1">
+            <button class="button button-blue-back">Search</button>
+            <a href="~/recipes/index" class="link-hover">Clear all </a>
+        </div>
+    </div>
+
+    <table class="table w-100 mt">
+        <thead>
         <tr>
-            <td>@property.RecipeName</td>
-            <td>@property.AuthorMail</td>
-            <td>@property.PublishedOn?.ToString("dd MM yyyy")</td>
-            <td>@property.DaysSincePublished</td>
-            <td>@property.Difficulty</td>
-            <td>@property.CountryName</td>
-            <td>@property.Instructions</td>
-            <td>@property.IsVegetarian</td>
+            <th>Recipe Name</th>
+            <th>Author Mail</th>
+            <th>Published On</th>
+            <th>Days</th>
+            <th>Difficulty</th>
+            <th>Country</th>
+            <th>Instructions</th>
+            <th>Vegan</th>
         </tr>
-    }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+        @foreach (RecipeResponse property in Model)
+        {
+            <tr>
+                <td>@property.RecipeName</td>
+                <td>@property.AuthorMail</td>
+                <td>@property.PublishedOn?.ToString("dd MM yyyy")</td>
+                <td>@property.DaysSincePublished</td>
+                <td>@property.Difficulty</td>
+                <td>@property.CountryName</td>
+                <td>@property.Instructions</td>
+                <td>@property.IsVegetarian</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</form>
 

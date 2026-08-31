@@ -26,7 +26,7 @@ public class RecipeService : IRecipesService
                     RecipeName = "Cheeseburger",
                     AuthorMail = "john.doe@example.com",
                     CountryId = Guid.Parse("6B9E8CCF-DCBC-41F5-BEC7-68DE05A454C3"), // United States
-                    PublishedOn = new DateTime(2023, 4, 12),
+                    PublishedOn = new DateTime(2023, 4, 12, 0, 0, 0, DateTimeKind.Utc),
                     Difficulty = DifficultyOptions.Easy.ToString(),
                     Instructions = "Grill the patty, add cheese, assemble the burger.",
                     IsVegetarian = false
@@ -37,7 +37,7 @@ public class RecipeService : IRecipesService
                     RecipeName = "Bigos",
                     AuthorMail = "anna.kowalska@example.com",
                     CountryId = Guid.Parse("72449307-C8D7-4800-B940-B6420F31ADF4"), // Poland
-                    PublishedOn = new DateTime(2022, 11, 3),
+                    PublishedOn = new DateTime(2022, 11, 3, 0, 0, 0, DateTimeKind.Utc),
                     Difficulty = DifficultyOptions.Hard.ToString(),
                     Instructions = "Simmer sauerkraut, cabbage and meat for several hours.",
                     IsVegetarian = false
@@ -48,7 +48,7 @@ public class RecipeService : IRecipesService
                     RecipeName = "Ramen",
                     AuthorMail = "kenji.tanaka@example.com",
                     CountryId = Guid.Parse("3078BCA4-500E-444F-A3E8-4A8EC14B76A6"), // Japan
-                    PublishedOn = new DateTime(2023, 1, 20),
+                    PublishedOn = new DateTime(2023, 1, 20, 0, 0, 0, DateTimeKind.Utc),
                     Difficulty = DifficultyOptions.Expert.ToString(),
                     Instructions = "Prepare broth for 12 hours, cook noodles, assemble toppings.",
                     IsVegetarian = false
@@ -59,7 +59,7 @@ public class RecipeService : IRecipesService
                     RecipeName = "Croissant",
                     AuthorMail = "marie.dubois@example.com",
                     CountryId = Guid.Parse("ABCD7DC4-578C-4A02-85CC-A83F74C8CB6F"), // France
-                    PublishedOn = new DateTime(2021, 9, 15),
+                    PublishedOn = new DateTime(2021, 9, 15, 0, 0, 0, DateTimeKind.Utc),
                     Difficulty = DifficultyOptions.Hard.ToString(),
                     Instructions = "Laminate the dough with butter and proof before baking.",
                     IsVegetarian = true
@@ -70,7 +70,7 @@ public class RecipeService : IRecipesService
                     RecipeName = "Margherita Pizza",
                     AuthorMail = "luca.rossi@example.com",
                     CountryId = Guid.Parse("10CC6EB0-458D-43AF-B094-A4D0EEFDD3C1"), // Italy
-                    PublishedOn = new DateTime(2023, 6, 2),
+                    PublishedOn = new DateTime(2023, 6, 2, 0, 0, 0, DateTimeKind.Utc),
                     Difficulty = DifficultyOptions.Normal.ToString(),
                     Instructions = "Top the dough with tomato sauce, mozzarella and basil, then bake.",
                     IsVegetarian = true
@@ -81,7 +81,7 @@ public class RecipeService : IRecipesService
                     RecipeName = "Apple Pie",
                     AuthorMail = "john.doe@example.com",
                     CountryId = Guid.Parse("6B9E8CCF-DCBC-41F5-BEC7-68DE05A454C3"), // United States
-                    PublishedOn = new DateTime(2022, 10, 30),
+                    PublishedOn = new DateTime(2022, 10, 30, 0, 0, 0, DateTimeKind.Utc),
                     Difficulty = DifficultyOptions.Normal.ToString(),
                     Instructions = "Fill the pastry with spiced apples and bake until golden.",
                     IsVegetarian = true
@@ -92,7 +92,7 @@ public class RecipeService : IRecipesService
                     RecipeName = "Pierogi",
                     AuthorMail = "anna.kowalska@example.com",
                     CountryId = Guid.Parse("72449307-C8D7-4800-B940-B6420F31ADF4"), // Poland
-                    PublishedOn = new DateTime(2023, 3, 8),
+                    PublishedOn = new DateTime(2023, 3, 8, 0, 0, 0, DateTimeKind.Utc),
                     Difficulty = DifficultyOptions.Normal.ToString(),
                     Instructions = "Fill dumpling dough with potato and cheese, then boil.",
                     IsVegetarian = true
@@ -103,7 +103,7 @@ public class RecipeService : IRecipesService
                     RecipeName = "Sushi Rolls",
                     AuthorMail = "kenji.tanaka@example.com",
                     CountryId = Guid.Parse("3078BCA4-500E-444F-A3E8-4A8EC14B76A6"), // Japan
-                    PublishedOn = new DateTime(2023, 7, 19),
+                    PublishedOn = new DateTime(2023, 7, 19, 0, 0, 0, DateTimeKind.Utc),
                     Difficulty = DifficultyOptions.Hard.ToString(),
                     Instructions = "Season the rice, layer fillings on nori, and roll tightly.",
                     IsVegetarian = false
@@ -114,7 +114,7 @@ public class RecipeService : IRecipesService
                     RecipeName = "Ratatouille",
                     AuthorMail = "marie.dubois@example.com",
                     CountryId = Guid.Parse("ABCD7DC4-578C-4A02-85CC-A83F74C8CB6F"), // France
-                    PublishedOn = new DateTime(2022, 8, 25),
+                    PublishedOn = new DateTime(2022, 8, 25, 0, 0, 0, DateTimeKind.Utc),
                     Difficulty = DifficultyOptions.Easy.ToString(),
                     Instructions = "Stew sliced vegetables together with herbs and olive oil.",
                     IsVegetarian = true
@@ -125,7 +125,7 @@ public class RecipeService : IRecipesService
                     RecipeName = "Tiramisu",
                     AuthorMail = "luca.rossi@example.com",
                     CountryId = Guid.Parse("10CC6EB0-458D-43AF-B094-A4D0EEFDD3C1"), // Italy
-                    PublishedOn = new DateTime(2023, 2, 14),
+                    PublishedOn = new DateTime(2023, 2, 14, 0, 0, 0, DateTimeKind.Utc),
                     Difficulty = DifficultyOptions.Easy.ToString(),
                     Instructions = "Layer coffee-soaked ladyfingers with mascarpone cream and cocoa.",
                     IsVegetarian = true
@@ -174,42 +174,42 @@ public class RecipeService : IRecipesService
 
         switch (searchBy)
         {
-            case nameof(Recipe.RecipeName):
+            case nameof(RecipeResponse.RecipeName):
                 matchingRecipes = allRecipes?.Where(recipe =>
                     string.IsNullOrEmpty(recipe.RecipeName) ||
                     recipe.RecipeName.Contains(searchString,
                         StringComparison.OrdinalIgnoreCase)).ToList();
                 break;
 
-            case nameof(Recipe.AuthorMail):
+            case nameof(RecipeResponse.AuthorMail):
                 matchingRecipes = allRecipes?.Where(recipe =>
                     string.IsNullOrEmpty(recipe.AuthorMail) ||
                     recipe.AuthorMail.Contains(searchString,
                         StringComparison.OrdinalIgnoreCase)).ToList();
                 break;
 
-            case nameof(Recipe.PublishedOn):
+            case nameof(RecipeResponse.PublishedOn):
                 matchingRecipes = allRecipes?.Where(recipe =>
                     recipe.PublishedOn == null ||
                     recipe.PublishedOn.Value.ToString("dd MM yyyy").Contains(
                         searchString, StringComparison.OrdinalIgnoreCase)).ToList();
                 break;
 
-            case nameof(Recipe.Difficulty):
+            case nameof(RecipeResponse.Difficulty):
                 matchingRecipes = allRecipes?.Where(recipe =>
                     string.IsNullOrEmpty(recipe.Difficulty) ||
                     recipe.Difficulty.ToString().Contains(
                         searchString, StringComparison.OrdinalIgnoreCase)).ToList();
                 break;
 
-            case nameof(Recipe.CountryId):
+            case nameof(RecipeResponse.CountryId):
                 matchingRecipes = allRecipes?.Where(recipe =>
                     recipe.CountryId != null &&
                     recipe.CountryId.Value.ToString().Contains(
                         searchString, StringComparison.OrdinalIgnoreCase)).ToList();
                 break;
 
-            case nameof(Recipe.Instructions):
+            case nameof(RecipeResponse.Instructions):
                 matchingRecipes = allRecipes?.Where(recipe =>
                     string.IsNullOrEmpty(recipe.Instructions) ||
                     recipe.Instructions.Contains(
