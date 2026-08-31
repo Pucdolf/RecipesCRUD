@@ -1,0 +1,68 @@
+﻿@{
+    ViewBag.Title = "Create Recipe";
+}
+
+<a href="~/recipes/index">Back to Recipes List</a>
+<h2>Create Recipe</h2>
+
+<div class="w-50">
+    <form action="~/recipes/create" method="post">
+        <div class="form-field flex">
+            <div class="w-25">
+                <label for="RecipeName" class="form-label pt">Recipe Name</label>
+            </div>
+            <div class="flex-1">
+                <input type="text" id="RecipeName" name="RecipeName" class="form-input"></input>
+            </div>
+        </div>
+
+        <div class="form-field flex">
+            <div class="w-25">
+                <label for="AuthorMail" class="form-label pt">Author Mail</label>
+            </div>
+            <div class="flex-1">
+                <input type="text" id="AuthorMail" name="AuthorMail" class="form-input"></input>
+            </div>
+        </div>
+        <div class="form-field flex">
+            <div class="w-25">
+                <label for="PublishedOn" class="form-label pt">Published On</label>
+            </div>
+            <div class="flex-1">
+                <input type="date" id="PublishedOn" name="PublishedOn" class="form-input"></input>
+            </div>
+        </div>
+
+        <div class="form-field flex">
+            <div class="w-25">
+                <label for="Difficulty" class="form-label pt">Difficulty</label>
+            </div>
+            <div class="flex-1">
+                <label for="Easy">Easy</label>
+                <input type="radio" id="Easy" name="Difficulty" class="form-input" value="Easy"></input>
+                <label for="Normal">Normal</label>
+                <input type="radio" id="Normal" name="Difficulty" class="form-input" value="Normal"></input>
+                <label for="Easy">Hard</label>
+                <input type="radio" id="Hard" name="Difficulty" class="form-input" value="Hard"></input>
+                <label for="Easy">Expert</label>
+                <input type="radio" id="Easy" name="Difficulty" class="form-input" value="Expert"></input>
+            </div>
+        </div>
+
+        <div class="form-field flex">
+            <div class="w-25">
+                <label for="Country" class="form-label pt">CountryId</label>
+            </div>
+            <div class="flex-1">
+                <select id="CountryId" name="CountryId" class="form-input">
+                    <option>Select Country</option>
+                    @foreach (CountryResponse country in ViewBag.Countries)
+                    {
+                        <option value="@country.CountryId">@country.CountryName</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+    </form>
+</div>

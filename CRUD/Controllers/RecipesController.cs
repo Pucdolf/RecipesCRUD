@@ -1,4 +1,5 @@
 using CRUD.Contracts;
+using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
 using Microsoft.AspNetCore.Mvc;
@@ -8,17 +9,20 @@ namespace CRUD.Api.Controllers;
 [Route("[controller]")]
 public class RecipesController : Controller
 {
+    private readonly ICountriesService _countriesService;
     private readonly IRecipesService _recipesService;
 
-    public RecipesController(IRecipesService recipesService)
+    public RecipesController(
+        IRecipesService recipesService, ICountriesService countriesService)
     {
         _recipesService = recipesService;
+        _countriesService = countriesService;
     }
 
     [HttpGet]
     [Route("index")]
     [Route("/")]
-    public ActionResult Index(
+    public IActionResult Index(
         string? searchBy,
         string? searchString,
         string? sortBy = nameof(RecipeResponse.RecipeName),
@@ -45,5 +49,13 @@ public class RecipesController : Controller
         ViewBag.CurrentSortOrder = sortOrder.ToString();
 
         return View(sortedRecipes);
+    }
+
+    [HttpGet]
+    [Route("create")]
+    public IActionResult Create()
+    {
+        ViewBag.Countries = _countriesService.GetAllCountries();
+        return View();
     }
 }
