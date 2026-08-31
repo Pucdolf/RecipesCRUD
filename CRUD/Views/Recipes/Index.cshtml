@@ -1,25 +1,8 @@
-﻿@model dynamic
+﻿@using CRUD.Api.Models
+@model dynamic
 
 @{
     ViewBag.Title = "Recipes";
-
-    string SortLink(string sortByField)
-    {
-        var searchBy = Uri.EscapeDataString((string?)ViewBag.CurrentSearchBy ?? "");
-        var searchString = Uri.EscapeDataString((string?)ViewBag.CurrentSearchString ?? "");
-
-        var isCurrent = (string)ViewBag.CurrentSortBy == sortByField;
-        var isAsc = (string)ViewBag.CurrentSortOrder == nameof(SortOrderOptions.Asc);
-        var nextOrder = isCurrent && isAsc ? nameof(SortOrderOptions.Desc) : nameof(SortOrderOptions.Asc);
-        return $"/recipes/index?searchBy={searchBy}&searchString={searchString}&sortBy={sortByField}&sortOrder={nextOrder}";
-    }
-
-    string SortIcon(string sortByField)
-    {
-        if ((string)ViewBag.CurrentSortBy != sortByField) return "";
-        var isAsc = (string)ViewBag.CurrentSortOrder == nameof(SortOrderOptions.Asc);
-        return isAsc ? "fa-sort-up" : "fa-sort-down";
-    }
 }
 
 <form action="~/recipes/index" method="get">
@@ -57,38 +40,69 @@
     <table class="table w-100 mt">
         <thead>
         <tr>
-            <th>
-                <a href="@SortLink(nameof(RecipeResponse.RecipeName))">Recipe Name</a>
-                <i class="fa-solid @SortIcon(nameof(RecipeResponse.RecipeName))"></i>
-            </th>
-            <th>
-                <a href="@SortLink(nameof(RecipeResponse.AuthorMail))">Author Mail</a>
-                <i class="fa-solid @SortIcon(nameof(RecipeResponse.AuthorMail))"></i>
-            </th>
-            <th>
-                <a href="@SortLink(nameof(RecipeResponse.PublishedOn))">Published On</a>
-                <i class="fa-solid @SortIcon(nameof(RecipeResponse.PublishedOn))"></i>
-            </th>
-            <th>
-                <a href="@SortLink(nameof(RecipeResponse.DaysSincePublished))">Days</a>
-                <i class="fa-solid @SortIcon(nameof(RecipeResponse.DaysSincePublished))"></i>
-            </th>
-            <th>
-                <a href="@SortLink(nameof(RecipeResponse.Difficulty))">Difficulty</a>
-                <i class="fa-solid @SortIcon(nameof(RecipeResponse.Difficulty))"></i>
-            </th>
-            <th>
-                <a href="@SortLink(nameof(RecipeResponse.CountryName))">Country</a>
-                <i class="fa-solid @SortIcon(nameof(RecipeResponse.CountryName))"></i>
-            </th>
-            <th>
-                <a href="@SortLink(nameof(RecipeResponse.Instructions))">Instructions</a>
-                <i class="fa-solid @SortIcon(nameof(RecipeResponse.Instructions))"></i>
-            </th>
-            <th>
-                <a href="@SortLink(nameof(RecipeResponse.IsVegetarian))">Vegan</a>
-                <i class="fa-solid @SortIcon(nameof(RecipeResponse.IsVegetarian))"></i>
-            </th>
+            @await Html.PartialAsync(
+                "_SortableColumnHeader",
+                new SortableColumnViewModel
+                {
+                    Label = "Recipe Name",
+                    SortByField = nameof(RecipeResponse.RecipeName)
+                })
+
+            @await Html.PartialAsync(
+                "_SortableColumnHeader",
+                new SortableColumnViewModel
+                {
+                    Label = "Author Mail",
+                    SortByField = nameof(RecipeResponse.AuthorMail)
+                })
+
+            @await Html.PartialAsync(
+                "_SortableColumnHeader",
+                new SortableColumnViewModel
+                {
+                    Label = "Published On",
+                    SortByField = nameof(RecipeResponse.PublishedOn)
+                })
+
+            @await Html.PartialAsync(
+                "_SortableColumnHeader",
+                new SortableColumnViewModel
+                {
+                    Label = "Days",
+                    SortByField = nameof(RecipeResponse.DaysSincePublished)
+                })
+
+            @await Html.PartialAsync(
+                "_SortableColumnHeader",
+                new SortableColumnViewModel
+                {
+                    Label = "Difficulty",
+                    SortByField = nameof(RecipeResponse.Difficulty)
+                })
+
+            @await Html.PartialAsync(
+                "_SortableColumnHeader",
+                new SortableColumnViewModel
+                {
+                    Label = "Country",
+                    SortByField = nameof(RecipeResponse.CountryName)
+                })
+
+            @await Html.PartialAsync(
+                "_SortableColumnHeader",
+                new SortableColumnViewModel
+                {
+                    Label = "Instructions",
+                    SortByField = nameof(RecipeResponse.Instructions)
+                })
+
+            @await Html.PartialAsync(
+                "_SortableColumnHeader",
+                new SortableColumnViewModel
+                {
+                    Label = "Vegan",
+                    SortByField = nameof(RecipeResponse.IsVegetarian)
+                })
         </tr>
         </thead>
         <tbody>
