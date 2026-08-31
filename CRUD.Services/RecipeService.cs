@@ -151,7 +151,7 @@ public class RecipeService : IRecipesService
     {
         if (_recipes is null) return null;
 
-        return _recipes.Select(r => r.ToRecipeResponse()).ToList();
+        return _recipes.Select(r => ConvertToRecipeResponse(r)).ToList();
     }
 
     public RecipeResponse? GetRecipeByRecipeId(Guid? id)
@@ -264,7 +264,7 @@ public class RecipeService : IRecipesService
         recipe.IsVegetarian = recipeUpdateRequest.IsVegetarian;
         recipe.PublishedOn = recipeUpdateRequest.PublishedOn;
 
-        return recipe.ToRecipeResponse();
+        return ConvertToRecipeResponse(recipe);
     }
 
     public bool DeleteRecipe(Guid? recipeId)
