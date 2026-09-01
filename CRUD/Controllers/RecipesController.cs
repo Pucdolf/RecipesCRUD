@@ -20,7 +20,7 @@ public class RecipesController : Controller
     }
 
     [HttpGet]
-    [Route("index")]
+    [Route("[action]")]
     [Route("/")]
     public IActionResult Index(
         string? searchBy,
@@ -52,10 +52,27 @@ public class RecipesController : Controller
     }
 
     [HttpGet]
-    [Route("create")]
+    [Route("[action]")]
     public IActionResult Create()
     {
         ViewBag.Countries = _countriesService.GetAllCountries();
         return View();
+    }
+
+    [HttpPost]
+    [Route("[action]")]
+    public IActionResult Create(RecipeAddRequest recipeAddRequest)
+    {
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Countries = _countriesService.GetAllCountries();
+            ViewBag.Errors = ModelState.Values.SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .ToList();
+            return View(recipeAddRequest);
+        }
+
+        var recipeResponse = _recipesService.AddRecipe(recipeAddRequest);
+        return RedirectToAction("Index", "Recipes");
     }
 }

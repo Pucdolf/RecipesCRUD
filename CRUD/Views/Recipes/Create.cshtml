@@ -38,14 +38,14 @@
                 <label for="Difficulty" class="form-label pt">Difficulty</label>
             </div>
             <div class="flex-1">
+                <input type="radio" id="Easy" name="Difficulty" class="ml" value="Easy"></input>
                 <label for="Easy">Easy</label>
-                <input type="radio" id="Easy" name="Difficulty" class="form-input" value="Easy"></input>
+                <input type="radio" id="Normal" name="Difficulty" class="ml" value="Normal"></input>
                 <label for="Normal">Normal</label>
-                <input type="radio" id="Normal" name="Difficulty" class="form-input" value="Normal"></input>
-                <label for="Easy">Hard</label>
-                <input type="radio" id="Hard" name="Difficulty" class="form-input" value="Hard"></input>
-                <label for="Easy">Expert</label>
-                <input type="radio" id="Easy" name="Difficulty" class="form-input" value="Expert"></input>
+                <input type="radio" id="Hard" name="Difficulty" class="ml" value="Hard"></input>
+                <label for="Hard">Hard</label>
+                <input type="radio" id="Easy" name="Difficulty" class="ml" value="Expert"></input>
+                <label for="Expert">Expert</label>
             </div>
         </div>
 
@@ -64,5 +64,40 @@
             </div>
         </div>
 
+        <div class="form-field flex">
+            <div class="w-25">
+                <label for="Instructions" class="form-label pt">Instructions</label>
+            </div>
+            <div class="flex-1">
+                <textarea type="text" id="Instructions" name="Instructions" class="form-input"></textarea>
+            </div>
+        </div>
+
+        <div class="form-field flex">
+            <div class="w-25"></div>
+            <div class="flex-1">
+                <input type="checkbox" id="IsVegetarain" name="IsVegetarian" class="form-input"></input>
+                <label for="IsVegetarain" class="form-label pt">Is Vegetarian</label>
+            </div>
+        </div>
+
+        <div class="form-field flex">
+            <div class="w-25"></div>
+            <div class="flex-1">
+                <button class="button button-green-back">Create</button>
+            </div>
+        </div>
+
+        @if (ViewBag.Errors != null)
+        {
+            <div class="text-red ml">
+                <ul>
+                    @foreach (string error in ViewBag.Errors)
+                    {
+                        <li class="ml">@error</li>
+                    }
+                </ul>
+            </div>
+        }
     </form>
 </div>
