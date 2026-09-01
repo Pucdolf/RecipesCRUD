@@ -1,83 +1,80 @@
-﻿@{
+﻿@model RecipeAddRequest
+@{
     ViewBag.Title = "Create Recipe";
 }
 
-<a href="~/recipes/index">Back to Recipes List</a>
+<a asp-controller="Recipes" asp-action="Index">Back to Recipes List</a>
 <h2>Create Recipe</h2>
 
 <div class="w-50">
-    <form action="~/recipes/create" method="post">
+    <form asp-controller="Recipes" asp-action="Create" method="post">
         <div class="form-field flex">
             <div class="w-25">
-                <label for="RecipeName" class="form-label pt">Recipe Name</label>
+                <label asp-for="RecipeName" class="form-label pt">Recipe Name</label>
             </div>
             <div class="flex-1">
-                <input type="text" id="RecipeName" name="RecipeName" class="form-input"></input>
+                <input asp-for="RecipeName" class="form-input"></input>
             </div>
         </div>
 
         <div class="form-field flex">
             <div class="w-25">
-                <label for="AuthorMail" class="form-label pt">Author Mail</label>
+                <label asp-for="AuthorMail" class="form-label pt">Author Mail</label>
             </div>
             <div class="flex-1">
-                <input type="text" id="AuthorMail" name="AuthorMail" class="form-input"></input>
+                <input asp-for="AuthorMail" class="form-input"></input>
             </div>
         </div>
         <div class="form-field flex">
             <div class="w-25">
-                <label for="PublishedOn" class="form-label pt">Published On</label>
+                <label asp-for="PublishedOn" class="form-label pt">Published On</label>
             </div>
             <div class="flex-1">
-                <input type="date" id="PublishedOn" name="PublishedOn" class="form-input"></input>
-            </div>
-        </div>
-
-        <div class="form-field flex">
-            <div class="w-25">
-                <label for="Difficulty" class="form-label pt">Difficulty</label>
-            </div>
-            <div class="flex-1">
-                <input type="radio" id="Easy" name="Difficulty" class="ml" value="Easy"></input>
-                <label for="Easy">Easy</label>
-                <input type="radio" id="Normal" name="Difficulty" class="ml" value="Normal"></input>
-                <label for="Normal">Normal</label>
-                <input type="radio" id="Hard" name="Difficulty" class="ml" value="Hard"></input>
-                <label for="Hard">Hard</label>
-                <input type="radio" id="Easy" name="Difficulty" class="ml" value="Expert"></input>
-                <label for="Expert">Expert</label>
+                <input asp-for="PublishedOn" class="form-input"></input>
             </div>
         </div>
 
         <div class="form-field flex">
             <div class="w-25">
-                <label for="Country" class="form-label pt">CountryId</label>
+                <label asp-for="Difficulty" class="form-label pt">Difficulty</label>
             </div>
             <div class="flex-1">
-                <select id="CountryId" name="CountryId" class="form-input">
+                @{
+                    var difficulties = (string[])Enum.GetNames(typeof(DifficultyOptions));
+                }
+                @foreach (var difficulty in difficulties)
+                {
+                    <input type="radio" asp-for="Difficulty" class="ml" value="@difficulty"></input>
+                    <label asp-for="@difficulty">@difficulty</label>
+                }
+            </div>
+        </div>
+
+        <div class="form-field flex">
+            <div class="w-25">
+                <label asp-for="CountryId" class="form-label pt">CountryId</label>
+            </div>
+            <div class="flex-1">
+                <select asp-for="CountryId" asp-items="@ViewBag.Countries" class="form-input">
                     <option>Select Country</option>
-                    @foreach (CountryResponse country in ViewBag.Countries)
-                    {
-                        <option value="@country.CountryId">@country.CountryName</option>
-                    }
                 </select>
             </div>
         </div>
 
         <div class="form-field flex">
             <div class="w-25">
-                <label for="Instructions" class="form-label pt">Instructions</label>
+                <label asp-for="Instructions" class="form-label pt">Instructions</label>
             </div>
             <div class="flex-1">
-                <textarea type="text" id="Instructions" name="Instructions" class="form-input"></textarea>
+                <textarea asp-for="Instructions" class="form-input"></textarea>
             </div>
         </div>
 
         <div class="form-field flex">
             <div class="w-25"></div>
             <div class="flex-1">
-                <input type="checkbox" id="IsVegetarain" name="IsVegetarian" class="form-input"></input>
-                <label for="IsVegetarain" class="form-label pt">Is Vegetarian</label>
+                <input type="checkbox" asp-for="IsVegetarian" class="form-input"></input>
+                <label asp-for="IsVegetarian" class="form-label pt">Is Vegetarian</label>
             </div>
         </div>
 

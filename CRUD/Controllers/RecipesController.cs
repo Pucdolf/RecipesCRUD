@@ -3,6 +3,7 @@ using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace CRUD.Api.Controllers;
 
@@ -55,7 +56,12 @@ public class RecipesController : Controller
     [Route("[action]")]
     public IActionResult Create()
     {
-        ViewBag.Countries = _countriesService.GetAllCountries();
+        ViewBag.Countries = _countriesService.GetAllCountries()
+            .Select(country => new SelectListItem
+            {
+                Text = country.CountryName,
+                Value = country.CountryId.ToString()
+            });
         return View();
     }
 

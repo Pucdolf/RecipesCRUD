@@ -1,18 +1,19 @@
 ﻿@model CRUD.Api.Models.SortableColumnViewModel
 
 @{
-        var searchBy = Uri.EscapeDataString((string?)ViewBag.CurrentSearchBy ?? "");
-        var searchString = Uri.EscapeDataString((string?)ViewBag.CurrentSearchString ?? "");
-
-        var isCurrent = (string)ViewBag.CurrentSortBy == Model.SortByField;
-        var isAsc = (string)ViewBag.CurrentSortOrder == nameof(SortOrderOptions.Asc);
-        var nextOrder = isCurrent && isAsc ? nameof(SortOrderOptions.Desc) : nameof(SortOrderOptions.Asc);
-
-        var href = $"/recipes/index?searchBy={searchBy}&searchString={searchString}&sortBy={Model.SortByField}&sortOrder={nextOrder}";
-        var icon = isCurrent ? isAsc ? "fa-sort-up" : "fa-sort-down" : "";
+    var isCurrent = (string)ViewBag.CurrentSortBy == Model.SortByField;
+    var isAsc = (string)ViewBag.CurrentSortOrder == nameof(SortOrderOptions.Asc);
+    var nextOrder = isCurrent && isAsc ? nameof(SortOrderOptions.Desc) : nameof(SortOrderOptions.Asc);
+    var icon = isCurrent ? isAsc ? "fa-sort-up" : "fa-sort-down" : "";
 }
 
 <th>
-        <a href="@href">@Model.Label</a>
-        <i class="fa-solid @icon"></i>
+    <a asp-controller="Recipes" asp-action="Index"
+       asp-route-searchBy="@ViewBag.CurrentSearchBy"
+       asp-route-searchString="@ViewBag.CurrentSearchString"
+       asp-route-sortBy="@Model.SortByField"
+       asp-route-sortOrder="@nextOrder">
+        @Model.Label
+    </a>
+    <i class="fa-solid @icon"></i>
 </th>

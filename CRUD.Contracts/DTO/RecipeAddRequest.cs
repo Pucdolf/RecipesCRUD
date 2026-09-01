@@ -14,9 +14,11 @@ public class RecipeAddRequest
 
     [Required(ErrorMessage = "Author mail is required")]
     [EmailAddress(ErrorMessage = "Email should be a valid email address ")]
+    [DataType(DataType.EmailAddress)]
     public string? AuthorMail { get; set; }
 
-    public DateTime? PublishedOn { get; set; }
+    [DataType(DataType.DateTime)] public DateTime? PublishedOn { get; set; }
+
     public DifficultyOptions? Difficulty { get; set; }
     public Guid? CountryId { get; set; }
     public string? Instructions { get; set; }
