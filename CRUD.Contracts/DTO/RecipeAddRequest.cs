@@ -19,8 +19,12 @@ public class RecipeAddRequest
 
     [DataType(DataType.DateTime)] public DateTime? PublishedOn { get; set; }
 
+    [Required(ErrorMessage = "Difficulty is required")]
     public DifficultyOptions? Difficulty { get; set; }
+
+    [Required(ErrorMessage = "Please select a country")]
     public Guid? CountryId { get; set; }
+
     public string? Instructions { get; set; }
     public bool IsVegetarian { get; set; }
 

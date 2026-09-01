@@ -71,10 +71,15 @@ public class RecipesController : Controller
     {
         if (!ModelState.IsValid)
         {
-            ViewBag.Countries = _countriesService.GetAllCountries();
-            ViewBag.Errors = ModelState.Values.SelectMany(v => v.Errors)
-                .Select(e => e.ErrorMessage)
-                .ToList();
+            ViewBag.Countries = _countriesService.GetAllCountries()
+                .Select(country => new SelectListItem
+                {
+                    Text = country.CountryName,
+                    Value = country.CountryId.ToString()
+                });
+            // ViewBag.Errors = ModelState.Values.SelectMany(v => v.Errors)
+            //     .Select(e => e.ErrorMessage)
+            //     .ToList();
             return View(recipeAddRequest);
         }
 
