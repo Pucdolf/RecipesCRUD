@@ -470,6 +470,11 @@ input[type="checkbox"], input[type="radio"] {
     width: 100%;
 }
 
+.center-box {
+    width: 70%;
+    margin: auto;
+}
+
 .mt {
     margin-top: 10px;
 }
