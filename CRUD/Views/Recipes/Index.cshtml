@@ -126,6 +126,11 @@
                        asp-route-recipeId="@recipe.RecipeId">
                         Edit
                     </a>
+                    <a asp-controller="Recipes"
+                       asp-action="Delete"
+                       asp-route-recipeId="@recipe.RecipeId">
+                        Delete
+                    </a>
                 </td>
             </tr>
         }

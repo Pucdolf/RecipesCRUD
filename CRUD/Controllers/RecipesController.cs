@@ -77,9 +77,9 @@ public class RecipesController : Controller
                     Text = country.CountryName,
                     Value = country.CountryId.ToString()
                 });
-            // ViewBag.Errors = ModelState.Values.SelectMany(v => v.Errors)
-            //     .Select(e => e.ErrorMessage)
-            //     .ToList();
+            ViewBag.Errors = ModelState.Values.SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .ToList();
             return View(recipeAddRequest);
         }
 
@@ -108,12 +108,12 @@ public class RecipesController : Controller
     [Route("[action]/{recipeId}")]
     public IActionResult Edit(RecipeUpdateRequest recipeUpdateRequest)
     {
-        var recipe = _recipesService.GetRecipeByRecipeId(recipeUpdateRequest.RecipeId);
-        if (recipe == null) return RedirectToAction("Index");
+        var recipeResponse = _recipesService.GetRecipeByRecipeId(recipeUpdateRequest.RecipeId);
+        if (recipeResponse == null) return RedirectToAction("Index");
 
         if (ModelState.IsValid)
         {
-            var recipeResponse = _recipesService.UpdateRecipe(recipeUpdateRequest);
+            var recipeUpdateResponse = _recipesService.UpdateRecipe(recipeUpdateRequest);
             return RedirectToAction("Index", "Recipes");
         }
 
@@ -126,6 +126,28 @@ public class RecipesController : Controller
         ViewBag.Errors = ModelState.Values.SelectMany(x => x.Errors)
             .Select(x => x.ErrorMessage).ToList();
 
-        return View();
+        return View(recipeResponse.ToRecipeUpdateRequest());
+    }
+
+    [HttpGet]
+    [Route("[action]/{recipeId}")]
+    public IActionResult Delete(Guid? recipeId)
+    {
+        var recipeResponse = _recipesService.GetRecipeByRecipeId(recipeId);
+        if (recipeResponse == null) return RedirectToAction("Index");
+
+        return View(recipeResponse);
+    }
+
+    [HttpPost]
+    [Route("[action]/{recipeId}")]
+    public IActionResult Delete(
+        RecipeUpdateRequest recipeUpdateRequest)
+    {
+        var recipeResponse = _recipesService.GetRecipeByRecipeId(recipeUpdateRequest.RecipeId);
+        if (recipeResponse is null) return RedirectToAction("Index");
+
+        _recipesService.DeleteRecipe(recipeUpdateRequest.RecipeId);
+        return RedirectToAction("Index", "Recipes");
     }
 }

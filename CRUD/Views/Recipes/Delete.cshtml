@@ -1,0 +1,52 @@
+﻿@model RecipeResponse
+@{
+    ViewBag.Title = "Create Recipe";
+}
+
+<a asp-controller="Recipes" asp-action="Index">Back to Recipes List</a>
+<h2>Delete Recipe</h2>
+<h3>Are you sure to delete this recipe?</h3>
+
+<div class="center-box">
+    <form asp-controller="Recipes" asp-action="Delete" method="post">
+        <div class="form-field flex">
+            <div class="w-25">
+                <label asp-for="RecipeName" class="form-label pt">Recipe Name</label>
+            </div>
+            <div class="flex-1">
+                <input asp-for="RecipeName" class="form-input" disabled="disabled"></input>
+                <span asp-validation-for="RecipeName" class="text-red"></span>
+            </div>
+        </div>
+
+        <div class="form-field flex">
+            <div class="w-25">
+                <label asp-for="AuthorMail" class="form-label pt">Author Mail</label>
+            </div>
+            <div class="flex-1">
+                <input asp-for="AuthorMail" class="form-input" disabled="disabled"></input>
+                <span asp-validation-for="AuthorMail" class="text-red"></span>
+            </div>
+        </div>
+
+        <div class="form-field flex">
+            <div class="w-25"></div>
+            <div class="flex-1">
+                <button class="button button-red-back">Delete</button>
+
+                <div asp-validation-summary="All" class="text-red"></div>
+                @if (ViewBag.Errors != null)
+                {
+                    <div class="text-red ml">
+                        <ul>
+                            @foreach (string error in ViewBag.Errors)
+                            {
+                                <li class="ml">@error</li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        </div>
+    </form>
+</div>
