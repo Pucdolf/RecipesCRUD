@@ -1,0 +1,16 @@
+[
+  { "CountryId": "eb3005fc-fca9-4ffa-8a7b-95c31533193d", "CountryName": "Bulgaria" },
+  { "CountryId": "89cda216-2575-42c8-9acc-5b07e7b45b34", "CountryName": "Germany" },
+  { "CountryId": "31a666ab-51f1-41d4-953f-a7d393d7c890", "CountryName": "France" },
+  { "CountryId": "372fa25a-7600-4311-8911-96adf2037f08", "CountryName": "Italy" },
+  { "CountryId": "88170655-9e74-4bd7-aa3a-824b9dd35f5a", "CountryName": "Spain" },
+  { "CountryId": "632d78c4-d4fd-446a-9a90-1a74577323a1", "CountryName": "United Kingdom" },
+  { "CountryId": "5a63f4ba-746d-46c6-bda1-a2d769c396f3", "CountryName": "Netherlands" },
+  { "CountryId": "833b8910-6fb6-4164-827d-c79e195f1925", "CountryName": "Portugal" },
+  { "CountryId": "3ebc6eaa-0c50-4d0b-94de-cceb115ce0f7", "CountryName": "Greece" },
+  { "CountryId": "0782dabe-1292-449b-8dd2-63c6a075167a", "CountryName": "Sweden" },
+  { "CountryId": "6f826528-9f23-437e-b95b-a5842e870498", "CountryName": "Switzerland" },
+  { "CountryId": "9a45f014-2e42-45a5-a182-d18063601bf5", "CountryName": "Japan" },
+  { "CountryId": "5e4a8bcd-40b7-42f3-847a-01470a2be224", "CountryName": "United States" },
+  { "CountryId": "11f55a91-e378-444e-bcba-bd74abb2cc36", "CountryName": "China" }
+]

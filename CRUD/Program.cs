@@ -1,11 +1,17 @@
 using CRUD.Contracts;
+using CRUD.Entities;
 using CRUD.Services;
 using CRUD.ServicesContracts;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
-builder.Services.AddScoped<IRecipesService, RecipeService>();
-builder.Services.AddScoped<ICountriesService, CountriesService>();
+builder.Services.AddSingleton<IRecipesService, RecipeService>();
+builder.Services.AddSingleton<ICountriesService, CountriesService>();
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration["ConnectionStrings:DefaultConnection"]);
+});
 
 var app = builder.Build();
 

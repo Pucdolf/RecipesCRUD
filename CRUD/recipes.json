@@ -1,0 +1,112 @@
+[
+  {
+    "RecipeId": "38a33a07-de51-42f5-9f34-e297e1d6fc28",
+    "RecipeName": "Pierogi Ruskie",
+    "AuthorMail": "anna.kowalska@example.com",
+    "PublishedOn": "2024-03-12",
+    "Difficulty": "Normal",
+    "CountryId": "eb3005fc-fca9-4ffa-8a7b-95c31533193d",
+    "Instructions": "Boil potatoes, mash with farmer cheese, wrap in dough rounds, boil the pierogi until they float, then pan-fry with butter and onions.",
+    "IsVegetarian": true
+  },
+  {
+    "RecipeId": "5d07b9d7-b531-4eea-b4ba-6832e02a33ed",
+    "RecipeName": "Bratwurst mit Sauerkraut",
+    "AuthorMail": "hans.mueller@example.de",
+    "PublishedOn": "2023-11-05",
+    "Difficulty": "Easy",
+    "CountryId": "89cda216-2575-42c8-9acc-5b07e7b45b34",
+    "Instructions": "Grill the bratwurst until browned, simmer sauerkraut with caraway seeds, and serve together with mustard and rye bread.",
+    "IsVegetarian": false
+  },
+  {
+    "RecipeId": "071e18f7-0b4d-40d3-b757-f9bc316f21be",
+    "RecipeName": "Croissant au Beurre",
+    "AuthorMail": "marie.dubois@example.fr",
+    "PublishedOn": "2024-01-20",
+    "Difficulty": "Expert",
+    "CountryId": "31a666ab-51f1-41d4-953f-a7d393d7c890",
+    "Instructions": "Laminate butter into yeasted dough with several folds, shape into crescents, proof overnight, then bake until golden and flaky.",
+    "IsVegetarian": true
+  },
+  {
+    "RecipeId": "84d432e8-9e6b-4f86-9dce-2a56b507e7aa",
+    "RecipeName": "Margherita Pizza",
+    "AuthorMail": "giulia.rossi@example.it",
+    "PublishedOn": "2023-09-14",
+    "Difficulty": "Normal",
+    "CountryId": "372fa25a-7600-4311-8911-96adf2037f08",
+    "Instructions": "Stretch the pizza dough, top with tomato sauce, fresh mozzarella and basil, and bake in a very hot oven until the crust blisters.",
+    "IsVegetarian": true
+  },
+  {
+    "RecipeId": "2dcb43c5-f430-4fbf-be1d-87c5db03acad",
+    "RecipeName": "Paella Valenciana",
+    "AuthorMail": "carlos.garcia@example.es",
+    "PublishedOn": "2024-05-02",
+    "Difficulty": "Hard",
+    "CountryId": "88170655-9e74-4bd7-aa3a-824b9dd35f5a",
+    "Instructions": "Saute chicken and rabbit, add rice, saffron broth and green beans, then cook uncovered until the socarrat forms on the bottom.",
+    "IsVegetarian": false
+  },
+  {
+    "RecipeId": "1a0f0d74-3bca-4ce8-807a-97eb35b24278",
+    "RecipeName": "Fish and Chips",
+    "AuthorMail": "james.smith@example.co.uk",
+    "PublishedOn": "2023-07-30",
+    "Difficulty": "Normal",
+    "CountryId": "632d78c4-d4fd-446a-9a90-1a74577323a1",
+    "Instructions": "Batter cod fillets in a seasoned beer batter, deep fry until golden, and serve with twice-fried chips and mushy peas.",
+    "IsVegetarian": false
+  },
+  {
+    "RecipeId": "92ffa986-29e6-4837-a0d3-cf341c34f4c8",
+    "RecipeName": "Stroopwafel",
+    "AuthorMail": "sanne.devries@example.nl",
+    "PublishedOn": "2024-02-18",
+    "Difficulty": "Hard",
+    "CountryId": "5a63f4ba-746d-46c6-bda1-a2d769c396f3",
+    "Instructions": "Bake thin waffle discs in a special iron, split while hot, and sandwich with a warm caramel syrup filling.",
+    "IsVegetarian": true
+  },
+  {
+    "RecipeId": "6a434f6a-48de-42b5-90df-b284b85dc6af",
+    "RecipeName": "Pastel de Nata",
+    "AuthorMail": "joao.silva@example.pt",
+    "PublishedOn": "2023-12-01",
+    "Difficulty": "Normal",
+    "CountryId": "833b8910-6fb6-4164-827d-c79e195f1925",
+    "Instructions": "Line tart tins with puff pastry, fill with egg custard, and bake at very high heat until the tops are caramelized and spotted.",
+    "IsVegetarian": true
+  },
+  {
+    "RecipeId": "b5455bde-b713-431d-8625-2edcad852f13",
+    "RecipeName": "Moussaka",
+    "AuthorMail": "eleni.papadopoulos@example.gr",
+    "PublishedOn": "2024-04-09",
+    "Difficulty": "Hard",
+    "CountryId": "3ebc6eaa-0c50-4d0b-94de-cceb115ce0f7",
+    "Instructions": "Layer fried eggplant with a spiced ground lamb sauce, top with bechamel, and bake until golden and set.",
+    "IsVegetarian": false
+  },
+  {
+    "RecipeId": "5f6f9f20-c78b-4a05-9b07-e6cac0a6d30e",
+    "RecipeName": "Sushi Nigiri",
+    "AuthorMail": "yuki.tanaka@example.jp",
+    "PublishedOn": "2023-10-22",
+    "Difficulty": "Expert",
+    "CountryId": "9a45f014-2e42-45a5-a182-d18063601bf5",
+    "Instructions": "Season cooked rice with vinegar, shape into small mounds, top each with a slice of fresh raw fish and a touch of wasabi.",
+    "IsVegetarian": false
+  },
+  {
+    "RecipeId": "0220d891-64bf-4bb2-b245-d5a26c9d8ca1",
+    "RecipeName": "Kung Pao Chicken",
+    "AuthorMail": "wei.zhang@example.cn",
+    "PublishedOn": "2024-06-15",
+    "Difficulty": "Normal",
+    "CountryId": "11f55a91-e378-444e-bcba-bd74abb2cc36",
+    "Instructions": "Stir-fry diced chicken with peanuts, dried chilies and scallions in a savory-sweet soy and vinegar sauce.",
+    "IsVegetarian": false
+  }
+]
