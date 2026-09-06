@@ -37,4 +37,13 @@ public class AppDbContext : DbContext
             foreach (var recipe in recipes)
                 modelBuilder.Entity<Recipe>().HasData(recipe);
     }
+
+    public List<Recipe> sp_GetAllRecipes()
+    {
+        return
+        [
+            .. Recipes
+                .FromSqlRaw("EXECUTE [dbo].[GetAllRecipes]")
+        ];
+    }
 }

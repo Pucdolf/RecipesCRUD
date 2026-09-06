@@ -39,7 +39,11 @@ public class RecipeService : IRecipesService
     {
         if (_appDbContext is null) return null;
 
-        return _appDbContext.Recipes.ToList()
+        // return _appDbContext.Recipes.ToList()
+        //     .Select(ConvertToRecipeResponse).ToList();
+
+        //stored procedure
+        return _appDbContext.sp_GetAllRecipes()
             .Select(ConvertToRecipeResponse).ToList();
     }
 
