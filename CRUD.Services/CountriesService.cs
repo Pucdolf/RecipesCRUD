@@ -6,40 +6,11 @@ namespace CRUD.Services;
 
 public class CountriesService : ICountriesService
 {
-    private readonly List<Country> _countries;
+    private readonly AppDbContext _appDbContext;
 
-    public CountriesService(bool initialize = true)
+    public CountriesService(AppDbContext appDbContext)
     {
-        _countries = new List<Country>();
-        if (initialize)
-            _countries.AddRange(new List<Country>
-            {
-                new()
-                {
-                    CountryId = Guid.Parse("6B9E8CCF-DCBC-41F5-BEC7-68DE05A454C3"),
-                    CountryName = "United States"
-                },
-                new()
-                {
-                    CountryId = Guid.Parse("72449307-C8D7-4800-B940-B6420F31ADF4"),
-                    CountryName = "Poland"
-                },
-                new()
-                {
-                    CountryId = Guid.Parse("3078BCA4-500E-444F-A3E8-4A8EC14B76A6"),
-                    CountryName = "Japan"
-                },
-                new()
-                {
-                    CountryId = Guid.Parse("ABCD7DC4-578C-4A02-85CC-A83F74C8CB6F"),
-                    CountryName = "France"
-                },
-                new()
-                {
-                    CountryId = Guid.Parse("10CC6EB0-458D-43AF-B094-A4D0EEFDD3C1"),
-                    CountryName = "Italy"
-                }
-            }); 
+        _appDbContext = appDbContext;
     }
 
     public CountryResponse AddCountry(CountryAddRequest? countryAddRequest)
@@ -49,7 +20,8 @@ public class CountriesService : ICountriesService
         if (countryAddRequest.CountryName is null)
             throw new ArgumentException("Country name cannot be null", nameof(countryAddRequest));
 
-        if (_countries.Any(country => country.CountryName == countryAddRequest.CountryName))
+        if (_appDbContext.Countries
+            .Any(country => country.CountryName == countryAddRequest.CountryName))
             throw new ArgumentException("Given name of the country already exists",
                 nameof(countryAddRequest));
 
@@ -57,7 +29,8 @@ public class CountriesService : ICountriesService
 
         country.CountryId = Guid.NewGuid();
 
-        _countries.Add(country);
+        _appDbContext.Countries.Add(country);
+        _appDbContext.SaveChanges();
 
         return country.ToCountryResponse();
     }
@@ -68,7 +41,7 @@ public class CountriesService : ICountriesService
     /// <returns>All countries fom the list as IReadOnlyList of CountryResponse </returns>
     public List<CountryResponse> GetAllCountries()
     {
-        return _countries.Select(country => country.ToCountryResponse()).ToList();
+        return _appDbContext.Countries.Select(country => country.ToCountryResponse()).ToList();
     }
 
     /// <summary>
@@ -79,7 +52,8 @@ public class CountriesService : ICountriesService
     public CountryResponse? GetCountryById(Guid? countryId)
     {
         if (countryId is null) return null;
-        var country = _countries.FirstOrDefault(country => country.CountryId == countryId);
+        var country = _appDbContext.Countries
+            .FirstOrDefault(country => country.CountryId == countryId);
 
         if (country is null) return null;
         return country.ToCountryResponse();

@@ -1,7 +1,8 @@
-﻿using CRUD.Contracts;
+﻿using CRUD.Entities;
 using CRUD.Services;
-using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts;
+using CRUD.ServicesContracts.DTO;
+using Microsoft.EntityFrameworkCore;
 
 namespace CRUD.Tests;
 
@@ -11,9 +12,10 @@ public class CountriesServiceTest
 
     public CountriesServiceTest()
     {
-        _countriesService = new CountriesService(false);
+        _countriesService = new CountriesService(
+            new AppDbContext(
+                new DbContextOptionsBuilder(new DbContextOptions<AppDbContext>()).Options));
     }
-
 
     #region AddCountry
 
@@ -39,7 +41,7 @@ public class CountriesServiceTest
     public void AddCountry_CountryNameIsNull()
     {
         //Arrange
-        CountryAddRequest? countryAddRequest = new CountryAddRequest()
+        var countryAddRequest = new CountryAddRequest
         {
             CountryName = null
         };
@@ -57,11 +59,11 @@ public class CountriesServiceTest
     public void AddCountry_CountryNameIsDuplicated()
     {
         //Arrange
-        CountryAddRequest? countryAddRequest1 = new CountryAddRequest()
+        var countryAddRequest1 = new CountryAddRequest
         {
             CountryName = "Poland"
         };
-        CountryAddRequest? countryAddRequest2 = new CountryAddRequest()
+        var countryAddRequest2 = new CountryAddRequest
         {
             CountryName = "Poland"
         };
@@ -80,14 +82,14 @@ public class CountriesServiceTest
     public void AddCountry_ProperCountryName()
     {
         //Arrange
-        CountryAddRequest? countryAddRequest = new CountryAddRequest()
+        var countryAddRequest = new CountryAddRequest
         {
             CountryName = "Japan"
         };
 
         //Act
-        CountryResponse countryResponse = _countriesService.AddCountry(countryAddRequest);
-        List<CountryResponse> countriesFromGetAllCountries = _countriesService.GetAllCountries();
+        var countryResponse = _countriesService.AddCountry(countryAddRequest);
+        var countriesFromGetAllCountries = _countriesService.GetAllCountries();
 
         //Assert
         Assert.True(countryResponse.CountryId != Guid.Empty);
@@ -113,31 +115,26 @@ public class CountriesServiceTest
     public void GetAll_AddFewCountries()
     {
         //Arrange
-        List<CountryAddRequest> countriesRequestList = new List<CountryAddRequest>()
+        var countriesRequestList = new List<CountryAddRequest>
         {
             new() { CountryName = "Poland" },
-            new CountryAddRequest() { CountryName = "Japan" }
+            new() { CountryName = "Japan" }
         };
 
         //Act
 
         List<CountryResponse> countriesResponseList = new();
         foreach (var countryRequest in countriesRequestList)
-        {
             countriesResponseList.Add(_countriesService.AddCountry(countryRequest));
-        }
 
         var actualCountriesResponseList = _countriesService.GetAllCountries();
 
         //Assert
         foreach (var expectedCountry in countriesResponseList)
-        {
             Assert.Contains(expectedCountry, actualCountriesResponseList);
-        }
     }
 
     #endregion
-
 
     #region GetCountryById
 
@@ -148,7 +145,7 @@ public class CountriesServiceTest
         //Arrange
         Guid? CountryId = null;
         //Act
-        CountryResponse? countryResponse = _countriesService.GetCountryById(CountryId);
+        var countryResponse = _countriesService.GetCountryById(CountryId);
         //Assert
         Assert.Null(countryResponse);
     }
@@ -157,12 +154,12 @@ public class CountriesServiceTest
     //If we supply a valid country id, it should return the matching country details as CountryResponse object
     public void GetCountryById_CountryIsValid()
     {
-        CountryAddRequest countryAddRequest = new CountryAddRequest(){CountryName = "Poland"};
+        var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
         var countryAddResponse = _countriesService.AddCountry(countryAddRequest);
-        
-        Guid countryId = countryAddResponse.CountryId;
+
+        var countryId = countryAddResponse.CountryId;
         var countryGetByIdResponse = _countriesService.GetCountryById(countryId);
-        
+
         Assert.Equal(countryAddResponse, countryGetByIdResponse);
     }
 

@@ -1,18 +1,32 @@
 ﻿using System.Globalization;
 using CRUD.Contracts;
+using CRUD.Entities;
 using CRUD.Services;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
+using Microsoft.EntityFrameworkCore;
 using Xunit.Abstractions;
 
 namespace CRUD.Tests;
 
-public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
+public class RecipeServiceTest
 {
-    private readonly ICountriesService _countriesService = new CountriesService(false);
-    private readonly IRecipesService _recipesService = new RecipeService();
+    private readonly ICountriesService _countriesService;
+    private readonly IRecipesService _recipesService;
+    private readonly ITestOutputHelper _testOutputHelper;
 
+    public RecipeServiceTest(ITestOutputHelper testOutputHelper)
+    {
+        _countriesService =
+            new CountriesService(
+                new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().Options));
+        _recipesService =
+            new RecipeService(
+                new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().Options), _countriesService);
+        _testOutputHelper = testOutputHelper;
+    }
+    
 
     #region GetSortedRecipes
 
@@ -373,9 +387,9 @@ public class RecipeServiceTest(ITestOutputHelper testOutputHelper)
 
     private void LogRecipes(string label, IEnumerable<RecipeResponse> recipes)
     {
-        testOutputHelper.WriteLine($"{label}: ");
+        _testOutputHelper.WriteLine($"{label}: ");
         foreach (var recipe in recipes)
-            testOutputHelper.WriteLine(recipe.ToString());
+            _testOutputHelper.WriteLine(recipe.ToString());
     }
 
     #endregion
