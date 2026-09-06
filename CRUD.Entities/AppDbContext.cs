@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace CRUD.Entities;
@@ -45,5 +46,24 @@ public class AppDbContext : DbContext
             .. Recipes
                 .FromSqlRaw("EXECUTE [dbo].[GetAllRecipes]")
         ];
+    }
+
+    public int sp_InsertRecipe(Recipe recipe)
+    {
+        var parameters = new[]
+        {
+            new SqlParameter(@"AuthorMail", recipe.AuthorMail),
+            new SqlParameter(@"CountryId", recipe.CountryId),
+            new SqlParameter(@"Difficulty", recipe.Difficulty),
+            new SqlParameter(@"Instructions", recipe.Instructions),
+            new SqlParameter(@"IsVegetarian", recipe.IsVegetarian),
+            new SqlParameter(@"PublishedOn", recipe.PublishedOn),
+            new SqlParameter(@"RecipeId", recipe.RecipeId),
+            new SqlParameter(@"RecipeName", recipe.RecipeName)
+        };
+
+        return Database.ExecuteSqlRaw(
+            "EXECUTE [dbo].[InsertRecipe] @AuthorMail, @CountryId, @Difficulty," +
+            " @Instructions, @IsVegetarian ,@PublishedOn, @RecipeId, @RecipeName", parameters);
     }
 }

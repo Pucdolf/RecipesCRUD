@@ -29,8 +29,9 @@ public class RecipeService : IRecipesService
 
         var recipe = recipeAddRequest.ToRecipe();
         recipe.RecipeId = Guid.NewGuid();
-        _appDbContext.Recipes.Add(recipe);
-        _appDbContext.SaveChanges();
+        // _appDbContext.Recipes.Add(recipe);
+        // _appDbContext.SaveChanges(); 
+        _appDbContext.sp_InsertRecipe(recipe);
 
         return ConvertToRecipeResponse(recipe);
     }
