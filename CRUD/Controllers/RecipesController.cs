@@ -4,6 +4,8 @@ using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using PuppeteerSharp;
+using PuppeteerSharp.Media;
 
 namespace CRUD.Api.Controllers;
 
@@ -149,5 +151,43 @@ public class RecipesController : Controller
 
         await _recipesService.DeleteRecipe(recipeUpdateRequest.RecipeId);
         return RedirectToAction("Index", "Recipes");
+    }
+
+    [Route("RecipesHtml")]
+    public async Task<IActionResult> RecipesHtml()
+    {
+        var recipes = await _recipesService.GetAllRecipes();
+        return View("RecipesPDF", recipes);
+    }
+
+    [Route("RecipesPDF")]
+    public async Task<IActionResult> RecipesPDF([FromServices] IBrowser browser)
+    {
+        var url = $"{Request.Scheme}://{Request.Host}/Recipes/RecipesHtml";
+
+        await using var page = await browser.NewPageAsync();
+        await page.EmulateMediaTypeAsync(MediaType.Screen);
+        await page.GoToAsync(url, new NavigationOptions
+        {
+            WaitUntil = [WaitUntilNavigation.Networkidle0]
+        });
+
+        var pdfBytes = await page.PdfDataAsync(new PdfOptions
+        {
+            Format = PaperFormat.A4,
+            Landscape = true,
+            PrintBackground = true,
+            MarginOptions = new MarginOptions
+            {
+                Top = "10mm",
+                Right = "10mm",
+                Bottom = "10mm",
+                Left = "10mm"
+            }
+        });
+
+        Response.Headers.ContentDisposition =
+            $"inline; filename=\"pdf_{DateTime.Now:yyyyMMdd_HHmmss}.pdf\"";
+        return File(pdfBytes, "application/pdf");
     }
 }
