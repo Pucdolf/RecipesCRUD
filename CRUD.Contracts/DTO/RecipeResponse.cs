@@ -63,7 +63,7 @@ public class RecipeResponse
                 typeof(DifficultyOptions), Difficulty ?? "", true),
             CountryId = CountryId,
             Instructions = Instructions,
-            IsVegetarian = IsVegetarian,
+            IsVegetarian = IsVegetarian
         };
     }
 }
@@ -89,7 +89,8 @@ public static class RecipeExtensions
             IsVegetarian = recipe.IsVegetarian,
             DaysSincePublished = recipe.PublishedOn.HasValue
                 ? (int)(DateTime.UtcNow - recipe.PublishedOn.Value).TotalDays
-                : null
+                : null,
+            CountryName = recipe.Country?.CountryName
         };
     }
 }

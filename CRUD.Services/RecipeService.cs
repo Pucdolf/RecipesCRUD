@@ -5,19 +5,18 @@ using CRUD.Services.Helpers;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace CRUD.Services;
 
 public class RecipeService : IRecipesService
 {
     private readonly AppDbContext _appDbContext;
-    private readonly ICountriesService _countriesService;
 
     public RecipeService(
         AppDbContext appDbContext, ICountriesService countriesService)
     {
         _appDbContext = appDbContext;
-        _countriesService = countriesService;
     }
 
     public RecipeResponse? AddRecipe(RecipeAddRequest? recipeAddRequest)
@@ -29,33 +28,33 @@ public class RecipeService : IRecipesService
 
         var recipe = recipeAddRequest.ToRecipe();
         recipe.RecipeId = Guid.NewGuid();
-        // _appDbContext.Recipes.Add(recipe);
-        // _appDbContext.SaveChanges(); 
-        _appDbContext.sp_InsertRecipe(recipe);
+        _appDbContext.Recipes.Add(recipe);
+        _appDbContext.SaveChanges();
+        // _appDbContext.sp_InsertRecipe(recipe);
 
-        return ConvertToRecipeResponse(recipe);
+        return recipe.ToRecipeResponse();
     }
 
     public List<RecipeResponse>? GetAllRecipes()
     {
         if (_appDbContext is null) return null;
 
-        // return _appDbContext.Recipes.ToList()
-        //     .Select(ConvertToRecipeResponse).ToList();
+        return _appDbContext.Recipes.Include("Country").ToList()
+            .Select(r => r.ToRecipeResponse()).ToList();
 
         //stored procedure
-        return _appDbContext.sp_GetAllRecipes()
-            .Select(ConvertToRecipeResponse).ToList();
+        // return _appDbContext.sp_GetAllRecipes()
+        //     .Select(r => r.ToRecipeResponse).ToList();
     }
 
     public RecipeResponse? GetRecipeByRecipeId(Guid? id)
     {
         if (id == null) return null;
 
-        var recipe = _appDbContext.Recipes.FirstOrDefault(r => r.RecipeId == id);
+        var recipe = _appDbContext.Recipes
+            .Include("Country").FirstOrDefault(r => r.RecipeId == id);
 
-        if (recipe == null) return null;
-        return ConvertToRecipeResponse(recipe);
+        return recipe?.ToRecipeResponse();
     }
 
     public List<RecipeResponse>? GetFilteredRecipes(string searchBy, string? searchString)
@@ -134,8 +133,8 @@ public class RecipeService : IRecipesService
         var comparer = Comparer<object?>.Create(CompareValues);
         var sortedRecipes =
             sortOrder == SortOrderOptions.Desc
-                ? allRecipes.OrderByDescending(recipe => property.GetValue(recipe), comparer)
-                : allRecipes.OrderBy(recipe => property.GetValue(recipe), comparer);
+                ? allRecipes.OrderByDescending(property.GetValue, comparer)
+                : allRecipes.OrderBy(property.GetValue, comparer);
 
         return sortedRecipes.ToList();
     }
@@ -159,7 +158,7 @@ public class RecipeService : IRecipesService
         recipe.PublishedOn = recipeUpdateRequest.PublishedOn;
         _appDbContext.SaveChanges();
 
-        return ConvertToRecipeResponse(recipe);
+        return recipe.ToRecipeResponse();
     }
 
     public bool DeleteRecipe(Guid? recipeId)
@@ -180,12 +179,5 @@ public class RecipeService : IRecipesService
                y is string sy
             ? string.Compare(sx, sy, StringComparison.OrdinalIgnoreCase)
             : Comparer<object>.Default.Compare(x!, y!);
-    }
-
-    private RecipeResponse ConvertToRecipeResponse(Recipe recipe)
-    {
-        var recipeResponse = recipe.ToRecipeResponse();
-        recipeResponse.CountryName = _countriesService.GetCountryById(recipe.CountryId)?.CountryName;
-        return recipeResponse;
     }
 }

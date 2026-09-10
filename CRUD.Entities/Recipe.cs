@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace CRUD.Entities;
 
@@ -13,7 +14,8 @@ public class Recipe
     public DateTime? PublishedOn { get; set; }
     [StringLength(10)] public string? Difficulty { get; set; }
     public Guid? CountryId { get; set; }
-    public Country Country { get; set; }
+    [ForeignKey("CountryId")] public virtual Country? Country { get; set; }
     [StringLength(500)] public string? Instructions { get; set; }
     public bool IsVegetarian { get; set; }
+    public string? RecipeCode { get; set; }
 }

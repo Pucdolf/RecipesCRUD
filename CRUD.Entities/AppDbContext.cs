@@ -37,6 +37,24 @@ public class AppDbContext : DbContext
         if (recipes != null)
             foreach (var recipe in recipes)
                 modelBuilder.Entity<Recipe>().HasData(recipe);
+
+        //Fluent API
+        modelBuilder.Entity<Recipe>().Property(prop => prop.RecipeCode)
+            .HasColumnName("RecipeCode")
+            .HasColumnType("varchar(8)")
+            .HasDefaultValue("ABC12345");
+
+        // modelBuilder.Entity<Recipe>().HasIndex(prop => prop.RecipeCode).IsUnique();
+
+        modelBuilder.Entity<Recipe>().HasCheckConstraint("CHK_RecipeCode", "len([RecipeCode]) = 8");
+
+        //table relations
+        modelBuilder.Entity<Recipe>(entity =>
+        {
+            entity.HasOne<Country>(r => r.Country)
+                .WithMany(c => c.Recipes)
+                .HasForeignKey(r => r.CountryId);
+        });
     }
 
     public List<Recipe> sp_GetAllRecipes()

@@ -140,6 +140,12 @@ namespace CRUD.Entities.Migrations
                     b.Property<DateTime?>("PublishedOn")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("RecipeCode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("varchar(8)")
+                        .HasDefaultValue("ABC12345")
+                        .HasColumnName("RecipeCode");
+
                     b.Property<string>("RecipeName")
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
@@ -148,7 +154,10 @@ namespace CRUD.Entities.Migrations
 
                     b.HasIndex("CountryId");
 
-                    b.ToTable("Recipes", (string)null);
+                    b.ToTable("Recipes", null, t =>
+                        {
+                            t.HasCheckConstraint("CHK_RecipeCode", "len([RecipeCode]) = 8");
+                        });
 
                     b.HasData(
                         new
