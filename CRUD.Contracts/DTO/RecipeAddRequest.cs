@@ -28,6 +28,10 @@ public class RecipeAddRequest
     public string? Instructions { get; set; }
     public bool IsVegetarian { get; set; }
 
+    /// <summary>
+    ///     Converts the current object of RecipeAddRequest into a new object of Recipe type
+    /// </summary>
+    /// <returns>Returns converted RecipeAddRequest as Recipe</returns>
     public Recipe ToRecipe()
     {
         return new Recipe

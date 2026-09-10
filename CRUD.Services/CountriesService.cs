@@ -5,10 +5,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CRUD.Services;
 
+/// <summary>
+///     Implements ICountriesService business logic for manipulating Country entities, backed by AppDbContext
+/// </summary>
 public class CountriesService : ICountriesService
 {
     private readonly AppDbContext _appDbContext;
 
+    /// <summary>
+    ///     Creates a new CountriesService using the given database context
+    /// </summary>
+    /// <param name="appDbContext">Database context used to read and write Country entities</param>
     public CountriesService(AppDbContext appDbContext)
     {
         _appDbContext = appDbContext;
@@ -28,6 +35,11 @@ public class CountriesService : ICountriesService
         return country?.ToCountryResponse();
     }
 
+    /// <summary>
+    ///     Adds a country object to the list of countries
+    /// </summary>
+    /// <param name="countryAddRequest">Country object to add</param>
+    /// <returns>Returns the country object after adding it (including newly generated country id)</returns>
     public async Task<CountryResponse> AddCountry(CountryAddRequest? countryAddRequest)
     {
         if (countryAddRequest is null) throw new ArgumentNullException(nameof(countryAddRequest));

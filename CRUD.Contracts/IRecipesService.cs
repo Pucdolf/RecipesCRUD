@@ -64,4 +64,10 @@ public interface IRecipesService
     /// <param name="recipeId">The id of recipe to be deleted</param>
     /// <returns>True if deletion is successfull, false if not</returns>
     Task<bool> DeleteRecipe(Guid? recipeId);
+
+    /// <summary>
+    ///     Exports all recipes as a CSV file
+    /// </summary>
+    /// <returns>A MemoryStream containing the CSV representation of all recipes</returns>
+    Task<MemoryStream> GetRecipesCSV();
 }

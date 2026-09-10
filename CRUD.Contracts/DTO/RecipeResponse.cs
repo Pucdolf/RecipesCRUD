@@ -51,6 +51,10 @@ public class RecipeResponse
                $"IsVegetarian: {IsVegetarian}, ";
     }
 
+    /// <summary>
+    ///     Converts the current object of RecipeResponse into a new object of RecipeUpdateRequest type
+    /// </summary>
+    /// <returns>Returns converted RecipeResponse as RecipeUpdateRequest</returns>
     public RecipeUpdateRequest ToRecipeUpdateRequest()
     {
         return new RecipeUpdateRequest

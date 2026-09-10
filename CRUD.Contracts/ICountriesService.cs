@@ -14,7 +14,16 @@ public interface ICountriesService
     /// <returns>Returns the country object after adding it (including newly generated country id)</returns>
     Task<CountryResponse> AddCountry(CountryAddRequest? countryAddRequest);
 
+    /// <summary>
+    ///     Returns all countries
+    /// </summary>
+    /// <returns>Returns all countries as a list of CountryResponse objects</returns>
     Task<List<CountryResponse>> GetAllCountries();
 
+    /// <summary>
+    ///     Returns country object based on the given country id
+    /// </summary>
+    /// <param name="countryId">CountryID (guid) to search</param>
+    /// <returns>Matching country as CountryResponse type, or null if not found</returns>
     Task<CountryResponse?> GetCountryById(Guid? countryId);
 }

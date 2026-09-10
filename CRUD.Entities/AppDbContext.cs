@@ -4,8 +4,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CRUD.Entities;
 
+/// <summary>
+///     EF Core database context for the application, exposing the Countries and Recipes tables
+/// </summary>
 public class AppDbContext : DbContext
 {
+    /// <summary>
+    ///     Creates a new AppDbContext with the given options (connection string, provider, etc.)
+    /// </summary>
+    /// <param name="options">Options used to configure this context</param>
     public AppDbContext(DbContextOptions options) : base(options)
     {
     }
@@ -13,6 +20,10 @@ public class AppDbContext : DbContext
     public DbSet<Country> Countries { get; set; }
     public DbSet<Recipe> Recipes { get; set; }
 
+    /// <summary>
+    ///     Configures the entity model: table mappings, seed data, Fluent API constraints and relations
+    /// </summary>
+    /// <param name="modelBuilder">Builder used to construct the model for this context</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -57,6 +68,10 @@ public class AppDbContext : DbContext
         });
     }
 
+    /// <summary>
+    ///     Calls the [dbo].[GetAllRecipes] stored procedure to fetch all recipes
+    /// </summary>
+    /// <returns>List of Recipe entities returned by the stored procedure</returns>
     public List<Recipe> sp_GetAllRecipes()
     {
         return
@@ -66,6 +81,11 @@ public class AppDbContext : DbContext
         ];
     }
 
+    /// <summary>
+    ///     Calls the [dbo].[InsertRecipe] stored procedure to insert a new recipe
+    /// </summary>
+    /// <param name="recipe">The recipe to insert</param>
+    /// <returns>Number of rows affected by the stored procedure</returns>
     public int sp_InsertRecipe(Recipe recipe)
     {
         var parameters = new[]

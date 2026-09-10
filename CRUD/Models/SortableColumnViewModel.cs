@@ -1,5 +1,8 @@
 ﻿namespace CRUD.Api.Models;
 
+/// <summary>
+///     View model for a sortable column header in the Recipes index table
+/// </summary>
 public class SortableColumnViewModel
 {
     public required string Label { get; set; }

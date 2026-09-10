@@ -27,7 +27,11 @@ public class CountryResponse
 
 public static class CountryExtenstions
 {
-    //Converts from Country object to CountryResponse object
+    /// <summary>
+    ///     Converts the current object of Country into a new object of CountryResponse type
+    /// </summary>
+    /// <param name="country">The Country object to convert</param>
+    /// <returns>Returns the converted CountryResponse object</returns>
     public static CountryResponse ToCountryResponse(this Country country)
     {
         return new CountryResponse()
