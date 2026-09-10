@@ -26,24 +26,24 @@ public class RecipeServiceTest
                 new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().Options), _countriesService);
         _testOutputHelper = testOutputHelper;
     }
-    
+
 
     #region GetSortedRecipes
 
     //When we sort based on RecipeName in Desc, it should return recipes list in descending on RecipeName
     [Fact]
-    public void GetSortedRecipes_SearchByName()
+    public async Task GetSortedRecipes_SearchByName()
     {
-        var recipeResponsesFromAdd = ArrangeTwoRecipes("Italian Pizza", "American Pizza");
+        var recipeResponsesFromAdd = await ArrangeTwoRecipes("Italian Pizza", "American Pizza");
 
         LogRecipes("Expected", recipeResponsesFromAdd);
 
-        var allRecipes = _recipesService.GetAllRecipes();
+        var allRecipes = await _recipesService.GetAllRecipes();
 
         if (allRecipes != null)
         {
             var recipeResponsesFromGet =
-                _recipesService.GetSortedRecipes(
+                await _recipesService.GetSortedRecipes(
                     allRecipes, nameof(RecipeResponse.RecipeName), SortOrderOptions.Desc);
 
             if (recipeResponsesFromGet != null)
@@ -68,14 +68,14 @@ public class RecipeServiceTest
 
     //If the search text is empty and search by is "RecipeName", it should return all recipes
     [Fact]
-    public void GetFilteredRecipes_EmptySearchText()
+    public async Task GetFilteredRecipes_EmptySearchText()
     {
-        var recipeResponsesFromAdd = ArrangeTwoRecipes("Test", "Test1");
+        var recipeResponsesFromAdd = await ArrangeTwoRecipes("Test", "Test1");
 
         LogRecipes("Expected", recipeResponsesFromAdd);
 
         var recipeResponsesFromGet =
-            _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "");
+            await _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "");
 
         if (recipeResponsesFromGet != null)
         {
@@ -91,14 +91,14 @@ public class RecipeServiceTest
     //First I will add few recipes; and then i'll search based on recipe name with some search string
     //It should return matching recipes
     [Fact]
-    public void GetFilteredRecipes_SearchByRecipeName()
+    public async Task GetFilteredRecipes_SearchByRecipeName()
     {
-        var recipeResponsesFromAdd = ArrangeTwoRecipes("Italian Pizza", "American Pizza");
+        var recipeResponsesFromAdd = await ArrangeTwoRecipes("Italian Pizza", "American Pizza");
 
         LogRecipes("Expected", recipeResponsesFromAdd);
 
         var recipeResponsesFromGet =
-            _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "");
+            await _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "");
 
         if (recipeResponsesFromGet != null)
         {
@@ -117,19 +117,19 @@ public class RecipeServiceTest
     #region GetAllRecipes
 
     [Fact]
-    public void GetAllRecipes_EmptyList()
+    public async Task GetAllRecipes_EmptyList()
     {
-        var recipesList = _recipesService.GetAllRecipes();
+        var recipesList = await _recipesService.GetAllRecipes();
         if (recipesList != null) Assert.Empty(recipesList);
     }
 
     [Fact]
-    public void GetAllRecipes_ValidList()
+    public async Task GetAllRecipes_ValidList()
     {
-        var recipeResponsesFromAdd = ArrangeTwoRecipes("Italian Pizza", "Amerian Pizza");
+        var recipeResponsesFromAdd = await ArrangeTwoRecipes("Italian Pizza", "Amerian Pizza");
 
         LogRecipes("Expected", recipeResponsesFromAdd);
-        var recipeResponsesFromGet = _recipesService.GetAllRecipes();
+        var recipeResponsesFromGet = await _recipesService.GetAllRecipes();
 
         if (recipeResponsesFromGet != null)
         {
@@ -147,21 +147,21 @@ public class RecipeServiceTest
 
     //If we supply null as RecipeId, it should return null as RecipeResponse
     [Fact]
-    public void GetRecipeById_RecipeIdIsNull()
+    public async Task GetRecipeById_RecipeIdIsNull()
     {
         Guid? recipeId = null;
 
-        var recipeResponse = _recipesService.GetRecipeByRecipeId(recipeId);
+        var recipeResponse = await _recipesService.GetRecipeByRecipeId(recipeId);
 
         Assert.Null(recipeResponse);
     }
 
     //If we supply valid recipe id, it should return the valid recipe details as RecipeResponse object
     [Fact]
-    public void GetRecipeById_RecipeIdIsValid()
+    public async Task GetRecipeById_RecipeIdIsValid()
     {
         var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
-        var countryResponse = _countriesService.AddCountry(countryAddRequest);
+        var countryResponse = await _countriesService.AddCountry(countryAddRequest);
 
         var recipeAddRequest = new RecipeAddRequest
         {
@@ -174,8 +174,8 @@ public class RecipeServiceTest
             IsVegetarian = false
         };
 
-        var recipeResponseFromAdd = _recipesService.AddRecipe(recipeAddRequest);
-        var recipeResponseFromGet = _recipesService.GetRecipeByRecipeId(recipeResponseFromAdd?.RecipeId);
+        var recipeResponseFromAdd = await _recipesService.AddRecipe(recipeAddRequest);
+        var recipeResponseFromGet = await _recipesService.GetRecipeByRecipeId(recipeResponseFromAdd?.RecipeId);
 
         Assert.Equal(recipeResponseFromAdd, recipeResponseFromGet);
     }
@@ -185,28 +185,28 @@ public class RecipeServiceTest
     #region AddRecipe
 
     [Fact]
-    public void AddRecipe_RecipeIsNull()
+    public async Task AddRecipe_RecipeIsNull()
     {
         //Arrange
         RecipeAddRequest? recipeAddRequest = null;
         //Assert
-        Assert.Throws<ArgumentNullException>(() =>
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
         {
             //Act
-            _recipesService.AddRecipe(recipeAddRequest);
+            await _recipesService.AddRecipe(recipeAddRequest);
         });
     }
 
     [Fact]
-    public void AddRecipe_RecipeNameIsNull()
+    public async Task AddRecipe_RecipeNameIsNull()
     {
         var recipeAddRequest = new RecipeAddRequest { RecipeName = null };
-        Assert.Throws<ArgumentException>(() => { _recipesService.AddRecipe(recipeAddRequest); });
+        await Assert.ThrowsAsync<ArgumentException>(async () => { await _recipesService.AddRecipe(recipeAddRequest); });
     }
 
 
     [Fact]
-    public void AddRecipe_RecipeIsValid()
+    public async Task AddRecipe_RecipeIsValid()
     {
         var recipeAddRequest = new RecipeAddRequest
         {
@@ -219,8 +219,8 @@ public class RecipeServiceTest
             PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US"))
         };
 
-        var recipeResponse = _recipesService.AddRecipe(recipeAddRequest);
-        var recipeResponseList = _recipesService.GetAllRecipes();
+        var recipeResponse = await _recipesService.AddRecipe(recipeAddRequest);
+        var recipeResponseList = await _recipesService.GetAllRecipes();
 
         Assert.True(recipeResponse?.RecipeId != Guid.Empty);
         if (recipeResponseList != null) Assert.Contains(recipeResponse, recipeResponseList);
@@ -232,28 +232,34 @@ public class RecipeServiceTest
 
     //When RecipeUpdateRequest is supplied as null, it should throw ArgumentNullException
     [Fact]
-    public void UpdateRecipe_RecipeIsNull()
+    public async Task UpdateRecipe_RecipeIsNull()
     {
         RecipeUpdateRequest? recipeUpdateRequest = null;
 
-        Assert.Throws<ArgumentNullException>(() => { _recipesService.UpdateRecipe(recipeUpdateRequest); });
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+        {
+            await _recipesService.UpdateRecipe(recipeUpdateRequest);
+        });
     }
 
 
     //When supplied id is invalid it should throw ArgumentException
     [Fact]
-    public void UpdateRecipe_InvalidRecipeId()
+    public async Task UpdateRecipe_InvalidRecipeId()
     {
         var recipeUpdateRequest = new RecipeUpdateRequest { RecipeId = Guid.NewGuid() };
-        Assert.Throws<ArgumentException>(() => { _recipesService.UpdateRecipe(recipeUpdateRequest); });
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
+        {
+            await _recipesService.UpdateRecipe(recipeUpdateRequest);
+        });
     }
 
     //When supplied Recipe name is null it should throw ArgumentException
     [Fact]
-    public void UpdateRecipe_RecipeNameIsNull()
+    public async Task UpdateRecipe_RecipeNameIsNull()
     {
         var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
-        var countryResponseFromAdd = _countriesService.AddCountry(countryAddRequest);
+        var countryResponseFromAdd = await _countriesService.AddCountry(countryAddRequest);
 
         var recipeAddRequest = new RecipeAddRequest
         {
@@ -265,26 +271,29 @@ public class RecipeServiceTest
             IsVegetarian = false,
             CountryId = countryResponseFromAdd.CountryId
         };
-        var recipeResponseFromAdd = _recipesService.AddRecipe(recipeAddRequest);
+        var recipeResponseFromAdd = await _recipesService.AddRecipe(recipeAddRequest);
 
         var recipeUpdateRequest = recipeResponseFromAdd?.ToRecipeUpdateRequest();
         recipeUpdateRequest?.RecipeName = null;
 
-        Assert.Throws<ArgumentException>(() =>
-            _recipesService.UpdateRecipe(recipeUpdateRequest)
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
+            await _recipesService.UpdateRecipe(recipeUpdateRequest)
         );
 
 
-        Assert.Throws<ArgumentException>(() => { _recipesService.UpdateRecipe(recipeUpdateRequest); });
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
+        {
+            await _recipesService.UpdateRecipe(recipeUpdateRequest);
+        });
     }
 
     //First, add a new recipe and try to update the recipe name and authormail
     [Fact]
-    public void UpdateRecipe_RecipeIsValid()
+    public async Task UpdateRecipe_RecipeIsValid()
     {
         //Arrange 
         var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
-        var countryResponseFromAdd = _countriesService.AddCountry(countryAddRequest);
+        var countryResponseFromAdd = await _countriesService.AddCountry(countryAddRequest);
 
         var recipeAddRequest = new RecipeAddRequest
         {
@@ -296,14 +305,14 @@ public class RecipeServiceTest
             Difficulty = DifficultyOptions.Normal,
             IsVegetarian = false
         };
-        var recipeResponseFromAdd = _recipesService.AddRecipe(recipeAddRequest);
+        var recipeResponseFromAdd = await _recipesService.AddRecipe(recipeAddRequest);
         var recipeUpdateRequest = recipeResponseFromAdd?.ToRecipeUpdateRequest();
 
         recipeUpdateRequest?.RecipeName = "Berlinki";
         recipeUpdateRequest?.AuthorMail = "jakub@gmail.com";
 
-        var recipeResponseFromUpdate = _recipesService.UpdateRecipe(recipeUpdateRequest);
-        var recipeResponseFromGetId = _recipesService.GetRecipeByRecipeId(recipeResponseFromUpdate?.RecipeId);
+        var recipeResponseFromUpdate = await _recipesService.UpdateRecipe(recipeUpdateRequest);
+        var recipeResponseFromGetId = await _recipesService.GetRecipeByRecipeId(recipeResponseFromUpdate?.RecipeId);
 
         Assert.Equal(recipeResponseFromUpdate, recipeResponseFromGetId);
     }
@@ -314,10 +323,10 @@ public class RecipeServiceTest
 
     //If supplied RecipeId is valid, it should return false
     [Fact]
-    public void DeleteRecipe_ValidRecipeId()
+    public async Task DeleteRecipe_ValidRecipeId()
     {
         var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
-        var countryResponseFromAdd = _countriesService.AddCountry(countryAddRequest);
+        var countryResponseFromAdd = await _countriesService.AddCountry(countryAddRequest);
 
         var recipeAddRequest = new RecipeAddRequest
         {
@@ -329,17 +338,17 @@ public class RecipeServiceTest
             Difficulty = DifficultyOptions.Normal,
             IsVegetarian = false
         };
-        var recipeResponse = _recipesService.AddRecipe(recipeAddRequest);
+        var recipeResponse = await _recipesService.AddRecipe(recipeAddRequest);
 
-        var isDeleted = _recipesService.DeleteRecipe(recipeResponse?.RecipeId);
+        var isDeleted = await _recipesService.DeleteRecipe(recipeResponse?.RecipeId);
         Assert.True(isDeleted);
     }
 
     //If supplied RecipeId is invalid, it should return false
     [Fact]
-    public void DeleteRecipe_InvalidRecipeId()
+    public async Task DeleteRecipe_InvalidRecipeId()
     {
-        var isDeleted = _recipesService.DeleteRecipe(Guid.NewGuid());
+        var isDeleted = await _recipesService.DeleteRecipe(Guid.NewGuid());
         Assert.False(isDeleted);
     }
 
@@ -347,13 +356,13 @@ public class RecipeServiceTest
 
     #region Helpers
 
-    private List<RecipeResponse> ArrangeTwoRecipes(string recipeName1, string recipeName2)
+    private async Task<List<RecipeResponse>> ArrangeTwoRecipes(string recipeName1, string recipeName2)
     {
         var countryAddRequest1 = new CountryAddRequest { CountryName = "Poland" };
         var countryAddRequest2 = new CountryAddRequest { CountryName = "Japan" };
 
-        var countryResponse1 = _countriesService.AddCountry(countryAddRequest1);
-        var countryResponse2 = _countriesService.AddCountry(countryAddRequest2);
+        var countryResponse1 = await _countriesService.AddCountry(countryAddRequest1);
+        var countryResponse2 = await _countriesService.AddCountry(countryAddRequest2);
 
         var recipesAddRequest1 = new RecipeAddRequest
         {
@@ -377,12 +386,15 @@ public class RecipeServiceTest
         };
 
         var recipeAddRequestList = new List<RecipeAddRequest> { recipesAddRequest1, recipesAddRequest2 };
+        var recipeResponses = new List<RecipeResponse>();
+        foreach (var recipeAddRequest in recipeAddRequestList)
+        {
+            var recipeResponse = await _recipesService.AddRecipe(recipeAddRequest);
+            if (recipeResponse != null)
+                recipeResponses.Add(recipeResponse);
+        }
 
-        return recipeAddRequestList
-            .Select(r =>
-                _recipesService.AddRecipe(r))
-            .Where(r => r != null)
-            .ToList()!;
+        return recipeResponses;
     }
 
     private void LogRecipes(string label, IEnumerable<RecipeResponse> recipes)

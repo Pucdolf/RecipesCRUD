@@ -23,7 +23,7 @@ public class RecipesController : Controller
     [HttpGet]
     [Route("[action]")]
     [Route("/")]
-    public IActionResult Index(
+    public async Task<IActionResult> Index(
         string? searchBy,
         string? searchString,
         string? sortBy = nameof(RecipeResponse.RecipeName),
@@ -39,13 +39,13 @@ public class RecipesController : Controller
             [nameof(RecipeResponse.Instructions)] = "Instructions"
         };
         var recipes =
-            _recipesService.GetFilteredRecipes(searchBy!, searchString);
+            await _recipesService.GetFilteredRecipes(searchBy!, searchString);
 
         ViewBag.CurrentSearchBy = searchBy;
         ViewBag.CurrentSearchString = searchString;
 
         var sortedRecipes =
-            _recipesService.GetSortedRecipes(recipes!, sortBy!, sortOrder);
+            await _recipesService.GetSortedRecipes(recipes!, sortBy!, sortOrder);
         ViewBag.CurrentSortBy = sortBy;
         ViewBag.CurrentSortOrder = sortOrder.ToString();
 
@@ -54,9 +54,9 @@ public class RecipesController : Controller
 
     [HttpGet]
     [Route("[action]")]
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        ViewBag.Countries = _countriesService.GetAllCountries()
+        ViewBag.Countries = (await _countriesService.GetAllCountries())
             .Select(country => new SelectListItem
             {
                 Text = country.CountryName,
@@ -67,11 +67,11 @@ public class RecipesController : Controller
 
     [HttpPost]
     [Route("[action]")]
-    public IActionResult Create(RecipeAddRequest recipeAddRequest)
+    public async Task<IActionResult> Create(RecipeAddRequest recipeAddRequest)
     {
         if (!ModelState.IsValid)
         {
-            ViewBag.Countries = _countriesService.GetAllCountries()
+            ViewBag.Countries = (await _countriesService.GetAllCountries())
                 .Select(country => new SelectListItem
                 {
                     Text = country.CountryName,
@@ -83,18 +83,18 @@ public class RecipesController : Controller
             return View(recipeAddRequest);
         }
 
-        var recipeResponse = _recipesService.AddRecipe(recipeAddRequest);
+        var recipeResponse = await _recipesService.AddRecipe(recipeAddRequest);
         return RedirectToAction("Index", "Recipes");
     }
 
     [HttpGet]
     [Route("[action]/{recipeId}")]
-    public IActionResult Edit(Guid recipeId)
+    public async Task<IActionResult> Edit(Guid recipeId)
     {
-        var recipe = _recipesService.GetRecipeByRecipeId(recipeId);
+        var recipe = await _recipesService.GetRecipeByRecipeId(recipeId);
         if (recipe == null) return RedirectToAction("Index");
         var personUpdateRequest = recipe.ToRecipeUpdateRequest();
-        ViewBag.Countries = _countriesService.GetAllCountries()
+        ViewBag.Countries = (await _countriesService.GetAllCountries())
             .Select(country => new SelectListItem
             {
                 Text = country.CountryName,
@@ -106,18 +106,18 @@ public class RecipesController : Controller
 
     [HttpPost]
     [Route("[action]/{recipeId}")]
-    public IActionResult Edit(RecipeUpdateRequest recipeUpdateRequest)
+    public async Task<IActionResult> Edit(RecipeUpdateRequest recipeUpdateRequest)
     {
-        var recipeResponse = _recipesService.GetRecipeByRecipeId(recipeUpdateRequest.RecipeId);
+        var recipeResponse = await _recipesService.GetRecipeByRecipeId(recipeUpdateRequest.RecipeId);
         if (recipeResponse == null) return RedirectToAction("Index");
 
         if (ModelState.IsValid)
         {
-            var recipeUpdateResponse = _recipesService.UpdateRecipe(recipeUpdateRequest);
+            var recipeUpdateResponse = await _recipesService.UpdateRecipe(recipeUpdateRequest);
             return RedirectToAction("Index", "Recipes");
         }
 
-        ViewBag.Countries = _countriesService.GetAllCountries()
+        ViewBag.Countries = (await _countriesService.GetAllCountries())
             .Select(country => new SelectListItem
             {
                 Text = country.CountryName,
@@ -131,9 +131,9 @@ public class RecipesController : Controller
 
     [HttpGet]
     [Route("[action]/{recipeId}")]
-    public IActionResult Delete(Guid? recipeId)
+    public async Task<IActionResult> Delete(Guid? recipeId)
     {
-        var recipeResponse = _recipesService.GetRecipeByRecipeId(recipeId);
+        var recipeResponse = await _recipesService.GetRecipeByRecipeId(recipeId);
         if (recipeResponse == null) return RedirectToAction("Index");
 
         return View(recipeResponse);
@@ -141,13 +141,13 @@ public class RecipesController : Controller
 
     [HttpPost]
     [Route("[action]/{recipeId}")]
-    public IActionResult Delete(
+    public async Task<IActionResult> Delete(
         RecipeUpdateRequest recipeUpdateRequest)
     {
-        var recipeResponse = _recipesService.GetRecipeByRecipeId(recipeUpdateRequest.RecipeId);
+        var recipeResponse = await _recipesService.GetRecipeByRecipeId(recipeUpdateRequest.RecipeId);
         if (recipeResponse is null) return RedirectToAction("Index");
 
-        _recipesService.DeleteRecipe(recipeUpdateRequest.RecipeId);
+        await _recipesService.DeleteRecipe(recipeUpdateRequest.RecipeId);
         return RedirectToAction("Index", "Recipes");
     }
 }

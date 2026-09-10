@@ -21,16 +21,16 @@ public class CountriesServiceTest
 
     //When CountryAddRequest is null, it should throw ArgumentNullException
     [Fact]
-    public void AddCountry_CountryIsNull()
+    public async Task AddCountry_CountryIsNull()
     {
         //Arrange
         CountryAddRequest? countryAddRequest = null;
 
         //Assert
-        Assert.Throws<ArgumentNullException>(() =>
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
         {
             //Act
-            _countriesService.AddCountry(countryAddRequest);
+            await _countriesService.AddCountry(countryAddRequest);
         });
     }
 
@@ -38,7 +38,7 @@ public class CountriesServiceTest
     //When the CountryName is null, it should throw ArgumentNull
 
     [Fact]
-    public void AddCountry_CountryNameIsNull()
+    public async Task AddCountry_CountryNameIsNull()
     {
         //Arrange
         var countryAddRequest = new CountryAddRequest
@@ -47,16 +47,16 @@ public class CountriesServiceTest
         };
 
         //Assert
-        Assert.Throws<ArgumentException>(() =>
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
         {
             //Act
-            _countriesService.AddCountry(countryAddRequest);
+            await _countriesService.AddCountry(countryAddRequest);
         });
     }
 
     //When the CountryName is duplicate, it should throw ArgumentException
     [Fact]
-    public void AddCountry_CountryNameIsDuplicated()
+    public async Task AddCountry_CountryNameIsDuplicated()
     {
         //Arrange
         var countryAddRequest1 = new CountryAddRequest
@@ -69,17 +69,17 @@ public class CountriesServiceTest
         };
 
         //Assert
-        Assert.Throws<ArgumentException>(() =>
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
         {
             //Act
-            _countriesService.AddCountry(countryAddRequest1);
-            _countriesService.AddCountry(countryAddRequest2);
+            await _countriesService.AddCountry(countryAddRequest1);
+            await _countriesService.AddCountry(countryAddRequest2);
         });
     }
 
     //When you supply proper country name, it should insert (add) the country to the existing lsit of countries
     [Fact]
-    public void AddCountry_ProperCountryName()
+    public async Task AddCountry_ProperCountryName()
     {
         //Arrange
         var countryAddRequest = new CountryAddRequest
@@ -88,8 +88,8 @@ public class CountriesServiceTest
         };
 
         //Act
-        var countryResponse = _countriesService.AddCountry(countryAddRequest);
-        var countriesFromGetAllCountries = _countriesService.GetAllCountries();
+        var countryResponse = await _countriesService.AddCountry(countryAddRequest);
+        var countriesFromGetAllCountries = await _countriesService.GetAllCountries();
 
         //Assert
         Assert.True(countryResponse.CountryId != Guid.Empty);
@@ -102,17 +102,17 @@ public class CountriesServiceTest
 
     //The list of countries should be empty by default (before adding any countries)
     [Fact]
-    public void GetAll_EmptyList()
+    public async Task GetAll_EmptyList()
     {
         //Act
-        var actual_country_response_list = _countriesService.GetAllCountries();
+        var actualCountryResponseList = await _countriesService.GetAllCountries();
         //Assert
-        Assert.Empty(actual_country_response_list);
+        Assert.Empty(actualCountryResponseList);
     }
 
 
     [Fact]
-    public void GetAll_AddFewCountries()
+    public async Task GetAll_AddFewCountries()
     {
         //Arrange
         var countriesRequestList = new List<CountryAddRequest>
@@ -125,9 +125,9 @@ public class CountriesServiceTest
 
         List<CountryResponse> countriesResponseList = new();
         foreach (var countryRequest in countriesRequestList)
-            countriesResponseList.Add(_countriesService.AddCountry(countryRequest));
+            countriesResponseList.Add(await _countriesService.AddCountry(countryRequest));
 
-        var actualCountriesResponseList = _countriesService.GetAllCountries();
+        var actualCountriesResponseList = await _countriesService.GetAllCountries();
 
         //Assert
         foreach (var expectedCountry in countriesResponseList)
@@ -140,25 +140,25 @@ public class CountriesServiceTest
 
     [Fact]
     //If we supply CountryId as null, it should return CountryResponse as null
-    public void GetCountryById_CountryIdIsNull()
+    public async Task GetCountryById_CountryIdIsNull()
     {
         //Arrange
-        Guid? CountryId = null;
+        Guid? countryId = null;
         //Act
-        var countryResponse = _countriesService.GetCountryById(CountryId);
+        var countryResponse = await _countriesService.GetCountryById(countryId);
         //Assert
         Assert.Null(countryResponse);
     }
 
     [Fact]
     //If we supply a valid country id, it should return the matching country details as CountryResponse object
-    public void GetCountryById_CountryIsValid()
+    public async Task GetCountryById_CountryIsValid()
     {
         var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
-        var countryAddResponse = _countriesService.AddCountry(countryAddRequest);
+        var countryAddResponse = await _countriesService.AddCountry(countryAddRequest);
 
         var countryId = countryAddResponse.CountryId;
-        var countryGetByIdResponse = _countriesService.GetCountryById(countryId);
+        var countryGetByIdResponse = await _countriesService.GetCountryById(countryId);
 
         Assert.Equal(countryAddResponse, countryGetByIdResponse);
     }

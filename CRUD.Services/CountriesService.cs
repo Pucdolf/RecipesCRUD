@@ -1,6 +1,7 @@
 ﻿using CRUD.Entities;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
+using Microsoft.EntityFrameworkCore;
 
 namespace CRUD.Services;
 
@@ -13,15 +14,29 @@ public class CountriesService : ICountriesService
         _appDbContext = appDbContext;
     }
 
-    public CountryResponse AddCountry(CountryAddRequest? countryAddRequest)
+    /// <summary>
+    ///     Returns country object based on the given country id
+    /// </summary>
+    /// <param name="countryId">CountryID (guid) to search</param>
+    /// <returns>Matching country as CountryResponse type</returns>
+    public async Task<CountryResponse?> GetCountryById(Guid? countryId)
+    {
+        if (countryId is null) return null;
+        var country = await _appDbContext.Countries
+            .FirstOrDefaultAsync(country => country.CountryId == countryId);
+
+        return country?.ToCountryResponse();
+    }
+
+    public async Task<CountryResponse> AddCountry(CountryAddRequest? countryAddRequest)
     {
         if (countryAddRequest is null) throw new ArgumentNullException(nameof(countryAddRequest));
 
         if (countryAddRequest.CountryName is null)
             throw new ArgumentException("Country name cannot be null", nameof(countryAddRequest));
 
-        if (_appDbContext.Countries
-            .Any(country => country.CountryName == countryAddRequest.CountryName))
+        if (await _appDbContext.Countries
+                .AnyAsync(country => country.CountryName == countryAddRequest.CountryName))
             throw new ArgumentException("Given name of the country already exists",
                 nameof(countryAddRequest));
 
@@ -29,8 +44,8 @@ public class CountriesService : ICountriesService
 
         country.CountryId = Guid.NewGuid();
 
-        _appDbContext.Countries.Add(country);
-        _appDbContext.SaveChanges();
+        await _appDbContext.Countries.AddAsync(country);
+        await _appDbContext.SaveChangesAsync();
 
         return country.ToCountryResponse();
     }
@@ -39,23 +54,9 @@ public class CountriesService : ICountriesService
     ///     Returns all countries from the list
     /// </summary>
     /// <returns>All countries fom the list as IReadOnlyList of CountryResponse </returns>
-    public List<CountryResponse> GetAllCountries()
+    public async Task<List<CountryResponse>> GetAllCountries()
     {
-        return _appDbContext.Countries.Select(country => country.ToCountryResponse()).ToList();
-    }
-
-    /// <summary>
-    ///     Returns country object based on the given country id
-    /// </summary>
-    /// <param name="countryId">CountryID (guid) to search</param>
-    /// <returns>Matching country as CountryResponse type</returns>
-    public CountryResponse? GetCountryById(Guid? countryId)
-    {
-        if (countryId is null) return null;
-        var country = _appDbContext.Countries
-            .FirstOrDefault(country => country.CountryId == countryId);
-
-        if (country is null) return null;
-        return country.ToCountryResponse();
+        return await _appDbContext.Countries
+            .Select(country => country.ToCountryResponse()).ToListAsync();
     }
 }

@@ -1,5 +1,4 @@
-﻿using System.Reflection;
-using CRUD.Contracts;
+﻿using CRUD.Contracts;
 using CRUD.Entities;
 using CRUD.Services.Helpers;
 using CRUD.ServicesContracts;
@@ -19,7 +18,7 @@ public class RecipeService : IRecipesService
         _appDbContext = appDbContext;
     }
 
-    public RecipeResponse? AddRecipe(RecipeAddRequest? recipeAddRequest)
+    public async Task<RecipeResponse?> AddRecipe(RecipeAddRequest? recipeAddRequest)
     {
         if (recipeAddRequest == null)
             throw new ArgumentNullException(nameof(recipeAddRequest), "Recipe cannot be null");
@@ -28,38 +27,36 @@ public class RecipeService : IRecipesService
 
         var recipe = recipeAddRequest.ToRecipe();
         recipe.RecipeId = Guid.NewGuid();
-        _appDbContext.Recipes.Add(recipe);
-        _appDbContext.SaveChanges();
+        await _appDbContext.Recipes.AddAsync(recipe);
+        await _appDbContext.SaveChangesAsync();
         // _appDbContext.sp_InsertRecipe(recipe);
 
         return recipe.ToRecipeResponse();
     }
 
-    public List<RecipeResponse>? GetAllRecipes()
+    public async Task<List<RecipeResponse>?> GetAllRecipes()
     {
-        if (_appDbContext is null) return null;
-
-        return _appDbContext.Recipes.Include("Country").ToList()
-            .Select(r => r.ToRecipeResponse()).ToList();
-
         //stored procedure
         // return _appDbContext.sp_GetAllRecipes()
         //     .Select(r => r.ToRecipeResponse).ToList();
+
+        var recipes = await _appDbContext.Recipes.Include("Country").ToListAsync();
+        return recipes.Select(r => r.ToRecipeResponse()).ToList();
     }
 
-    public RecipeResponse? GetRecipeByRecipeId(Guid? id)
+    public async Task<RecipeResponse?> GetRecipeByRecipeId(Guid? id)
     {
         if (id == null) return null;
 
-        var recipe = _appDbContext.Recipes
-            .Include("Country").FirstOrDefault(r => r.RecipeId == id);
+        var recipe = await _appDbContext.Recipes
+            .Include("Country").FirstOrDefaultAsync(r => r.RecipeId == id);
 
         return recipe?.ToRecipeResponse();
     }
 
-    public List<RecipeResponse>? GetFilteredRecipes(string searchBy, string? searchString)
+    public async Task<List<RecipeResponse>?> GetFilteredRecipes(string searchBy, string? searchString)
     {
-        var allRecipes = GetAllRecipes();
+        var allRecipes = await GetAllRecipes();
         List<RecipeResponse>? matchingRecipes;
 
         if (string.IsNullOrEmpty(searchBy) || string.IsNullOrEmpty(searchString))
@@ -117,35 +114,27 @@ public class RecipeService : IRecipesService
         return matchingRecipes;
     }
 
-    public List<RecipeResponse>? GetSortedRecipes(
-        List<RecipeResponse> allRecipes,
-        string sortBy, SortOrderOptions sortOrder)
+    public async Task<bool> DeleteRecipe(Guid? recipeId)
     {
-        if (string.IsNullOrEmpty(sortBy)) return allRecipes;
-        var property = typeof(RecipeResponse).GetProperty(
-            sortBy,
-            BindingFlags.Public | //tylko public
-            BindingFlags.Instance | //bez static
-            BindingFlags.IgnoreCase);
+        if (recipeId is null) throw new ArgumentNullException(nameof(recipeId));
 
-        if (property == null) return allRecipes;
+        var recipe = await _appDbContext.Recipes
+            .FirstOrDefaultAsync(r => r.RecipeId == recipeId);
+        if (recipe == null) return false;
+        _appDbContext.Recipes.Remove(recipe);
+        await _appDbContext.SaveChangesAsync();
 
-        var comparer = Comparer<object?>.Create(CompareValues);
-        var sortedRecipes =
-            sortOrder == SortOrderOptions.Desc
-                ? allRecipes.OrderByDescending(property.GetValue, comparer)
-                : allRecipes.OrderBy(property.GetValue, comparer);
-
-        return sortedRecipes.ToList();
+        return true;
     }
 
-    public RecipeResponse? UpdateRecipe(RecipeUpdateRequest? recipeUpdateRequest)
+    public async Task<RecipeResponse?> UpdateRecipe(RecipeUpdateRequest? recipeUpdateRequest)
     {
         if (recipeUpdateRequest == null) throw new ArgumentNullException(nameof(recipeUpdateRequest));
 
         ValidationHelper.ModelValidation(recipeUpdateRequest);
 
-        var recipe = _appDbContext.Recipes.FirstOrDefault(r => r.RecipeId == recipeUpdateRequest.RecipeId);
+        var recipe = await _appDbContext.Recipes
+            .FirstOrDefaultAsync(r => r.RecipeId == recipeUpdateRequest.RecipeId);
 
         if (recipe == null) throw new ArgumentException("Given recipe id doesn't exist");
 
@@ -156,28 +145,34 @@ public class RecipeService : IRecipesService
         recipe.Instructions = recipeUpdateRequest.Instructions;
         recipe.IsVegetarian = recipeUpdateRequest.IsVegetarian;
         recipe.PublishedOn = recipeUpdateRequest.PublishedOn;
-        _appDbContext.SaveChanges();
+        await _appDbContext.SaveChangesAsync();
 
         return recipe.ToRecipeResponse();
     }
 
-    public bool DeleteRecipe(Guid? recipeId)
+    public async Task<List<RecipeResponse>?> GetSortedRecipes(
+        List<RecipeResponse> allRecipes,
+        string sortBy,
+        SortOrderOptions sortOrder)
     {
-        if (recipeId is null) throw new ArgumentNullException(nameof(recipeId));
+        Func<RecipeResponse, IComparable?>? keySelector = sortBy switch
+        {
+            nameof(RecipeResponse.RecipeName) => recipe => recipe.RecipeName,
+            nameof(RecipeResponse.AuthorMail) => recipe => recipe.AuthorMail,
+            nameof(RecipeResponse.PublishedOn) => recipe => recipe.PublishedOn,
+            nameof(RecipeResponse.Difficulty) => recipe => recipe.Difficulty,
+            nameof(RecipeResponse.CountryName) => recipe => recipe.CountryName,
+            nameof(RecipeResponse.Instructions) => recipe => recipe.Instructions,
+            nameof(RecipeResponse.IsVegetarian) => recipe => recipe.IsVegetarian,
+            _ => null
+        };
 
-        var recipe = _appDbContext.Recipes.FirstOrDefault(r => r.RecipeId == recipeId);
-        if (recipe == null) return false;
-        _appDbContext.Recipes.Remove(recipe);
-        _appDbContext.SaveChanges();
+        if (keySelector is null) return allRecipes;
 
-        return true;
-    }
+        var sortedRecipes = sortOrder == SortOrderOptions.Desc
+            ? allRecipes.OrderByDescending(keySelector)
+            : allRecipes.OrderBy(keySelector);
 
-    private static int CompareValues(object? x, object? y)
-    {
-        return x is string sx &&
-               y is string sy
-            ? string.Compare(sx, sy, StringComparison.OrdinalIgnoreCase)
-            : Comparer<object>.Default.Compare(x!, y!);
+        return sortedRecipes.ToList();
     }
 }
