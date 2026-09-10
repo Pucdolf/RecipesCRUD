@@ -9,12 +9,20 @@ using PuppeteerSharp.Media;
 
 namespace CRUD.Api.Controllers;
 
+/// <summary>
+///     MVC controller handling the Recipes CRUD pages and PDF export
+/// </summary>
 [Route("[controller]")]
 public class RecipesController : Controller
 {
     private readonly ICountriesService _countriesService;
     private readonly IRecipesService _recipesService;
 
+    /// <summary>
+    ///     Creates a new RecipesController using the given services
+    /// </summary>
+    /// <param name="recipesService">Service used to read and write recipes</param>
+    /// <param name="countriesService">Service used to read countries (for dropdowns)</param>
     public RecipesController(
         IRecipesService recipesService, ICountriesService countriesService)
     {
@@ -22,6 +30,14 @@ public class RecipesController : Controller
         _countriesService = countriesService;
     }
 
+    /// <summary>
+    ///     Displays the list of recipes, with optional search and sort applied
+    /// </summary>
+    /// <param name="searchBy">Recipe field to search by</param>
+    /// <param name="searchString">Text to search for</param>
+    /// <param name="sortBy">Recipe field to sort by</param>
+    /// <param name="sortOrder">Ascending or descending sort order</param>
+    /// <returns>The Recipes index view with the filtered and sorted recipe list</returns>
     [HttpGet]
     [Route("[action]")]
     [Route("/")]
@@ -54,6 +70,10 @@ public class RecipesController : Controller
         return View(sortedRecipes);
     }
 
+    /// <summary>
+    ///     Displays the empty recipe creation form
+    /// </summary>
+    /// <returns>The Create view, with the countries dropdown populated</returns>
     [HttpGet]
     [Route("[action]")]
     public async Task<IActionResult> Create()
@@ -67,6 +87,11 @@ public class RecipesController : Controller
         return View();
     }
 
+    /// <summary>
+    ///     Handles submission of the recipe creation form
+    /// </summary>
+    /// <param name="recipeAddRequest">The recipe data submitted by the user</param>
+    /// <returns>Redirects to Index on success, otherwise redisplays the form with validation errors</returns>
     [HttpPost]
     [Route("[action]")]
     public async Task<IActionResult> Create(RecipeAddRequest recipeAddRequest)
@@ -89,6 +114,11 @@ public class RecipesController : Controller
         return RedirectToAction("Index", "Recipes");
     }
 
+    /// <summary>
+    ///     Displays the edit form for an existing recipe
+    /// </summary>
+    /// <param name="recipeId">The id of the recipe to edit</param>
+    /// <returns>The Edit view pre-filled with the recipe's data, or a redirect to Index if not found</returns>
     [HttpGet]
     [Route("[action]/{recipeId}")]
     public async Task<IActionResult> Edit(Guid recipeId)
@@ -106,6 +136,11 @@ public class RecipesController : Controller
         return View(personUpdateRequest);
     }
 
+    /// <summary>
+    ///     Handles submission of the recipe edit form
+    /// </summary>
+    /// <param name="recipeUpdateRequest">The updated recipe data</param>
+    /// <returns>Redirects to Index on success, otherwise redisplays the form with validation errors</returns>
     [HttpPost]
     [Route("[action]/{recipeId}")]
     public async Task<IActionResult> Edit(RecipeUpdateRequest recipeUpdateRequest)
@@ -131,6 +166,11 @@ public class RecipesController : Controller
         return View(recipeResponse.ToRecipeUpdateRequest());
     }
 
+    /// <summary>
+    ///     Displays the delete confirmation page for a recipe
+    /// </summary>
+    /// <param name="recipeId">The id of the recipe to delete</param>
+    /// <returns>The Delete confirmation view, or a redirect to Index if not found</returns>
     [HttpGet]
     [Route("[action]/{recipeId}")]
     public async Task<IActionResult> Delete(Guid? recipeId)
@@ -141,6 +181,11 @@ public class RecipesController : Controller
         return View(recipeResponse);
     }
 
+    /// <summary>
+    ///     Handles confirmation of recipe deletion
+    /// </summary>
+    /// <param name="recipeUpdateRequest">Carries the id (RecipeId) of the recipe to delete</param>
+    /// <returns>Redirects to Index after deleting the recipe</returns>
     [HttpPost]
     [Route("[action]/{recipeId}")]
     public async Task<IActionResult> Delete(
@@ -153,6 +198,10 @@ public class RecipesController : Controller
         return RedirectToAction("Index", "Recipes");
     }
 
+    /// <summary>
+    ///     Renders the plain HTML recipes table used as the source page for the PDF export
+    /// </summary>
+    /// <returns>The RecipesPDF view containing all recipes</returns>
     [Route("RecipesHtml")]
     public async Task<IActionResult> RecipesHtml()
     {
@@ -160,6 +209,11 @@ public class RecipesController : Controller
         return View("RecipesPDF", recipes);
     }
 
+    /// <summary>
+    ///     Generates a PDF export of the recipes table using a headless Chromium browser
+    /// </summary>
+    /// <param name="browser">Shared headless browser instance injected from DI</param>
+    /// <returns>The generated PDF file, displayed inline in the browser</returns>
     [Route("RecipesPDF")]
     public async Task<IActionResult> RecipesPDF([FromServices] IBrowser browser)
     {
@@ -189,5 +243,17 @@ public class RecipesController : Controller
         Response.Headers.ContentDisposition =
             $"inline; filename=\"pdf_{DateTime.Now:yyyyMMdd_HHmmss}.pdf\"";
         return File(pdfBytes, "application/pdf");
+    }
+
+    /// <summary>
+    ///     Generates a CSV export of all recipes
+    /// </summary>
+    /// <returns>The generated CSV file as a download</returns>
+    [Route("RecipesCSV")]
+    public async Task<IActionResult> RecipesCSV()
+    {
+        var memoryStream = await _recipesService.GetRecipesCSV();
+        return File(memoryStream, "application/octet-stream",
+            $"csv_{DateTime.Now:yyyyMMdd_HHmmss}.csv");
     }
 }

@@ -1,23 +1,38 @@
-﻿using CRUD.Contracts;
+﻿using System.Globalization;
+using CRUD.Contracts;
 using CRUD.Entities;
 using CRUD.Services.Helpers;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
+using CsvHelper;
 using Microsoft.EntityFrameworkCore;
 
 namespace CRUD.Services;
 
+/// <summary>
+///     Implements IRecipesService business logic for manipulating Recipe entities, backed by AppDbContext
+/// </summary>
 public class RecipeService : IRecipesService
 {
     private readonly AppDbContext _appDbContext;
 
+    /// <summary>
+    ///     Creates a new RecipeService using the given database context
+    /// </summary>
+    /// <param name="appDbContext">Database context used to read and write Recipe entities</param>
+    /// <param name="countriesService">Countries service (currently unused, kept for future use)</param>
     public RecipeService(
         AppDbContext appDbContext, ICountriesService countriesService)
     {
         _appDbContext = appDbContext;
     }
 
+    /// <summary>
+    ///     Adds a recipe object to the existing list of recipes
+    /// </summary>
+    /// <param name="recipeAddRequest">Recipe to add</param>
+    /// <returns>Returns the same recipe details along with newly generated RecipeId</returns>
     public async Task<RecipeResponse?> AddRecipe(RecipeAddRequest? recipeAddRequest)
     {
         if (recipeAddRequest == null)
@@ -34,6 +49,10 @@ public class RecipeService : IRecipesService
         return recipe.ToRecipeResponse();
     }
 
+    /// <summary>
+    ///     Returns all existing recipes
+    /// </summary>
+    /// <returns>Returns a list of objects of RecipeResponse type</returns>
     public async Task<List<RecipeResponse>?> GetAllRecipes()
     {
         //stored procedure
@@ -44,6 +63,11 @@ public class RecipeService : IRecipesService
         return recipes.Select(r => r.ToRecipeResponse()).ToList();
     }
 
+    /// <summary>
+    ///     Returns Recipe object based on given id
+    /// </summary>
+    /// <param name="id">The id of the recipe being searched</param>
+    /// <returns>RecipeResponse object with given id</returns>
     public async Task<RecipeResponse?> GetRecipeByRecipeId(Guid? id)
     {
         if (id == null) return null;
@@ -54,6 +78,12 @@ public class RecipeService : IRecipesService
         return recipe?.ToRecipeResponse();
     }
 
+    /// <summary>
+    ///     Returns all Recipe objects matching the given search field and search string
+    /// </summary>
+    /// <param name="searchBy">Search field to search</param>
+    /// <param name="searchString">Search string to search</param>
+    /// <returns>Returns all matching recipes based on the given search field and search string</returns>
     public async Task<List<RecipeResponse>?> GetFilteredRecipes(string searchBy, string? searchString)
     {
         var allRecipes = await GetAllRecipes();
@@ -114,6 +144,11 @@ public class RecipeService : IRecipesService
         return matchingRecipes;
     }
 
+    /// <summary>
+    ///     Deletes recipe based on given id
+    /// </summary>
+    /// <param name="recipeId">The id of recipe to be deleted</param>
+    /// <returns>True if deletion is successful, false if not</returns>
     public async Task<bool> DeleteRecipe(Guid? recipeId)
     {
         if (recipeId is null) throw new ArgumentNullException(nameof(recipeId));
@@ -127,6 +162,32 @@ public class RecipeService : IRecipesService
         return true;
     }
 
+    /// <summary>
+    ///     Exports all recipes as a CSV file
+    /// </summary>
+    /// <returns>A MemoryStream containing the CSV representation of all recipes</returns>
+    public async Task<MemoryStream> GetRecipesCSV()
+    {
+        var memoryStream = new MemoryStream();
+        var streamWriter = new StreamWriter(memoryStream);
+        var csvWriter = new CsvWriter(streamWriter, CultureInfo.InvariantCulture, true);
+        csvWriter.WriteHeader<RecipeResponse>();
+        await csvWriter.NextRecordAsync();
+
+        var recipes = await _appDbContext.Recipes
+            .Include("Country")
+            .Select(r => r.ToRecipeResponse()).ToListAsync();
+        await csvWriter.WriteRecordsAsync(recipes);
+
+        memoryStream.Position = 0;
+        return memoryStream;
+    }
+
+    /// <summary>
+    ///     Updates Recipe data based on given id
+    /// </summary>
+    /// <param name="recipeUpdateRequest">The updated recipe data, including the id of the recipe to update</param>
+    /// <returns>Returns updated recipe as RecipeResponse type</returns>
     public async Task<RecipeResponse?> UpdateRecipe(RecipeUpdateRequest? recipeUpdateRequest)
     {
         if (recipeUpdateRequest == null) throw new ArgumentNullException(nameof(recipeUpdateRequest));
@@ -150,6 +211,13 @@ public class RecipeService : IRecipesService
         return recipe.ToRecipeResponse();
     }
 
+    /// <summary>
+    ///     Returns sorted list of Recipes based on given arguments
+    /// </summary>
+    /// <param name="allRecipes">List of recipes to sort</param>
+    /// <param name="sortBy">Name of the RecipeResponse property to sort by</param>
+    /// <param name="sortOrder">Ascending or descending sort order</param>
+    /// <returns>Returns list of RecipeResponses sorted based on sortBy and sortOrder</returns>
     public async Task<List<RecipeResponse>?> GetSortedRecipes(
         List<RecipeResponse> allRecipes,
         string sortBy,
