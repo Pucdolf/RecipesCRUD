@@ -6,6 +6,7 @@ using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
 using CsvHelper;
+using CsvHelper.Configuration;
 using Microsoft.EntityFrameworkCore;
 
 namespace CRUD.Services;
@@ -170,14 +171,38 @@ public class RecipeService : IRecipesService
     {
         var memoryStream = new MemoryStream();
         var streamWriter = new StreamWriter(memoryStream);
-        var csvWriter = new CsvWriter(streamWriter, CultureInfo.InvariantCulture, true);
-        csvWriter.WriteHeader<RecipeResponse>();
+        var csvConfiguration = new CsvConfiguration(CultureInfo.InvariantCulture);
+        var csvWriter = new CsvWriter(streamWriter, csvConfiguration);
+
+        csvWriter.WriteField(nameof(RecipeResponse.RecipeName));
+        csvWriter.WriteField(nameof(RecipeResponse.AuthorMail));
+        csvWriter.WriteField(nameof(RecipeResponse.PublishedOn));
+        csvWriter.WriteField(nameof(RecipeResponse.DaysSincePublished));
+        csvWriter.WriteField(nameof(RecipeResponse.Difficulty));
+        csvWriter.WriteField(nameof(RecipeResponse.CountryName));
+        csvWriter.WriteField(nameof(RecipeResponse.Instructions));
+        csvWriter.WriteField(nameof(RecipeResponse.IsVegetarian));
         await csvWriter.NextRecordAsync();
 
         var recipes = await _appDbContext.Recipes
             .Include("Country")
             .Select(r => r.ToRecipeResponse()).ToListAsync();
-        await csvWriter.WriteRecordsAsync(recipes);
+
+        foreach (var recipeResponse in recipes)
+        {
+            csvWriter.WriteField(recipeResponse.RecipeName);
+            csvWriter.WriteField(recipeResponse.AuthorMail);
+            csvWriter.WriteField(recipeResponse.PublishedOn != null
+                ? recipeResponse.PublishedOn.Value.ToString("yyyy-MM-dd")
+                : "");
+            csvWriter.WriteField(recipeResponse.DaysSincePublished);
+            csvWriter.WriteField(recipeResponse.Difficulty);
+            csvWriter.WriteField(recipeResponse.CountryName);
+            csvWriter.WriteField(recipeResponse.Instructions);
+            csvWriter.WriteField(recipeResponse.IsVegetarian);
+            await csvWriter.NextRecordAsync();
+            await csvWriter.FlushAsync();
+        }
 
         memoryStream.Position = 0;
         return memoryStream;
