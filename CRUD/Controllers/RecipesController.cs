@@ -125,7 +125,7 @@ public class RecipesController : Controller
     {
         var recipe = await _recipesService.GetRecipeByRecipeId(recipeId);
         if (recipe == null) return RedirectToAction("Index");
-        var personUpdateRequest = recipe.ToRecipeUpdateRequest();
+        var recipeUpdateRequest = recipe.ToRecipeUpdateRequest();
         ViewBag.Countries = (await _countriesService.GetAllCountries())
             .Select(country => new SelectListItem
             {
@@ -133,7 +133,7 @@ public class RecipesController : Controller
                 Value = country.CountryId.ToString()
             });
 
-        return View(personUpdateRequest);
+        return View(recipeUpdateRequest);
     }
 
     /// <summary>

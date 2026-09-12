@@ -43,7 +43,7 @@
             </div>
             <div class="flex-1">
                 @{
-                    var difficulties = (string[])Enum.GetNames(typeof(DifficultyOptions));
+                    var difficulties = Enum.GetNames(typeof(DifficultyOptions));
                 }
                 @foreach (var difficulty in difficulties)
                 {

@@ -1,0 +1,51 @@
+﻿using System.Linq.Expressions;
+using CRUD.Entities;
+
+namespace CRUD.RepositoriesContracts;
+
+/// <summary>
+/// </summary>
+public interface IRecipesRepository
+{
+    /// <summary>
+    /// </summary>
+    /// <returns></returns>
+    Task<Recipe> AddRecipe();
+
+    /// <summary>
+    /// </summary>
+    /// <returns></returns>
+    Task<IEnumerable<Recipe>> GetAllRecipes();
+
+    /// <summary>
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
+    Task<Recipe?> GetRecipeById(Guid id);
+
+    /// <summary>
+    /// </summary>
+    /// <param name="name"></param>
+    /// <returns></returns>
+    Task<Recipe?> GetRecipeByName(string name);
+
+    /// <summary>
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
+    Task<List<Recipe>> GetFilteredRecipes(Expression<Func<Recipe, bool>> predicate);
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
+    Task<bool> DeleteRecipeById(Guid id);
+    
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="recipe"></param>
+    /// <returns></returns>
+    Task<bool> UpdateRecipe(Recipe recipe);
+}
