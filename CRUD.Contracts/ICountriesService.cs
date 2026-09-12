@@ -1,4 +1,5 @@
 ﻿using CRUD.ServicesContracts.DTO;
+using Microsoft.AspNetCore.Http;
 
 namespace CRUD.ServicesContracts;
 
@@ -26,4 +27,11 @@ public interface ICountriesService
     /// <param name="countryId">CountryID (guid) to search</param>
     /// <returns>Matching country as CountryResponse type, or null if not found</returns>
     Task<CountryResponse?> GetCountryById(Guid? countryId);
+
+    /// <summary>
+    ///     Uploads countries from excel file into database
+    /// </summary>
+    /// <param name="formFile">Excel file with list of countries</param>
+    /// <returns>Returns number of countries added</returns>
+    Task<int> UploadCountriesFromExcelFile(IFormFile formFile);
 }
