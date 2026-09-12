@@ -4,6 +4,7 @@ using CRUD.Services;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using EntityFrameworkCoreMock;
+using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 
 namespace CRUD.Tests;
@@ -36,11 +37,9 @@ public class CountriesServiceTest
         CountryAddRequest? countryAddRequest = null;
 
         //Assert
-        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
-        {
-            //Act
-            await _countriesService.AddCountry(countryAddRequest);
-        });
+        // await Assert.ThrowsAsync<ArgumentNullException>
+        Func<Task> action = async () => await _countriesService.AddCountry(countryAddRequest);
+        await action.Should().ThrowAsync<ArgumentNullException>();
     }
 
 
@@ -55,11 +54,9 @@ public class CountriesServiceTest
             .Create();
 
         //Assert
-        await Assert.ThrowsAsync<ArgumentException>(async () =>
-        {
-            //Act
-            await _countriesService.AddCountry(countryAddRequest);
-        });
+        // await Assert.ThrowsAsync<ArgumentException>
+        Func<Task> action = async () => await _countriesService.AddCountry(countryAddRequest);
+        await action.Should().ThrowAsync<ArgumentException>();
     }
 
     //When the CountryName is duplicate, it should throw ArgumentException
@@ -76,12 +73,14 @@ public class CountriesServiceTest
             .Create();
 
         //Assert
-        await Assert.ThrowsAsync<ArgumentException>(async () =>
+        // await Assert.ThrowsAsync<ArgumentException>
+        var action = async () =>
         {
-            //Act
             await _countriesService.AddCountry(countryAddRequest1);
             await _countriesService.AddCountry(countryAddRequest2);
-        });
+        };
+
+        await action.Should().ThrowAsync<ArgumentException>();
     }
 
     //When you supply proper country name, it should insert (add) the country to the existing lsit of countries
@@ -96,8 +95,10 @@ public class CountriesServiceTest
         var countriesFromGetAllCountries = await _countriesService.GetAllCountries();
 
         //Assert
-        Assert.True(countryResponse.CountryId != Guid.Empty);
-        Assert.Contains(countryResponse, countriesFromGetAllCountries);
+        // Assert.True(countryResponse.CountryId != Guid.Empty);
+        countryResponse.CountryId.Should().NotBe(Guid.Empty);
+        // Assert.Contains(countryResponse, countriesFromGetAllCountries);
+        countriesFromGetAllCountries.Should().Contain(countryResponse);
     }
 
     #endregion
@@ -111,7 +112,8 @@ public class CountriesServiceTest
         //Act
         var actualCountryResponseList = await _countriesService.GetAllCountries();
         //Assert
-        Assert.Empty(actualCountryResponseList);
+        // Assert.Empty(actualCountryResponseList);
+        actualCountryResponseList.Should().BeEmpty();
     }
 
 
@@ -133,9 +135,10 @@ public class CountriesServiceTest
 
         var actualCountriesResponseList = await _countriesService.GetAllCountries();
 
-        //Assert
-        foreach (var expectedCountry in countriesResponseList)
-            Assert.Contains(expectedCountry, actualCountriesResponseList);
+        // //Assert
+        // foreach (var expectedCountry in countriesResponseList)
+        //     Assert.Contains(expectedCountry, actualCountriesResponseList);
+        actualCountriesResponseList.Should().BeEquivalentTo(countriesRequestList);
     }
 
     #endregion
@@ -151,7 +154,8 @@ public class CountriesServiceTest
         //Act
         var countryResponse = await _countriesService.GetCountryById(countryId);
         //Assert
-        Assert.Null(countryResponse);
+        // Assert.Null(countryResponse);
+        countryResponse.Should().BeNull();
     }
 
     [Fact]
@@ -164,7 +168,8 @@ public class CountriesServiceTest
         var countryId = countryAddResponse.CountryId;
         var countryGetByIdResponse = await _countriesService.GetCountryById(countryId);
 
-        Assert.Equal(countryAddResponse, countryGetByIdResponse);
+        // Assert.Equal(countryAddResponse, countryGetByIdResponse);
+        countryGetByIdResponse.Should().BeEquivalentTo(countryAddResponse);
     }
 
     #endregion

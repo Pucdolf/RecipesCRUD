@@ -6,6 +6,7 @@ using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
 using EntityFrameworkCoreMock;
+using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Xunit.Abstractions;
 
@@ -58,14 +59,16 @@ public class RecipeServiceTest
             {
                 LogRecipes("Actual", recipeResponsesFromGet);
 
-                recipeResponsesFromAdd =
-                [
-                    .. recipeResponsesFromAdd
-                        .OrderByDescending(recipeResponse => recipeResponse.RecipeName)
-                ];
+                // recipeResponsesFromAdd =
+                // [
+                //     .. recipeResponsesFromAdd
+                //         .OrderByDescending(recipeResponse => recipeResponse.RecipeName)
+                // ];
 
-                for (var i = 0; i < recipeResponsesFromGet.Count; i++)
-                    Assert.Equal(recipeResponsesFromAdd[i], recipeResponsesFromGet[i]);
+                // for (var i = 0; i < recipeResponsesFromGet.Count; i++)
+                //     Assert.Equal(recipeResponsesFromAdd[i], recipeResponsesFromGet[i]);
+
+                recipeResponsesFromGet.Should().BeInDescendingOrder(t => t.RecipeName);
             }
         }
     }
@@ -89,9 +92,7 @@ public class RecipeServiceTest
         {
             LogRecipes("Actual", recipeResponsesFromGet);
 
-            foreach (var recipeResponseFromAdd in recipeResponsesFromAdd)
-                if (recipeResponsesFromGet != null)
-                    Assert.Contains(recipeResponseFromAdd, recipeResponsesFromGet);
+            recipeResponsesFromGet.Should().BeEquivalentTo(recipeResponsesFromAdd);
         }
     }
 
@@ -112,11 +113,14 @@ public class RecipeServiceTest
         {
             LogRecipes("Actual", recipeResponsesFromGet);
 
-            foreach (var recipeResponseFromAdd in recipeResponsesFromAdd)
-                if (recipeResponseFromAdd.RecipeName != null &&
-                    recipeResponseFromAdd.RecipeName.Contains("Pizza", StringComparison.InvariantCultureIgnoreCase) &&
-                    recipeResponsesFromGet != null)
-                    Assert.Contains(recipeResponseFromAdd, recipeResponsesFromGet);
+            // foreach (var recipeResponseFromAdd in recipeResponsesFromAdd)
+            //     if (recipeResponseFromAdd.RecipeName != null &&
+            //         recipeResponseFromAdd.RecipeName.Contains("Pizza", StringComparison.InvariantCultureIgnoreCase) &&
+            //         recipeResponsesFromGet != null) 
+            //         Assert.Contains(recipeResponseFromAdd, recipeResponsesFromGet);
+
+            recipeResponsesFromGet.Should().OnlyContain(t =>
+                t.RecipeName != null && t.RecipeName.Contains("Pizza", StringComparison.OrdinalIgnoreCase));
         }
     }
 
@@ -128,7 +132,8 @@ public class RecipeServiceTest
     public async Task GetAllRecipes_EmptyList()
     {
         var recipesList = await _recipesService.GetAllRecipes();
-        if (recipesList != null) Assert.Empty(recipesList);
+        // if (recipesList != null) Assert.Empty(recipesList);
+        recipesList.Should().BeEmpty();
     }
 
     [Fact]
@@ -142,10 +147,10 @@ public class RecipeServiceTest
         if (recipeResponsesFromGet != null)
         {
             LogRecipes("Actual", recipeResponsesFromGet);
+            // foreach (var recipeResponseFromAdd in recipeResponsesFromAdd)
+            // Assert.Contains(recipeResponseFromAdd, recipeResponsesFromGet);
 
-            foreach (var recipeResponseFromAdd in recipeResponsesFromAdd)
-                if (recipeResponsesFromGet != null)
-                    Assert.Contains(recipeResponseFromAdd, recipeResponsesFromGet);
+            recipeResponsesFromGet.Should().BeEquivalentTo(recipeResponsesFromAdd);
         }
     }
 
@@ -161,7 +166,8 @@ public class RecipeServiceTest
 
         var recipeResponse = await _recipesService.GetRecipeByRecipeId(recipeId);
 
-        Assert.Null(recipeResponse);
+        // Assert.Null(recipeResponse);
+        recipeResponse.Should().BeNull();
     }
 
     //If we supply valid recipe id, it should return the valid recipe details as RecipeResponse object
@@ -179,7 +185,8 @@ public class RecipeServiceTest
         var recipeResponseFromAdd = await _recipesService.AddRecipe(recipeAddRequest);
         var recipeResponseFromGet = await _recipesService.GetRecipeByRecipeId(recipeResponseFromAdd?.RecipeId);
 
-        Assert.Equal(recipeResponseFromAdd, recipeResponseFromGet);
+        // Assert.Equal(recipeResponseFromAdd, recipeResponseFromGet);
+        recipeResponseFromGet.Should().BeEquivalentTo(recipeResponseFromAdd);
     }
 
     #endregion
@@ -192,11 +199,14 @@ public class RecipeServiceTest
         //Arrange
         RecipeAddRequest? recipeAddRequest = null;
         //Assert
-        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+        var action = async () =>
         {
             //Act
             await _recipesService.AddRecipe(recipeAddRequest);
-        });
+        };
+        await action.Should().ThrowAsync<ArgumentNullException>();
+
+        // await Assert.ThrowsAsync<ArgumentNullException>
     }
 
     [Fact]
@@ -205,7 +215,10 @@ public class RecipeServiceTest
         var recipeAddRequest = _fixture.Build<RecipeAddRequest>()
             .With(t => t.RecipeName, null as string)
             .Create();
-        await Assert.ThrowsAsync<ArgumentException>(async () => { await _recipesService.AddRecipe(recipeAddRequest); });
+        var action = async () => { await _recipesService.AddRecipe(recipeAddRequest); };
+        await action.Should().ThrowAsync<ArgumentException>();
+
+        // await Assert.ThrowsAsync<ArgumentException>
     }
 
 
@@ -219,8 +232,10 @@ public class RecipeServiceTest
         var recipeResponse = await _recipesService.AddRecipe(recipeAddRequest);
         var recipeResponseList = await _recipesService.GetAllRecipes();
 
-        Assert.True(recipeResponse?.RecipeId != Guid.Empty);
-        if (recipeResponseList != null) Assert.Contains(recipeResponse, recipeResponseList);
+        // Assert.True(recipeResponse?.RecipeId != Guid.Empty);
+        recipeResponse.Should().NotBe(Guid.Empty);
+        // if (recipeResponseList != null) Assert.Contains(recipeResponse, recipeResponseList);
+        recipeResponseList?.Should().Contain(recipeResponse);
     }
 
     #endregion
@@ -233,10 +248,9 @@ public class RecipeServiceTest
     {
         RecipeUpdateRequest? recipeUpdateRequest = null;
 
-        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
-        {
-            await _recipesService.UpdateRecipe(recipeUpdateRequest);
-        });
+        // await Assert.ThrowsAsync<ArgumentNullException>
+        var action = async () => { await _recipesService.UpdateRecipe(recipeUpdateRequest); };
+        await action.Should().ThrowAsync<ArgumentNullException>();
     }
 
 
@@ -248,10 +262,10 @@ public class RecipeServiceTest
             .With(t => t.RecipeId, Guid.NewGuid())
             .With(t => t.AuthorMail, "test@gmail.com")
             .Create();
-        await Assert.ThrowsAsync<ArgumentException>(async () =>
-        {
-            await _recipesService.UpdateRecipe(recipeUpdateRequest);
-        });
+
+        // await Assert.ThrowsAsync<ArgumentException>
+        var action = async () => { await _recipesService.UpdateRecipe(recipeUpdateRequest); };
+        await action.Should().ThrowAsync<ArgumentException>();
     }
 
     //When supplied Recipe name is null it should throw ArgumentException
@@ -270,15 +284,9 @@ public class RecipeServiceTest
         var recipeUpdateRequest = recipeResponseFromAdd?.ToRecipeUpdateRequest();
         recipeUpdateRequest?.RecipeName = null;
 
-        await Assert.ThrowsAsync<ArgumentException>(async () =>
-            await _recipesService.UpdateRecipe(recipeUpdateRequest)
-        );
-
-
-        await Assert.ThrowsAsync<ArgumentException>(async () =>
-        {
-            await _recipesService.UpdateRecipe(recipeUpdateRequest);
-        });
+        // await Assert.ThrowsAsync<ArgumentException>
+        var action = async () => { await _recipesService.UpdateRecipe(recipeUpdateRequest); };
+        await action.Should().ThrowAsync<ArgumentException>();
     }
 
     //First, add a new recipe and try to update the recipe name and author mail
@@ -302,7 +310,8 @@ public class RecipeServiceTest
         var recipeResponseFromUpdate = await _recipesService.UpdateRecipe(recipeUpdateRequest);
         var recipeResponseFromGetId = await _recipesService.GetRecipeByRecipeId(recipeResponseFromUpdate?.RecipeId);
 
-        Assert.Equal(recipeResponseFromUpdate, recipeResponseFromGetId);
+        // Assert.Equal(recipeResponseFromUpdate, recipeResponseFromGetId);
+        recipeResponseFromGetId.Should().BeEquivalentTo(recipeResponseFromUpdate);
     }
 
     #endregion
@@ -323,7 +332,8 @@ public class RecipeServiceTest
         var recipeResponse = await _recipesService.AddRecipe(recipeAddRequest);
 
         var isDeleted = await _recipesService.DeleteRecipe(recipeResponse?.RecipeId);
-        Assert.True(isDeleted);
+        // Assert.True(isDeleted);
+        isDeleted.Should().BeTrue();
     }
 
     //If supplied RecipeId is invalid, it should return false
@@ -331,7 +341,8 @@ public class RecipeServiceTest
     public async Task DeleteRecipe_InvalidRecipeId()
     {
         var isDeleted = await _recipesService.DeleteRecipe(Guid.NewGuid());
-        Assert.False(isDeleted);
+        // Assert.False(isDeleted);
+        isDeleted.Should().BeFalse();
     }
 
     #endregion
