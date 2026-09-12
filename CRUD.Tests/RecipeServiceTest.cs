@@ -5,6 +5,7 @@ using CRUD.Services;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
+using EntityFrameworkCoreMock;
 using Microsoft.EntityFrameworkCore;
 using Xunit.Abstractions;
 
@@ -18,12 +19,16 @@ public class RecipeServiceTest
 
     public RecipeServiceTest(ITestOutputHelper testOutputHelper)
     {
-        _countriesService =
-            new CountriesService(
-                new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().Options));
-        _recipesService =
-            new RecipeService(
-                new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().Options), _countriesService);
+        var countriesInitialData = new List<Country>();
+        var recipesInitialData = new List<Recipe>();
+
+        var dbContextMock = new DbContextMock<AppDbContext>(new DbContextOptionsBuilder<AppDbContext>().Options);
+        var dbContext = dbContextMock.Object;
+        dbContextMock.CreateDbSetMock(t => t.Countries, countriesInitialData);
+        dbContextMock.CreateDbSetMock(t => t.Recipes, recipesInitialData);
+
+        _countriesService = new CountriesService(dbContext);
+        _recipesService = new RecipeService(dbContext, _countriesService);
         _testOutputHelper = testOutputHelper;
     }
 
@@ -88,7 +93,7 @@ public class RecipeServiceTest
     }
 
 
-    //First I will add few recipes; and then i'll search based on recipe name with some search string
+    //First I will add few recipes; and then I'll search based on recipe name with some search string
     //It should return matching recipes
     [Fact]
     public async Task GetFilteredRecipes_SearchByRecipeName()
@@ -126,7 +131,7 @@ public class RecipeServiceTest
     [Fact]
     public async Task GetAllRecipes_ValidList()
     {
-        var recipeResponsesFromAdd = await ArrangeTwoRecipes("Italian Pizza", "Amerian Pizza");
+        var recipeResponsesFromAdd = await ArrangeTwoRecipes("Italian Pizza", "American Pizza");
 
         LogRecipes("Expected", recipeResponsesFromAdd);
         var recipeResponsesFromGet = await _recipesService.GetAllRecipes();
@@ -287,7 +292,7 @@ public class RecipeServiceTest
         });
     }
 
-    //First, add a new recipe and try to update the recipe name and authormail
+    //First, add a new recipe and try to update the recipe name and author mail
     [Fact]
     public async Task UpdateRecipe_RecipeIsValid()
     {

@@ -2,6 +2,7 @@
 using CRUD.Services;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
+using EntityFrameworkCoreMock;
 using Microsoft.EntityFrameworkCore;
 
 namespace CRUD.Tests;
@@ -12,9 +13,13 @@ public class CountriesServiceTest
 
     public CountriesServiceTest()
     {
-        _countriesService = new CountriesService(
-            new AppDbContext(
-                new DbContextOptionsBuilder(new DbContextOptions<AppDbContext>()).Options));
+        var countriesInitialData = new List<Country>();
+        var dbContextMock = new DbContextMock<AppDbContext>(
+            new DbContextOptionsBuilder<AppDbContext>().Options);
+        var dbContext = dbContextMock.Object;
+        dbContextMock.CreateDbSetMock(t => t.Countries, countriesInitialData);
+
+        _countriesService = new CountriesService(dbContext);
     }
 
     #region AddCountry

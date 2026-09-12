@@ -17,8 +17,8 @@ public class AppDbContext : DbContext
     {
     }
 
-    public DbSet<Country> Countries { get; set; }
-    public DbSet<Recipe> Recipes { get; set; }
+    public virtual DbSet<Country> Countries { get; set; }
+    public virtual DbSet<Recipe> Recipes { get; set; }
 
     /// <summary>
     ///     Configures the entity model: table mappings, seed data, Fluent API constraints and relations
