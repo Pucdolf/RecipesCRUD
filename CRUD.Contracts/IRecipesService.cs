@@ -70,4 +70,10 @@ public interface IRecipesService
     /// </summary>
     /// <returns>A MemoryStream containing the CSV representation of all recipes</returns>
     Task<MemoryStream> GetRecipesCSV();
+
+    /// <summary>
+    ///     Exports all recipes as an Excel (.xlsx) file
+    /// </summary>
+    /// <returns>A MemoryStream containing the Excel representation of all recipes</returns>
+    Task<MemoryStream> GetRecipesExcel();
 }

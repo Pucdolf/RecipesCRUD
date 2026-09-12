@@ -256,4 +256,17 @@ public class RecipesController : Controller
         return File(memoryStream, "application/octet-stream",
             $"csv_{DateTime.Now:yyyyMMdd_HHmmss}.csv");
     }
+
+
+    /// <summary>
+    ///     Generates an Excel (.xlsx) export of all recipes
+    /// </summary>
+    /// <returns>The generated Excel file as a download</returns>
+    [Route("RecipesExcel")]
+    public async Task<IActionResult> RecipesExcel()
+    {
+        var memoryStream = await _recipesService.GetRecipesExcel();
+        return File(memoryStream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            $"xlsx_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
+    }
 }

@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System.Drawing;
+using System.Globalization;
 using CRUD.Contracts;
 using CRUD.Entities;
 using CRUD.Services.Helpers;
@@ -8,6 +9,8 @@ using CRUD.ServicesContracts.Enums;
 using CsvHelper;
 using CsvHelper.Configuration;
 using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
+using OfficeOpenXml.Style;
 
 namespace CRUD.Services;
 
@@ -17,6 +20,7 @@ namespace CRUD.Services;
 public class RecipeService : IRecipesService
 {
     private readonly AppDbContext _appDbContext;
+    private readonly string _countryNavigationProperty = "Country";
 
     /// <summary>
     ///     Creates a new RecipeService using the given database context
@@ -60,7 +64,7 @@ public class RecipeService : IRecipesService
         // return _appDbContext.sp_GetAllRecipes()
         //     .Select(r => r.ToRecipeResponse).ToList();
 
-        var recipes = await _appDbContext.Recipes.Include("Country").ToListAsync();
+        var recipes = await _appDbContext.Recipes.Include(_countryNavigationProperty).ToListAsync();
         return recipes.Select(r => r.ToRecipeResponse()).ToList();
     }
 
@@ -74,7 +78,7 @@ public class RecipeService : IRecipesService
         if (id == null) return null;
 
         var recipe = await _appDbContext.Recipes
-            .Include("Country").FirstOrDefaultAsync(r => r.RecipeId == id);
+            .Include(_countryNavigationProperty).FirstOrDefaultAsync(r => r.RecipeId == id);
 
         return recipe?.ToRecipeResponse();
     }
@@ -185,7 +189,7 @@ public class RecipeService : IRecipesService
         await csvWriter.NextRecordAsync();
 
         var recipes = await _appDbContext.Recipes
-            .Include("Country")
+            .Include(_countryNavigationProperty)
             .Select(r => r.ToRecipeResponse()).ToListAsync();
 
         foreach (var recipeResponse in recipes)
@@ -202,6 +206,60 @@ public class RecipeService : IRecipesService
             csvWriter.WriteField(recipeResponse.IsVegetarian);
             await csvWriter.NextRecordAsync();
             await csvWriter.FlushAsync();
+        }
+
+        memoryStream.Position = 0;
+        return memoryStream;
+    }
+
+    /// <summary>
+    ///     Exports all recipes as an Excel (.xlsx) file
+    /// </summary>
+    /// <returns>A MemoryStream containing the Excel representation of all recipes</returns>
+    public async Task<MemoryStream> GetRecipesExcel()
+    {
+        var memoryStream = new MemoryStream();
+        ExcelPackage.License.SetNonCommercialPersonal("Pucdolf");
+        using (var excelPackage = new ExcelPackage(memoryStream))
+        {
+            var worksheet = excelPackage.Workbook.Worksheets.Add("RecipesSheet");
+            worksheet.Cells["A1"].Value = "Recipe Name";
+            worksheet.Cells["B1"].Value = "Author Mail";
+            worksheet.Cells["C1"].Value = "Published On";
+            worksheet.Cells["D1"].Value = "Days Ago";
+            worksheet.Cells["E1"].Value = "Difficulty";
+            worksheet.Cells["F1"].Value = "Country Name";
+            worksheet.Cells["G1"].Value = "Instructions";
+            worksheet.Cells["H1"].Value = "Vegan";
+
+            using (var headerCells = worksheet.Cells["A1:H1"])
+            {
+                headerCells.Style.Font.Bold = true;
+                headerCells.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                headerCells.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
+            }
+
+            var row = 2;
+            var recipes = await _appDbContext.Recipes
+                .Include(_countryNavigationProperty).Select(recipe => recipe.ToRecipeResponse()).ToListAsync();
+
+            foreach (var recipe in recipes)
+            {
+                worksheet.Cells[row, 1].Value = recipe.RecipeName;
+                worksheet.Cells[row, 2].Value = recipe.AuthorMail;
+                if (recipe.PublishedOn.HasValue)
+                    worksheet.Cells[row, 3].Value = recipe.PublishedOn;
+                worksheet.Cells[row, 4].Value = recipe.DaysSincePublished;
+                worksheet.Cells[row, 5].Value = recipe.Difficulty;
+                worksheet.Cells[row, 6].Value = recipe.CountryName;
+                worksheet.Cells[row, 7].Value = recipe.Instructions;
+                worksheet.Cells[row, 8].Value = string.Format(recipe.IsVegetarian.ToString()).ToLower();
+
+                row++;
+            }
+
+            worksheet.Cells[$"A1:H{row}"].AutoFitColumns();
+            await excelPackage.SaveAsync();
         }
 
         memoryStream.Position = 0;
