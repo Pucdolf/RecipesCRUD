@@ -9,8 +9,9 @@ public interface IRecipesRepository
 {
     /// <summary>
     /// </summary>
+    /// <param name="recipe"></param>
     /// <returns></returns>
-    Task<Recipe> AddRecipe();
+    Task<Recipe> AddRecipe(Recipe recipe);
 
     /// <summary>
     /// </summary>
@@ -36,16 +37,14 @@ public interface IRecipesRepository
     Task<List<Recipe>> GetFilteredRecipes(Expression<Func<Recipe, bool>> predicate);
 
     /// <summary>
-    /// 
     /// </summary>
     /// <param name="id"></param>
     /// <returns></returns>
     Task<bool> DeleteRecipeById(Guid id);
-    
+
     /// <summary>
-    /// 
     /// </summary>
     /// <param name="recipe"></param>
     /// <returns></returns>
-    Task<bool> UpdateRecipe(Recipe recipe);
+    Task<Recipe> UpdateRecipe(Recipe recipe);
 }

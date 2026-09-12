@@ -6,4 +6,8 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+        <ProjectReference Include="..\CRUD.RepositoriesContracts\CRUD.RepositoriesContracts.csproj"/>
+    </ItemGroup>
+
 </Project>
