@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+﻿using AutoFixture;
 using CRUD.Contracts;
 using CRUD.Entities;
 using CRUD.Services;
@@ -14,11 +14,15 @@ namespace CRUD.Tests;
 public class RecipeServiceTest
 {
     private readonly ICountriesService _countriesService;
+    private readonly IFixture _fixture;
     private readonly IRecipesService _recipesService;
     private readonly ITestOutputHelper _testOutputHelper;
 
     public RecipeServiceTest(ITestOutputHelper testOutputHelper)
     {
+        _fixture = new Fixture();
+        _testOutputHelper = testOutputHelper;
+
         var countriesInitialData = new List<Country>();
         var recipesInitialData = new List<Recipe>();
 
@@ -29,7 +33,6 @@ public class RecipeServiceTest
 
         _countriesService = new CountriesService(dbContext);
         _recipesService = new RecipeService(dbContext, _countriesService);
-        _testOutputHelper = testOutputHelper;
     }
 
 
@@ -80,7 +83,7 @@ public class RecipeServiceTest
         LogRecipes("Expected", recipeResponsesFromAdd);
 
         var recipeResponsesFromGet =
-            await _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "");
+            await _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "st");
 
         if (recipeResponsesFromGet != null)
         {
@@ -165,19 +168,13 @@ public class RecipeServiceTest
     [Fact]
     public async Task GetRecipeById_RecipeIdIsValid()
     {
-        var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
+        var countryAddRequest = _fixture.Create<CountryAddRequest>();
         var countryResponse = await _countriesService.AddCountry(countryAddRequest);
 
-        var recipeAddRequest = new RecipeAddRequest
-        {
-            RecipeName = "Test",
-            AuthorMail = "test@gmail.com",
-            Difficulty = DifficultyOptions.Expert,
-            CountryId = countryResponse.CountryId,
-            Instructions = "Boil it",
-            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
-            IsVegetarian = false
-        };
+        var recipeAddRequest = _fixture.Build<RecipeAddRequest>()
+            .With(t => t.CountryId, countryResponse.CountryId)
+            .With(t => t.AuthorMail, "test@gmail.com")
+            .Create();
 
         var recipeResponseFromAdd = await _recipesService.AddRecipe(recipeAddRequest);
         var recipeResponseFromGet = await _recipesService.GetRecipeByRecipeId(recipeResponseFromAdd?.RecipeId);
@@ -205,7 +202,9 @@ public class RecipeServiceTest
     [Fact]
     public async Task AddRecipe_RecipeNameIsNull()
     {
-        var recipeAddRequest = new RecipeAddRequest { RecipeName = null };
+        var recipeAddRequest = _fixture.Build<RecipeAddRequest>()
+            .With(t => t.RecipeName, null as string)
+            .Create();
         await Assert.ThrowsAsync<ArgumentException>(async () => { await _recipesService.AddRecipe(recipeAddRequest); });
     }
 
@@ -213,16 +212,9 @@ public class RecipeServiceTest
     [Fact]
     public async Task AddRecipe_RecipeIsValid()
     {
-        var recipeAddRequest = new RecipeAddRequest
-        {
-            RecipeName = "Test",
-            AuthorMail = "test@gmail.com",
-            Difficulty = DifficultyOptions.Expert,
-            CountryId = Guid.NewGuid(),
-            Instructions = "Boil it",
-            IsVegetarian = true,
-            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US"))
-        };
+        var recipeAddRequest = _fixture.Build<RecipeAddRequest>()
+            .With(t => t.AuthorMail, "test@gmail.com")
+            .Create();
 
         var recipeResponse = await _recipesService.AddRecipe(recipeAddRequest);
         var recipeResponseList = await _recipesService.GetAllRecipes();
@@ -252,7 +244,10 @@ public class RecipeServiceTest
     [Fact]
     public async Task UpdateRecipe_InvalidRecipeId()
     {
-        var recipeUpdateRequest = new RecipeUpdateRequest { RecipeId = Guid.NewGuid() };
+        var recipeUpdateRequest = _fixture.Build<RecipeUpdateRequest>()
+            .With(t => t.RecipeId, Guid.NewGuid())
+            .With(t => t.AuthorMail, "test@gmail.com")
+            .Create();
         await Assert.ThrowsAsync<ArgumentException>(async () =>
         {
             await _recipesService.UpdateRecipe(recipeUpdateRequest);
@@ -263,19 +258,13 @@ public class RecipeServiceTest
     [Fact]
     public async Task UpdateRecipe_RecipeNameIsNull()
     {
-        var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
+        var countryAddRequest = _fixture.Create<CountryAddRequest>();
         var countryResponseFromAdd = await _countriesService.AddCountry(countryAddRequest);
 
-        var recipeAddRequest = new RecipeAddRequest
-        {
-            RecipeName = "Kebab",
-            AuthorMail = "test@gmail.com",
-            Difficulty = DifficultyOptions.Expert,
-            Instructions = "Boil it",
-            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
-            IsVegetarian = false,
-            CountryId = countryResponseFromAdd.CountryId
-        };
+        var recipeAddRequest = _fixture.Build<RecipeAddRequest>()
+            .With(t => t.CountryId, countryResponseFromAdd.CountryId)
+            .With(t => t.AuthorMail, "test@gmail.com")
+            .Create();
         var recipeResponseFromAdd = await _recipesService.AddRecipe(recipeAddRequest);
 
         var recipeUpdateRequest = recipeResponseFromAdd?.ToRecipeUpdateRequest();
@@ -297,19 +286,13 @@ public class RecipeServiceTest
     public async Task UpdateRecipe_RecipeIsValid()
     {
         //Arrange 
-        var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
+        var countryAddRequest = _fixture.Create<CountryAddRequest>();
         var countryResponseFromAdd = await _countriesService.AddCountry(countryAddRequest);
 
-        var recipeAddRequest = new RecipeAddRequest
-        {
-            RecipeName = "Kielbasa",
-            AuthorMail = "test@gmail.com",
-            CountryId = countryResponseFromAdd.CountryId,
-            Instructions = "Boil it",
-            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
-            Difficulty = DifficultyOptions.Normal,
-            IsVegetarian = false
-        };
+        var recipeAddRequest = _fixture.Build<RecipeAddRequest>()
+            .With(t => t.CountryId, countryResponseFromAdd.CountryId)
+            .With(t => t.AuthorMail, "test@gmail.com")
+            .Create();
         var recipeResponseFromAdd = await _recipesService.AddRecipe(recipeAddRequest);
         var recipeUpdateRequest = recipeResponseFromAdd?.ToRecipeUpdateRequest();
 
@@ -330,19 +313,13 @@ public class RecipeServiceTest
     [Fact]
     public async Task DeleteRecipe_ValidRecipeId()
     {
-        var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
+        var countryAddRequest = _fixture.Create<CountryAddRequest>();
         var countryResponseFromAdd = await _countriesService.AddCountry(countryAddRequest);
 
-        var recipeAddRequest = new RecipeAddRequest
-        {
-            RecipeName = "Kielbasa",
-            AuthorMail = "test@gmail.com",
-            CountryId = countryResponseFromAdd.CountryId,
-            Instructions = "Boil it",
-            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
-            Difficulty = DifficultyOptions.Normal,
-            IsVegetarian = false
-        };
+        var recipeAddRequest = _fixture.Build<RecipeAddRequest>()
+            .With(t => t.CountryId, countryResponseFromAdd.CountryId)
+            .With(t => t.AuthorMail, "test@gmail.com")
+            .Create();
         var recipeResponse = await _recipesService.AddRecipe(recipeAddRequest);
 
         var isDeleted = await _recipesService.DeleteRecipe(recipeResponse?.RecipeId);
@@ -363,32 +340,22 @@ public class RecipeServiceTest
 
     private async Task<List<RecipeResponse>> ArrangeTwoRecipes(string recipeName1, string recipeName2)
     {
-        var countryAddRequest1 = new CountryAddRequest { CountryName = "Poland" };
-        var countryAddRequest2 = new CountryAddRequest { CountryName = "Japan" };
+        var countryAddRequest1 = _fixture.Create<CountryAddRequest>();
+        var countryAddRequest2 = _fixture.Create<CountryAddRequest>();
 
         var countryResponse1 = await _countriesService.AddCountry(countryAddRequest1);
         var countryResponse2 = await _countriesService.AddCountry(countryAddRequest2);
 
-        var recipesAddRequest1 = new RecipeAddRequest
-        {
-            RecipeName = recipeName1,
-            AuthorMail = "test@gmail.com",
-            Difficulty = DifficultyOptions.Expert,
-            CountryId = countryResponse1.CountryId,
-            Instructions = "Boil it",
-            PublishedOn = DateTime.Parse("2026-08-31", new CultureInfo("en-US")),
-            IsVegetarian = false
-        };
-        var recipesAddRequest2 = new RecipeAddRequest
-        {
-            RecipeName = recipeName2,
-            AuthorMail = "test@interia.com",
-            Difficulty = DifficultyOptions.Expert,
-            CountryId = countryResponse2.CountryId,
-            Instructions = "Boil it",
-            PublishedOn = DateTime.Parse("2026-08-30", new CultureInfo("en-US")),
-            IsVegetarian = true
-        };
+        var recipesAddRequest1 = _fixture.Build<RecipeAddRequest>()
+            .With(t => t.RecipeName, recipeName1)
+            .With(t => t.CountryId, countryResponse1.CountryId)
+            .With(t => t.AuthorMail, "test@gmail.com")
+            .Create();
+        var recipesAddRequest2 = _fixture.Build<RecipeAddRequest>()
+            .With(t => t.RecipeName, recipeName2)
+            .With(t => t.CountryId, countryResponse2.CountryId)
+            .With(t => t.AuthorMail, "test@interia.pl")
+            .Create();
 
         var recipeAddRequestList = new List<RecipeAddRequest> { recipesAddRequest1, recipesAddRequest2 };
         var recipeResponses = new List<RecipeResponse>();

@@ -1,4 +1,5 @@
-﻿using CRUD.Entities;
+﻿using AutoFixture;
+using CRUD.Entities;
 using CRUD.Services;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
@@ -10,9 +11,12 @@ namespace CRUD.Tests;
 public class CountriesServiceTest
 {
     private readonly ICountriesService _countriesService;
+    private readonly IFixture _fixture;
 
     public CountriesServiceTest()
     {
+        _fixture = new Fixture();
+
         var countriesInitialData = new List<Country>();
         var dbContextMock = new DbContextMock<AppDbContext>(
             new DbContextOptionsBuilder<AppDbContext>().Options);
@@ -46,10 +50,9 @@ public class CountriesServiceTest
     public async Task AddCountry_CountryNameIsNull()
     {
         //Arrange
-        var countryAddRequest = new CountryAddRequest
-        {
-            CountryName = null
-        };
+        var countryAddRequest = _fixture.Build<CountryAddRequest>()
+            .With(t => t.CountryName, null as string)
+            .Create();
 
         //Assert
         await Assert.ThrowsAsync<ArgumentException>(async () =>
@@ -64,14 +67,13 @@ public class CountriesServiceTest
     public async Task AddCountry_CountryNameIsDuplicated()
     {
         //Arrange
-        var countryAddRequest1 = new CountryAddRequest
-        {
-            CountryName = "Poland"
-        };
-        var countryAddRequest2 = new CountryAddRequest
-        {
-            CountryName = "Poland"
-        };
+        var countryName = _fixture.Create<string>();
+        var countryAddRequest1 = _fixture.Build<CountryAddRequest>()
+            .With(t => t.CountryName, countryName)
+            .Create();
+        var countryAddRequest2 = _fixture.Build<CountryAddRequest>()
+            .With(t => t.CountryName, countryName)
+            .Create();
 
         //Assert
         await Assert.ThrowsAsync<ArgumentException>(async () =>
@@ -87,10 +89,7 @@ public class CountriesServiceTest
     public async Task AddCountry_ProperCountryName()
     {
         //Arrange
-        var countryAddRequest = new CountryAddRequest
-        {
-            CountryName = "Japan"
-        };
+        var countryAddRequest = _fixture.Create<CountryAddRequest>();
 
         //Act
         var countryResponse = await _countriesService.AddCountry(countryAddRequest);
@@ -122,8 +121,8 @@ public class CountriesServiceTest
         //Arrange
         var countriesRequestList = new List<CountryAddRequest>
         {
-            new() { CountryName = "Poland" },
-            new() { CountryName = "Japan" }
+            _fixture.Create<CountryAddRequest>(),
+            _fixture.Create<CountryAddRequest>()
         };
 
         //Act
@@ -159,7 +158,7 @@ public class CountriesServiceTest
     //If we supply a valid country id, it should return the matching country details as CountryResponse object
     public async Task GetCountryById_CountryIsValid()
     {
-        var countryAddRequest = new CountryAddRequest { CountryName = "Poland" };
+        var countryAddRequest = _fixture.Create<CountryAddRequest>();
         var countryAddResponse = await _countriesService.AddCountry(countryAddRequest);
 
         var countryId = countryAddResponse.CountryId;
