@@ -22,12 +22,6 @@ public class CountriesServiceTest
         _countriesRepositoryMock = new Mock<ICountriesRepository>();
         _countriesRepository = _countriesRepositoryMock.Object;
         _countriesService = new CountriesService(_countriesRepository);
-
-        // var countriesInitialData = new List<Country>();
-        // var dbContextMock = new DbContextMock<AppDbContext>(
-        //     new DbContextOptionsBuilder<AppDbContext>().Options);
-        // var dbContext = dbContextMock.Object;
-        // dbContextMock.CreateDbSetMock(t => t.Countries, countriesInitialData);
     }
 
     #region AddCountry
@@ -39,9 +33,12 @@ public class CountriesServiceTest
         //Arrange
         CountryAddRequest? countryAddRequest = null;
 
-        var country = _fixture.Build<Country>()
-            .With(t => t.Recipes, null as List<Recipe>).Create();
-        _countriesRepositoryMock.Setup(t => t.AddCountry(It.IsAny<Country>())).ReturnsAsync(country);
+        // Note: no repository mock needed here - AddCountry throws ArgumentNullException
+        // before _countriesRepository is ever touched. Kept commented for now.
+        // var country = _fixture.Build<Country>()
+        //     .With(t => t.Recipes, null as List<Recipe>).Create();
+        // _countriesRepositoryMock.Setup(t => t.AddCountry(It.IsAny<Country>())).ReturnsAsync(country);
+
         //Assert
         Func<Task> action = async () => await _countriesService.AddCountry(countryAddRequest);
         await action.Should().ThrowAsync<ArgumentNullException>();
@@ -57,9 +54,11 @@ public class CountriesServiceTest
             .With(t => t.CountryName, null as string)
             .Create();
 
-        var country = _fixture.Build<Country>()
-            .With(t => t.Recipes, null as List<Recipe>).Create();
-        _countriesRepositoryMock.Setup(t => t.AddCountry(It.IsAny<Country>())).ReturnsAsync(country);
+        // Note: no repository mock needed here - AddCountry throws ArgumentException
+        // before _countriesRepository is ever touched. Kept commented for now.
+        // var country = _fixture.Build<Country>()
+        //     .With(t => t.Recipes, null as List<Recipe>).Create();
+        // _countriesRepositoryMock.Setup(t => t.AddCountry(It.IsAny<Country>())).ReturnsAsync(country);
 
         //Assert
         Func<Task> action = async () => await _countriesService.AddCountry(countryAddRequest);
@@ -80,20 +79,23 @@ public class CountriesServiceTest
             .Create();
 
         var country = countryAddRequest1.ToCountry();
-        _countriesRepositoryMock.Setup(t => t.AddCountry(It.IsAny<Country>()))
-            .ReturnsAsync(country);
+        // Note: AddCountry's return value is discarded by the service, and this call
+        // path never even reaches it once GetCountryByName reports a duplicate - these
+        // three Setup(AddCountry...) calls are dead. Kept commented for now.
+        // _countriesRepositoryMock.Setup(t => t.AddCountry(It.IsAny<Country>()))
+        //     .ReturnsAsync(country);
         _countriesRepositoryMock.Setup(temp => temp.GetCountryByName(It.IsAny<string>()))
             .ReturnsAsync(null as Country);
 
         await _countriesService.AddCountry(countryAddRequest1);
 
-        _countriesRepositoryMock.Setup(t => t.AddCountry(It.IsAny<Country>())).ReturnsAsync(country);
+        // _countriesRepositoryMock.Setup(t => t.AddCountry(It.IsAny<Country>())).ReturnsAsync(country);
 
         //Assert
         var action = async () =>
         {
-            _countriesRepositoryMock.Setup(temp => temp.AddCountry(It.IsAny<Country>()))
-                .ReturnsAsync(country);
+            // _countriesRepositoryMock.Setup(temp => temp.AddCountry(It.IsAny<Country>()))
+            //     .ReturnsAsync(country);
             _countriesRepositoryMock.Setup(temp => temp.GetCountryByName(It.IsAny<string>()))
                 .ReturnsAsync(country);
             await _countriesService.AddCountry(countryAddRequest2);
@@ -111,15 +113,18 @@ public class CountriesServiceTest
         var country = countryAddRequest.ToCountry();
         var countryResponseExpected = country.ToCountryResponse();
 
-        _countriesRepositoryMock.Setup(temp => temp.AddCountry(It.IsAny<Country>()))
-            .ReturnsAsync(country);
+        // Note: AddCountry's return value is discarded by the service (it returns its
+        // own locally built Country), so this mock is unused. Kept commented for now.
+        // _countriesRepositoryMock.Setup(temp => temp.AddCountry(It.IsAny<Country>()))
+        //     .ReturnsAsync(country);
         _countriesRepositoryMock.Setup(temp => temp.GetCountryByName(It.IsAny<string>()))
             .ReturnsAsync(null as Country);
 
         //Act
         var countryResponseFromAdd = await _countriesService.AddCountry(countryAddRequest);
 
-        country.CountryId = countryResponseExpected.CountryId;
+        // CountryId is generated inside the service, so it can't be known in advance -
+        // copy the actual id into the expected value before comparing the rest.
         countryResponseExpected.CountryId = countryResponseFromAdd.CountryId;
 
         //Assert
@@ -133,7 +138,7 @@ public class CountriesServiceTest
 
     //The list of countries should be empty by default (before adding any countries)
     [Fact]
-    public async Task GetAll_ToBeEmptyList()
+    public async Task GetAllCountries_ToBeEmptyList()
     {
         var countriesEmpty = new List<Country>();
         _countriesRepositoryMock.Setup(t => t.GetAllCountries()).ReturnsAsync(countriesEmpty);
@@ -145,7 +150,7 @@ public class CountriesServiceTest
 
 
     [Fact]
-    public async Task GetAll_ShouldHaveFewCountries()
+    public async Task GetAllCountries_ValidList_ToBeSuccessful()
     {
         //Arrange
         var countries = new List<Country>
@@ -160,7 +165,7 @@ public class CountriesServiceTest
         //Act
         var actualCountriesResponseList = await _countriesService.GetAllCountries();
 
-        // //Assert
+        //Assert
         actualCountriesResponseList.Should().BeEquivalentTo(countryResponsesExpected);
     }
 
@@ -175,8 +180,10 @@ public class CountriesServiceTest
         //Arrange
         Guid? countryId = null;
 
-        _countriesRepositoryMock.Setup(t => t.GetCountryById(It.IsAny<Guid>()))
-            .ReturnsAsync(null as Country);
+        // Note: no repository mock needed here - GetCountryById returns null before
+        // _countriesRepository is ever touched. Kept commented for now.
+        // _countriesRepositoryMock.Setup(t => t.GetCountryById(It.IsAny<Guid>()))
+        //     .ReturnsAsync(null as Country);
         //Act
         var countryResponse = await _countriesService.GetCountryById(countryId);
         //Assert
