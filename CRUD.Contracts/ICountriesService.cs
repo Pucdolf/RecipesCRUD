@@ -29,7 +29,7 @@ public interface ICountriesService
     Task<CountryResponse?> GetCountryById(Guid? countryId);
 
     /// <summary>
-    ///     Uploads countries from excel file into database
+    ///     Uploads countries from Excel file into database
     /// </summary>
     /// <param name="formFile">Excel file with list of countries</param>
     /// <returns>Returns number of countries added</returns>

@@ -22,6 +22,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\CRUD.Contracts\CRUD.ServicesContracts.csproj"/>
+        <ProjectReference Include="..\CRUD.Repositories\CRUD.Repositories.csproj"/>
         <ProjectReference Include="..\CRUD.Services\CRUD.Services.csproj"/>
     </ItemGroup>
 

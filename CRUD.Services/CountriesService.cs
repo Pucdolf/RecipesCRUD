@@ -1,8 +1,8 @@
 ﻿using CRUD.Entities;
+using CRUD.RepositoriesContracts;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
 using OfficeOpenXml;
 
 namespace CRUD.Services;
@@ -12,15 +12,15 @@ namespace CRUD.Services;
 /// </summary>
 public class CountriesService : ICountriesService
 {
-    private readonly AppDbContext _appDbContext;
+    private readonly ICountriesRepository _countriesRepository;
 
     /// <summary>
     ///     Creates a new CountriesService using the given database context
     /// </summary>
-    /// <param name="appDbContext">Database context used to read and write Country entities</param>
-    public CountriesService(AppDbContext appDbContext)
+    /// <param name="countriesRepository">Database context used to read and write Country entities</param>
+    public CountriesService(ICountriesRepository countriesRepository)
     {
-        _appDbContext = appDbContext;
+        _countriesRepository = countriesRepository;
     }
 
     /// <summary>
@@ -31,9 +31,7 @@ public class CountriesService : ICountriesService
     public async Task<CountryResponse?> GetCountryById(Guid? countryId)
     {
         if (countryId is null) return null;
-        var country = await _appDbContext.Countries
-            .FirstOrDefaultAsync(country => country.CountryId == countryId);
-
+        var country = await _countriesRepository.GetCountryById(countryId.Value);
         return country?.ToCountryResponse();
     }
 
@@ -59,11 +57,10 @@ public class CountriesService : ICountriesService
                 if (!string.IsNullOrEmpty(cellValue))
                 {
                     var countryName = cellValue;
-                    if (!_appDbContext.Countries.Any(country => country.CountryName == countryName))
+                    if (await _countriesRepository.GetCountryByName(countryName) is null)
                     {
                         Country country = new() { CountryName = countryName };
-                        await _appDbContext.AddAsync(country);
-                        await _appDbContext.SaveChangesAsync();
+                        await _countriesRepository.AddCountry(country);
                         countriesInserted++;
                     }
                 }
@@ -86,18 +83,14 @@ public class CountriesService : ICountriesService
         if (countryAddRequest.CountryName is null)
             throw new ArgumentException("Country name cannot be null", nameof(countryAddRequest));
 
-        if (await _appDbContext.Countries
-                .AnyAsync(country => country.CountryName == countryAddRequest.CountryName))
-            throw new ArgumentException("Given name of the country already exists",
-                nameof(countryAddRequest));
+        if (await _countriesRepository.GetCountryByName(countryAddRequest.CountryName) is not null)
+            throw new ArgumentException("Given name of the country already exists", nameof(countryAddRequest));
 
         var country = countryAddRequest.ToCountry();
 
         country.CountryId = Guid.NewGuid();
 
-        await _appDbContext.Countries.AddAsync(country);
-        await _appDbContext.SaveChangesAsync();
-
+        await _countriesRepository.AddCountry(country);
         return country.ToCountryResponse();
     }
 
@@ -107,7 +100,7 @@ public class CountriesService : ICountriesService
     /// <returns>All countries fom the list as IReadOnlyList of CountryResponse </returns>
     public async Task<List<CountryResponse>> GetAllCountries()
     {
-        return await _appDbContext.Countries
-            .Select(country => country.ToCountryResponse()).ToListAsync();
+        var countries = await _countriesRepository.GetAllCountries();
+        return countries.Select(country => country.ToCountryResponse()).ToList();
     }
 }

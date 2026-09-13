@@ -1,5 +1,6 @@
-using CRUD.Contracts;
 using CRUD.Entities;
+using CRUD.Repositories;
+using CRUD.RepositoriesContracts;
 using CRUD.Services;
 using CRUD.ServicesContracts;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,8 @@ using PuppeteerSharp;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
+builder.Services.AddScoped<IRecipesRepository, RecipesRepository>();
 builder.Services.AddScoped<IRecipesService, RecipeService>();
 builder.Services.AddScoped<ICountriesService, CountriesService>();
 builder.Services.AddDbContext<AppDbContext>(options =>

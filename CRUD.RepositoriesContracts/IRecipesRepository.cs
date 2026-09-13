@@ -16,7 +16,7 @@ public interface IRecipesRepository
     /// <summary>
     /// </summary>
     /// <returns></returns>
-    Task<IEnumerable<Recipe>> GetAllRecipes();
+    Task<List<Recipe>> GetAllRecipes();
 
     /// <summary>
     /// </summary>

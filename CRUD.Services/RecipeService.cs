@@ -1,14 +1,12 @@
 ﻿using System.Drawing;
 using System.Globalization;
-using CRUD.Contracts;
-using CRUD.Entities;
+using CRUD.RepositoriesContracts;
 using CRUD.Services.Helpers;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
 using CsvHelper;
 using CsvHelper.Configuration;
-using Microsoft.EntityFrameworkCore;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 
@@ -19,18 +17,16 @@ namespace CRUD.Services;
 /// </summary>
 public class RecipeService : IRecipesService
 {
-    private readonly AppDbContext _appDbContext;
-    private readonly string _countryNavigationProperty = "Country";
+    private readonly IRecipesRepository _recipesRepository;
 
     /// <summary>
     ///     Creates a new RecipeService using the given database context
     /// </summary>
-    /// <param name="appDbContext">Database context used to read and write Recipe entities</param>
-    /// <param name="countriesService">Countries service (currently unused, kept for future use)</param>
+    /// <param name="recipesRepository">Database context used to read and write Recipe entities</param>
     public RecipeService(
-        AppDbContext appDbContext, ICountriesService countriesService)
+        IRecipesRepository recipesRepository)
     {
-        _appDbContext = appDbContext;
+        _recipesRepository = recipesRepository;
     }
 
     /// <summary>
@@ -47,9 +43,10 @@ public class RecipeService : IRecipesService
 
         var recipe = recipeAddRequest.ToRecipe();
         recipe.RecipeId = Guid.NewGuid();
-        await _appDbContext.Recipes.AddAsync(recipe);
-        await _appDbContext.SaveChangesAsync();
-        // _appDbContext.sp_InsertRecipe(recipe);
+        await _recipesRepository.AddRecipe(recipe);
+        // await _recipesRepository.Recipes.AddAsync(recipe);
+        // await _recipesRepository.SaveChangesAsync();
+
 
         return recipe.ToRecipeResponse();
     }
@@ -60,11 +57,8 @@ public class RecipeService : IRecipesService
     /// <returns>Returns a list of objects of RecipeResponse type</returns>
     public async Task<List<RecipeResponse>?> GetAllRecipes()
     {
-        //stored procedure
-        // return _appDbContext.sp_GetAllRecipes()
-        //     .Select(r => r.ToRecipeResponse).ToList();
-
-        var recipes = await _appDbContext.Recipes.Include(_countryNavigationProperty).ToListAsync();
+        var recipes = await _recipesRepository.GetAllRecipes();
+        // .Recipes.Include(_countryNavigationProperty).ToListAsync();
         return recipes.Select(r => r.ToRecipeResponse()).ToList();
     }
 
@@ -77,9 +71,8 @@ public class RecipeService : IRecipesService
     {
         if (id == null) return null;
 
-        var recipe = await _appDbContext.Recipes
-            .Include(_countryNavigationProperty).FirstOrDefaultAsync(r => r.RecipeId == id);
-
+        var recipe = await _recipesRepository.GetRecipeById(id.Value);
+        // .Recipes.Include(_countryNavigationProperty).FirstOrDefaultAsync(r => r.RecipeId == id);
         return recipe?.ToRecipeResponse();
     }
 
@@ -89,64 +82,47 @@ public class RecipeService : IRecipesService
     /// <param name="searchBy">Search field to search</param>
     /// <param name="searchString">Search string to search</param>
     /// <returns>Returns all matching recipes based on the given search field and search string</returns>
-    public async Task<List<RecipeResponse>?> GetFilteredRecipes(string searchBy, string? searchString)
+    public async Task<List<RecipeResponse>?> GetFilteredRecipes(
+        string searchBy, string? searchString)
     {
-        var allRecipes = await GetAllRecipes();
-        List<RecipeResponse>? matchingRecipes;
-
-        if (string.IsNullOrEmpty(searchBy) || string.IsNullOrEmpty(searchString))
-            return allRecipes;
-
-        switch (searchBy)
+        var recipes = searchBy switch
         {
-            case nameof(RecipeResponse.RecipeName):
-                matchingRecipes = allRecipes?.Where(recipe =>
-                    string.IsNullOrEmpty(recipe.RecipeName) ||
-                    recipe.RecipeName.Contains(searchString,
-                        StringComparison.OrdinalIgnoreCase)).ToList();
-                break;
+            nameof(RecipeResponse.RecipeName) =>
+                await _recipesRepository.GetFilteredRecipes(recipe =>
+                    recipe.RecipeName != null && recipe.RecipeName.Contains(searchString ?? "")),
 
-            case nameof(RecipeResponse.AuthorMail):
-                matchingRecipes = allRecipes?.Where(recipe =>
-                    string.IsNullOrEmpty(recipe.AuthorMail) ||
-                    recipe.AuthorMail.Contains(searchString,
-                        StringComparison.OrdinalIgnoreCase)).ToList();
-                break;
+            nameof(RecipeResponse.AuthorMail) =>
+                await _recipesRepository.GetFilteredRecipes(recipe =>
+                    recipe.AuthorMail != null && recipe.AuthorMail.Contains(searchString ?? "")),
 
-            case nameof(RecipeResponse.PublishedOn):
-                matchingRecipes = allRecipes?.Where(recipe =>
+            nameof(RecipeResponse.PublishedOn) =>
+                await _recipesRepository.GetFilteredRecipes(recipe =>
                     recipe.PublishedOn == null ||
                     recipe.PublishedOn.Value.ToString("dd MM yyyy").Contains(
-                        searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                break;
+                        searchString ?? "")),
 
-            case nameof(RecipeResponse.Difficulty):
-                matchingRecipes = allRecipes?.Where(recipe =>
+            nameof(RecipeResponse.Difficulty) =>
+                await _recipesRepository.GetFilteredRecipes(recipe =>
                     string.IsNullOrEmpty(recipe.Difficulty) ||
                     recipe.Difficulty.ToString().Contains(
-                        searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                break;
+                        searchString ?? "")),
 
-            case nameof(RecipeResponse.CountryId):
-                matchingRecipes = allRecipes?.Where(recipe =>
+            nameof(RecipeResponse.CountryId) =>
+                await _recipesRepository.GetFilteredRecipes(recipe =>
                     recipe.CountryId != null &&
                     recipe.CountryId.Value.ToString().Contains(
-                        searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                break;
+                        searchString ?? "")),
 
-            case nameof(RecipeResponse.Instructions):
-                matchingRecipes = allRecipes?.Where(recipe =>
+            nameof(RecipeResponse.Instructions) =>
+                await _recipesRepository.GetFilteredRecipes(recipe =>
                     string.IsNullOrEmpty(recipe.Instructions) ||
                     recipe.Instructions.Contains(
-                        searchString, StringComparison.OrdinalIgnoreCase)).ToList();
-                break;
+                        searchString ?? "")),
 
-            default:
-                matchingRecipes = allRecipes;
-                break;
-        }
+            _ => await _recipesRepository.GetAllRecipes()
+        };
 
-        return matchingRecipes;
+        return [.. recipes.Select(recipe => recipe.ToRecipeResponse())];
     }
 
     /// <summary>
@@ -158,11 +134,13 @@ public class RecipeService : IRecipesService
     {
         if (recipeId is null) throw new ArgumentNullException(nameof(recipeId));
 
-        var recipe = await _appDbContext.Recipes
-            .FirstOrDefaultAsync(r => r.RecipeId == recipeId);
+        var recipe = await _recipesRepository.GetRecipeById(recipeId.Value);
+        // .Recipes
+        // .FirstOrDefaultAsync(r => r.RecipeId == recipeId);
         if (recipe == null) return false;
-        _appDbContext.Recipes.Remove(recipe);
-        await _appDbContext.SaveChangesAsync();
+        await _recipesRepository.DeleteRecipeById(recipeId.Value);
+        // _recipesRepository.Recipes.Remove(recipe);
+        // await _recipesRepository.SaveChangesAsync();
 
         return true;
     }
@@ -188,25 +166,28 @@ public class RecipeService : IRecipesService
         csvWriter.WriteField(nameof(RecipeResponse.IsVegetarian));
         await csvWriter.NextRecordAsync();
 
-        var recipes = await _appDbContext.Recipes
-            .Include(_countryNavigationProperty)
-            .Select(r => r.ToRecipeResponse()).ToListAsync();
+        var recipes = await GetAllRecipes();
 
-        foreach (var recipeResponse in recipes)
-        {
-            csvWriter.WriteField(recipeResponse.RecipeName);
-            csvWriter.WriteField(recipeResponse.AuthorMail);
-            csvWriter.WriteField(recipeResponse.PublishedOn != null
-                ? recipeResponse.PublishedOn.Value.ToString("yyyy-MM-dd")
-                : "");
-            csvWriter.WriteField(recipeResponse.DaysSincePublished);
-            csvWriter.WriteField(recipeResponse.Difficulty);
-            csvWriter.WriteField(recipeResponse.CountryName);
-            csvWriter.WriteField(recipeResponse.Instructions);
-            csvWriter.WriteField(recipeResponse.IsVegetarian);
-            await csvWriter.NextRecordAsync();
-            await csvWriter.FlushAsync();
-        }
+        // .Recipes
+        // .Include(_countryNavigationProperty)
+        // .Select(r => r.ToRecipeResponse()).ToListAsync();
+
+        if (recipes != null)
+            foreach (var recipeResponse in recipes)
+            {
+                csvWriter.WriteField(recipeResponse.RecipeName);
+                csvWriter.WriteField(recipeResponse.AuthorMail);
+                csvWriter.WriteField(recipeResponse.PublishedOn != null
+                    ? recipeResponse.PublishedOn.Value.ToString("yyyy-MM-dd")
+                    : "");
+                csvWriter.WriteField(recipeResponse.DaysSincePublished);
+                csvWriter.WriteField(recipeResponse.Difficulty);
+                csvWriter.WriteField(recipeResponse.CountryName);
+                csvWriter.WriteField(recipeResponse.Instructions);
+                csvWriter.WriteField(recipeResponse.IsVegetarian);
+                await csvWriter.NextRecordAsync();
+                await csvWriter.FlushAsync();
+            }
 
         memoryStream.Position = 0;
         return memoryStream;
@@ -240,23 +221,25 @@ public class RecipeService : IRecipesService
             }
 
             var row = 2;
-            var recipes = await _appDbContext.Recipes
-                .Include(_countryNavigationProperty).Select(recipe => recipe.ToRecipeResponse()).ToListAsync();
+            var recipes = await GetAllRecipes();
+            // _recipesRepository.Recipes
+            // .Include(_countryNavigationProperty).Select(recipe => recipe.ToRecipeResponse()).ToListAsync();
 
-            foreach (var recipe in recipes)
-            {
-                worksheet.Cells[row, 1].Value = recipe.RecipeName;
-                worksheet.Cells[row, 2].Value = recipe.AuthorMail;
-                if (recipe.PublishedOn.HasValue)
-                    worksheet.Cells[row, 3].Value = recipe.PublishedOn;
-                worksheet.Cells[row, 4].Value = recipe.DaysSincePublished;
-                worksheet.Cells[row, 5].Value = recipe.Difficulty;
-                worksheet.Cells[row, 6].Value = recipe.CountryName;
-                worksheet.Cells[row, 7].Value = recipe.Instructions;
-                worksheet.Cells[row, 8].Value = string.Format(recipe.IsVegetarian.ToString()).ToLower();
+            if (recipes != null)
+                foreach (var recipe in recipes)
+                {
+                    worksheet.Cells[row, 1].Value = recipe.RecipeName;
+                    worksheet.Cells[row, 2].Value = recipe.AuthorMail;
+                    if (recipe.PublishedOn.HasValue)
+                        worksheet.Cells[row, 3].Value = recipe.PublishedOn;
+                    worksheet.Cells[row, 4].Value = recipe.DaysSincePublished;
+                    worksheet.Cells[row, 5].Value = recipe.Difficulty;
+                    worksheet.Cells[row, 6].Value = recipe.CountryName;
+                    worksheet.Cells[row, 7].Value = recipe.Instructions;
+                    worksheet.Cells[row, 8].Value = string.Format(recipe.IsVegetarian.ToString()).ToLower();
 
-                row++;
-            }
+                    row++;
+                }
 
             worksheet.Cells[$"A1:H{row}"].AutoFitColumns();
             await excelPackage.SaveAsync();
@@ -277,8 +260,9 @@ public class RecipeService : IRecipesService
 
         ValidationHelper.ModelValidation(recipeUpdateRequest);
 
-        var recipe = await _appDbContext.Recipes
-            .FirstOrDefaultAsync(r => r.RecipeId == recipeUpdateRequest.RecipeId);
+        var recipe = await _recipesRepository.GetRecipeById(recipeUpdateRequest.RecipeId);
+        // .Recipes
+        // .FirstOrDefaultAsync(r => r.RecipeId == recipeUpdateRequest.RecipeId);
 
         if (recipe == null) throw new ArgumentException("Given recipe id doesn't exist");
 
@@ -289,7 +273,8 @@ public class RecipeService : IRecipesService
         recipe.Instructions = recipeUpdateRequest.Instructions;
         recipe.IsVegetarian = recipeUpdateRequest.IsVegetarian;
         recipe.PublishedOn = recipeUpdateRequest.PublishedOn;
-        await _appDbContext.SaveChangesAsync();
+        await _recipesRepository.UpdateRecipe(recipe);
+        // await _recipesRepository.SaveChangesAsync();
 
         return recipe.ToRecipeResponse();
     }
@@ -324,6 +309,6 @@ public class RecipeService : IRecipesService
             ? allRecipes.OrderByDescending(keySelector)
             : allRecipes.OrderBy(keySelector);
 
-        return sortedRecipes.ToList();
+        return [.. sortedRecipes];
     }
 }

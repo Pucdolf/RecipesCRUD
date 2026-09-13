@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CRUD.Repositories;
 
+
+//TODO Create Unit of Work for SaveChangesAsync
 public class RecipesRepository : IRecipesRepository
 {
     private readonly AppDbContext _dbContext;
@@ -16,13 +18,17 @@ public class RecipesRepository : IRecipesRepository
 
     public async Task<Recipe> AddRecipe(Recipe recipe)
     {
+        // _appDbContext.sp_InsertRecipe(recipe);
         await _dbContext.Recipes.AddAsync(recipe);
         await _dbContext.SaveChangesAsync();
         return recipe;
     }
 
-    public async Task<IEnumerable<Recipe>> GetAllRecipes()
+    public async Task<List<Recipe>> GetAllRecipes()
     {
+        //stored procedure
+        // return _appDbContext.sp_GetAllRecipes()
+        //     .Select(r => r.ToRecipeResponse).ToList();
         return await _dbContext.Recipes.Include("Country").ToListAsync();
     }
 

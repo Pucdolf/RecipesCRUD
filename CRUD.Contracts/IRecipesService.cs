@@ -1,7 +1,7 @@
 ﻿using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
 
-namespace CRUD.Contracts;
+namespace CRUD.ServicesContracts;
 
 /// <summary>
 ///     Represents business logic for manipulating Recipe object

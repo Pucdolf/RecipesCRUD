@@ -1,5 +1,4 @@
 ﻿using AutoFixture;
-using CRUD.Contracts;
 using CRUD.Entities;
 using CRUD.Services;
 using CRUD.ServicesContracts;
@@ -32,8 +31,8 @@ public class RecipeServiceTest
         dbContextMock.CreateDbSetMock(t => t.Countries, countriesInitialData);
         dbContextMock.CreateDbSetMock(t => t.Recipes, recipesInitialData);
 
-        _countriesService = new CountriesService(dbContext);
-        _recipesService = new RecipeService(dbContext, _countriesService);
+        _countriesService = new CountriesService(null);
+        _recipesService = new RecipeService(null);
     }
 
 
