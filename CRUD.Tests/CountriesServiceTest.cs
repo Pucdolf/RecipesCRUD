@@ -1,67 +1,74 @@
-﻿using AutoFixture;
+using AutoFixture;
 using CRUD.Entities;
+using CRUD.RepositoriesContracts;
 using CRUD.Services;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
-using EntityFrameworkCoreMock;
 using FluentAssertions;
-using Microsoft.EntityFrameworkCore;
+using Moq;
 
 namespace CRUD.Tests;
 
 public class CountriesServiceTest
 {
+    private readonly ICountriesRepository _countriesRepository;
+    private readonly Mock<ICountriesRepository> _countriesRepositoryMock;
     private readonly ICountriesService _countriesService;
     private readonly IFixture _fixture;
 
     public CountriesServiceTest()
     {
         _fixture = new Fixture();
+        _countriesRepositoryMock = new Mock<ICountriesRepository>();
+        _countriesRepository = _countriesRepositoryMock.Object;
+        _countriesService = new CountriesService(_countriesRepository);
 
-        var countriesInitialData = new List<Country>();
-        var dbContextMock = new DbContextMock<AppDbContext>(
-            new DbContextOptionsBuilder<AppDbContext>().Options);
-        var dbContext = dbContextMock.Object;
-        dbContextMock.CreateDbSetMock(t => t.Countries, countriesInitialData);
-
-        _countriesService = new CountriesService(null);
+        // var countriesInitialData = new List<Country>();
+        // var dbContextMock = new DbContextMock<AppDbContext>(
+        //     new DbContextOptionsBuilder<AppDbContext>().Options);
+        // var dbContext = dbContextMock.Object;
+        // dbContextMock.CreateDbSetMock(t => t.Countries, countriesInitialData);
     }
 
     #region AddCountry
 
     //When CountryAddRequest is null, it should throw ArgumentNullException
     [Fact]
-    public async Task AddCountry_CountryIsNull()
+    public async Task AddCountry_CountryIsNull_ToBeArgumentNullException()
     {
         //Arrange
         CountryAddRequest? countryAddRequest = null;
 
+        var country = _fixture.Build<Country>()
+            .With(t => t.Recipes, null as List<Recipe>).Create();
+        _countriesRepositoryMock.Setup(t => t.AddCountry(It.IsAny<Country>())).ReturnsAsync(country);
         //Assert
-        // await Assert.ThrowsAsync<ArgumentNullException>
         Func<Task> action = async () => await _countriesService.AddCountry(countryAddRequest);
         await action.Should().ThrowAsync<ArgumentNullException>();
     }
 
 
     //When the CountryName is null, it should throw ArgumentNull
-
     [Fact]
-    public async Task AddCountry_CountryNameIsNull()
+    public async Task AddCountry_CountryNameIsNull_ToBeArgumentException()
     {
         //Arrange
         var countryAddRequest = _fixture.Build<CountryAddRequest>()
             .With(t => t.CountryName, null as string)
             .Create();
 
+        var country = _fixture.Build<Country>()
+            .With(t => t.Recipes, null as List<Recipe>).Create();
+        _countriesRepositoryMock.Setup(t => t.AddCountry(It.IsAny<Country>())).ReturnsAsync(country);
+
         //Assert
-        // await Assert.ThrowsAsync<ArgumentException>
         Func<Task> action = async () => await _countriesService.AddCountry(countryAddRequest);
         await action.Should().ThrowAsync<ArgumentException>();
     }
 
     //When the CountryName is duplicate, it should throw ArgumentException
     [Fact]
-    public async Task AddCountry_CountryNameIsDuplicated()
+    public async Task AddCountry_CountryNameIsDuplicated_ToBeArgumentException()
     {
         //Arrange
         var countryName = _fixture.Create<string>();
@@ -72,33 +79,52 @@ public class CountriesServiceTest
             .With(t => t.CountryName, countryName)
             .Create();
 
+        var country = countryAddRequest1.ToCountry();
+        _countriesRepositoryMock.Setup(t => t.AddCountry(It.IsAny<Country>()))
+            .ReturnsAsync(country);
+        _countriesRepositoryMock.Setup(temp => temp.GetCountryByName(It.IsAny<string>()))
+            .ReturnsAsync(null as Country);
+
+        await _countriesService.AddCountry(countryAddRequest1);
+
+        _countriesRepositoryMock.Setup(t => t.AddCountry(It.IsAny<Country>())).ReturnsAsync(country);
+
         //Assert
-        // await Assert.ThrowsAsync<ArgumentException>
         var action = async () =>
         {
-            await _countriesService.AddCountry(countryAddRequest1);
+            _countriesRepositoryMock.Setup(temp => temp.AddCountry(It.IsAny<Country>()))
+                .ReturnsAsync(country);
+            _countriesRepositoryMock.Setup(temp => temp.GetCountryByName(It.IsAny<string>()))
+                .ReturnsAsync(country);
             await _countriesService.AddCountry(countryAddRequest2);
         };
 
         await action.Should().ThrowAsync<ArgumentException>();
     }
 
-    //When you supply proper country name, it should insert (add) the country to the existing lsit of countries
+    //When you supply proper country name, it should insert (add) the country to the existing list of countries
     [Fact]
-    public async Task AddCountry_ProperCountryName()
+    public async Task AddCountry_ProperCountryName_ToBeSuccessful()
     {
         //Arrange
         var countryAddRequest = _fixture.Create<CountryAddRequest>();
+        var country = countryAddRequest.ToCountry();
+        var countryResponseExpected = country.ToCountryResponse();
+
+        _countriesRepositoryMock.Setup(temp => temp.AddCountry(It.IsAny<Country>()))
+            .ReturnsAsync(country);
+        _countriesRepositoryMock.Setup(temp => temp.GetCountryByName(It.IsAny<string>()))
+            .ReturnsAsync(null as Country);
 
         //Act
-        var countryResponse = await _countriesService.AddCountry(countryAddRequest);
-        var countriesFromGetAllCountries = await _countriesService.GetAllCountries();
+        var countryResponseFromAdd = await _countriesService.AddCountry(countryAddRequest);
+
+        country.CountryId = countryResponseExpected.CountryId;
+        countryResponseExpected.CountryId = countryResponseFromAdd.CountryId;
 
         //Assert
-        // Assert.True(countryResponse.CountryId != Guid.Empty);
-        countryResponse.CountryId.Should().NotBe(Guid.Empty);
-        // Assert.Contains(countryResponse, countriesFromGetAllCountries);
-        countriesFromGetAllCountries.Should().Contain(countryResponse);
+        countryResponseFromAdd.CountryId.Should().NotBe(Guid.Empty);
+        countryResponseFromAdd.Should().BeEquivalentTo(countryResponseExpected);
     }
 
     #endregion
@@ -107,38 +133,35 @@ public class CountriesServiceTest
 
     //The list of countries should be empty by default (before adding any countries)
     [Fact]
-    public async Task GetAll_EmptyList()
+    public async Task GetAll_ToBeEmptyList()
     {
+        var countriesEmpty = new List<Country>();
+        _countriesRepositoryMock.Setup(t => t.GetAllCountries()).ReturnsAsync(countriesEmpty);
         //Act
         var actualCountryResponseList = await _countriesService.GetAllCountries();
         //Assert
-        // Assert.Empty(actualCountryResponseList);
         actualCountryResponseList.Should().BeEmpty();
     }
 
 
     [Fact]
-    public async Task GetAll_AddFewCountries()
+    public async Task GetAll_ShouldHaveFewCountries()
     {
         //Arrange
-        var countriesRequestList = new List<CountryAddRequest>
+        var countries = new List<Country>
         {
-            _fixture.Create<CountryAddRequest>(),
-            _fixture.Create<CountryAddRequest>()
+            _fixture.Build<Country>().With(t => t.Recipes, null as List<Recipe>).Create(),
+            _fixture.Build<Country>().With(t => t.Recipes, null as List<Recipe>).Create()
         };
 
+        var countryResponsesExpected = countries.Select(country => country.ToCountryResponse()).ToList();
+        _countriesRepositoryMock.Setup(t => t.GetAllCountries()).ReturnsAsync(countries);
+
         //Act
-
-        List<CountryResponse> countriesResponseList = new();
-        foreach (var countryRequest in countriesRequestList)
-            countriesResponseList.Add(await _countriesService.AddCountry(countryRequest));
-
         var actualCountriesResponseList = await _countriesService.GetAllCountries();
 
         // //Assert
-        // foreach (var expectedCountry in countriesResponseList)
-        //     Assert.Contains(expectedCountry, actualCountriesResponseList);
-        actualCountriesResponseList.Should().BeEquivalentTo(countriesRequestList);
+        actualCountriesResponseList.Should().BeEquivalentTo(countryResponsesExpected);
     }
 
     #endregion
@@ -147,29 +170,32 @@ public class CountriesServiceTest
 
     [Fact]
     //If we supply CountryId as null, it should return CountryResponse as null
-    public async Task GetCountryById_CountryIdIsNull()
+    public async Task GetCountryById_CountryIdIsNull_ToBeNull()
     {
         //Arrange
         Guid? countryId = null;
+
+        _countriesRepositoryMock.Setup(t => t.GetCountryById(It.IsAny<Guid>()))
+            .ReturnsAsync(null as Country);
         //Act
         var countryResponse = await _countriesService.GetCountryById(countryId);
         //Assert
-        // Assert.Null(countryResponse);
         countryResponse.Should().BeNull();
     }
 
     [Fact]
     //If we supply a valid country id, it should return the matching country details as CountryResponse object
-    public async Task GetCountryById_CountryIsValid()
+    public async Task GetCountryById_CountryIsValid_ToBeSuccessful()
     {
-        var countryAddRequest = _fixture.Create<CountryAddRequest>();
-        var countryAddResponse = await _countriesService.AddCountry(countryAddRequest);
+        var country = _fixture.Build<Country>()
+            .With(temp => temp.Recipes, null as List<Recipe>)
+            .Create();
+        var countryResponseExpected = country.ToCountryResponse();
 
-        var countryId = countryAddResponse.CountryId;
-        var countryGetByIdResponse = await _countriesService.GetCountryById(countryId);
+        _countriesRepositoryMock.Setup(t => t.GetCountryById(It.IsAny<Guid>())).ReturnsAsync(country);
+        var countryGetByIdResponse = await _countriesService.GetCountryById(country.CountryId);
 
-        // Assert.Equal(countryAddResponse, countryGetByIdResponse);
-        countryGetByIdResponse.Should().BeEquivalentTo(countryAddResponse);
+        countryGetByIdResponse.Should().BeEquivalentTo(countryResponseExpected);
     }
 
     #endregion

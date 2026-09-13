@@ -46,23 +46,21 @@ public class CountriesService : ICountriesService
         await formFile.CopyToAsync(memoryStream);
         var countriesInserted = 0;
 
-        using (var excelPackage = new ExcelPackage(memoryStream))
-        {
-            var worksheet = excelPackage.Workbook.Worksheets["Countries"];
+        using var excelPackage = new ExcelPackage(memoryStream);
+        var worksheet = excelPackage.Workbook.Worksheets["Countries"];
 
-            var rowCount = worksheet.Dimension.Rows;
-            for (var i = 2; i <= rowCount; i++)
+        var rowCount = worksheet.Dimension.Rows;
+        for (var i = 2; i <= rowCount; i++)
+        {
+            var cellValue = Convert.ToString(worksheet.Cells[i, 1].Value);
+            if (!string.IsNullOrEmpty(cellValue))
             {
-                var cellValue = Convert.ToString(worksheet.Cells[i, 1].Value);
-                if (!string.IsNullOrEmpty(cellValue))
+                var countryName = cellValue;
+                if (await _countriesRepository.GetCountryByName(countryName) is null)
                 {
-                    var countryName = cellValue;
-                    if (await _countriesRepository.GetCountryByName(countryName) is null)
-                    {
-                        Country country = new() { CountryName = countryName };
-                        await _countriesRepository.AddCountry(country);
-                        countriesInserted++;
-                    }
+                    Country country = new() { CountryName = countryName };
+                    await _countriesRepository.AddCountry(country);
+                    countriesInserted++;
                 }
             }
         }
