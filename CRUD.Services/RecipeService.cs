@@ -44,10 +44,6 @@ public class RecipeService : IRecipesService
         var recipe = recipeAddRequest.ToRecipe();
         recipe.RecipeId = Guid.NewGuid();
         await _recipesRepository.AddRecipe(recipe);
-        // await _recipesRepository.Recipes.AddAsync(recipe);
-        // await _recipesRepository.SaveChangesAsync();
-
-
         return recipe.ToRecipeResponse();
     }
 
@@ -58,7 +54,6 @@ public class RecipeService : IRecipesService
     public async Task<List<RecipeResponse>?> GetAllRecipes()
     {
         var recipes = await _recipesRepository.GetAllRecipes();
-        // .Recipes.Include(_countryNavigationProperty).ToListAsync();
         return recipes.Select(r => r.ToRecipeResponse()).ToList();
     }
 
@@ -72,7 +67,7 @@ public class RecipeService : IRecipesService
         if (id == null) return null;
 
         var recipe = await _recipesRepository.GetRecipeById(id.Value);
-        // .Recipes.Include(_countryNavigationProperty).FirstOrDefaultAsync(r => r.RecipeId == id);
+
         return recipe?.ToRecipeResponse();
     }
 
@@ -133,14 +128,9 @@ public class RecipeService : IRecipesService
     public async Task<bool> DeleteRecipe(Guid? recipeId)
     {
         if (recipeId is null) throw new ArgumentNullException(nameof(recipeId));
-
         var recipe = await _recipesRepository.GetRecipeById(recipeId.Value);
-        // .Recipes
-        // .FirstOrDefaultAsync(r => r.RecipeId == recipeId);
         if (recipe == null) return false;
         await _recipesRepository.DeleteRecipeById(recipeId.Value);
-        // _recipesRepository.Recipes.Remove(recipe);
-        // await _recipesRepository.SaveChangesAsync();
 
         return true;
     }
@@ -167,10 +157,6 @@ public class RecipeService : IRecipesService
         await csvWriter.NextRecordAsync();
 
         var recipes = await GetAllRecipes();
-
-        // .Recipes
-        // .Include(_countryNavigationProperty)
-        // .Select(r => r.ToRecipeResponse()).ToListAsync();
 
         if (recipes != null)
             foreach (var recipeResponse in recipes)
@@ -222,8 +208,6 @@ public class RecipeService : IRecipesService
 
             var row = 2;
             var recipes = await GetAllRecipes();
-            // _recipesRepository.Recipes
-            // .Include(_countryNavigationProperty).Select(recipe => recipe.ToRecipeResponse()).ToListAsync();
 
             if (recipes != null)
                 foreach (var recipe in recipes)
@@ -261,8 +245,6 @@ public class RecipeService : IRecipesService
         ValidationHelper.ModelValidation(recipeUpdateRequest);
 
         var recipe = await _recipesRepository.GetRecipeById(recipeUpdateRequest.RecipeId);
-        // .Recipes
-        // .FirstOrDefaultAsync(r => r.RecipeId == recipeUpdateRequest.RecipeId);
 
         if (recipe == null) throw new ArgumentException("Given recipe id doesn't exist");
 
@@ -274,8 +256,6 @@ public class RecipeService : IRecipesService
         recipe.IsVegetarian = recipeUpdateRequest.IsVegetarian;
         recipe.PublishedOn = recipeUpdateRequest.PublishedOn;
         await _recipesRepository.UpdateRecipe(recipe);
-        // await _recipesRepository.SaveChangesAsync();
-
         return recipe.ToRecipeResponse();
     }
 

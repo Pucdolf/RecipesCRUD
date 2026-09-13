@@ -1,38 +1,39 @@
-﻿using AutoFixture;
+﻿using System.Linq.Expressions;
+using AutoFixture;
 using CRUD.Entities;
+using CRUD.RepositoriesContracts;
 using CRUD.Services;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
-using EntityFrameworkCoreMock;
 using FluentAssertions;
-using Microsoft.EntityFrameworkCore;
+using Moq;
 using Xunit.Abstractions;
 
 namespace CRUD.Tests;
 
 public class RecipeServiceTest
 {
-    private readonly ICountriesService _countriesService;
     private readonly IFixture _fixture;
+    private readonly IRecipesRepository _recipesRepository;
+    private readonly Mock<IRecipesRepository> _recipesRepositoryMock;
     private readonly IRecipesService _recipesService;
     private readonly ITestOutputHelper _testOutputHelper;
 
     public RecipeServiceTest(ITestOutputHelper testOutputHelper)
     {
         _fixture = new Fixture();
+        _recipesRepositoryMock = new Mock<IRecipesRepository>();
+        _recipesRepository = _recipesRepositoryMock.Object;
         _testOutputHelper = testOutputHelper;
+        _recipesService = new RecipeService(_recipesRepository);
 
-        var countriesInitialData = new List<Country>();
-        var recipesInitialData = new List<Recipe>();
-
-        var dbContextMock = new DbContextMock<AppDbContext>(new DbContextOptionsBuilder<AppDbContext>().Options);
-        var dbContext = dbContextMock.Object;
-        dbContextMock.CreateDbSetMock(t => t.Countries, countriesInitialData);
-        dbContextMock.CreateDbSetMock(t => t.Recipes, recipesInitialData);
-
-        _countriesService = new CountriesService(null);
-        _recipesService = new RecipeService(null);
+        // var countriesInitialData = new List<Country>();
+        // var recipesInitialData = new List<Recipe>();
+        // var dbContextMock = new DbContextMock<AppDbContext>(new DbContextOptionsBuilder<AppDbContext>().Options);
+        // var dbContext = dbContextMock.Object;
+        // dbContextMock.CreateDbSetMock(t => t.Countries, countriesInitialData);
+        // dbContextMock.CreateDbSetMock(t => t.Recipes, recipesInitialData);
     }
 
 
@@ -40,12 +41,13 @@ public class RecipeServiceTest
 
     //When we sort based on RecipeName in Desc, it should return recipes list in descending on RecipeName
     [Fact]
-    public async Task GetSortedRecipes_SearchByName()
+    public async Task GetSortedRecipes_SearchByName_ToBeInDescendingOrder()
     {
-        var recipeResponsesFromAdd = await ArrangeTwoRecipes("Italian Pizza", "American Pizza");
+        var recipes = await ArrangeRecipes("Italian Pizza", "American Pizza");
+        var recipeResponsesExpected = recipes.Select(recipe => recipe.ToRecipeResponse()).ToList();
 
-        LogRecipes("Expected", recipeResponsesFromAdd);
-
+        LogRecipes("Expected", recipeResponsesExpected);
+        _recipesRepositoryMock.Setup(t => t.GetAllRecipes()).ReturnsAsync(recipes);
         var allRecipes = await _recipesService.GetAllRecipes();
 
         if (allRecipes != null)
@@ -57,16 +59,6 @@ public class RecipeServiceTest
             if (recipeResponsesFromGet != null)
             {
                 LogRecipes("Actual", recipeResponsesFromGet);
-
-                // recipeResponsesFromAdd =
-                // [
-                //     .. recipeResponsesFromAdd
-                //         .OrderByDescending(recipeResponse => recipeResponse.RecipeName)
-                // ];
-
-                // for (var i = 0; i < recipeResponsesFromGet.Count; i++)
-                //     Assert.Equal(recipeResponsesFromAdd[i], recipeResponsesFromGet[i]);
-
                 recipeResponsesFromGet.Should().BeInDescendingOrder(t => t.RecipeName);
             }
         }
@@ -78,20 +70,20 @@ public class RecipeServiceTest
 
     //If the search text is empty and search by is "RecipeName", it should return all recipes
     [Fact]
-    public async Task GetFilteredRecipes_EmptySearchText()
+    public async Task GetFilteredRecipes_EmptySearchText_ToBeSuccessful()
     {
-        var recipeResponsesFromAdd = await ArrangeTwoRecipes("Test", "Test1");
-
-        LogRecipes("Expected", recipeResponsesFromAdd);
-
+        var recipes = await ArrangeRecipes("Test", "Test1");
+        var recipesResponsesExpected = recipes.Select(recipe => recipe.ToRecipeResponse()).ToList();
+        LogRecipes("Expected", recipesResponsesExpected);
+        _recipesRepositoryMock.Setup(t =>
+            t.GetFilteredRecipes(It.IsAny<Expression<Func<Recipe, bool>>>())).ReturnsAsync(recipes);
         var recipeResponsesFromGet =
             await _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "st");
 
         if (recipeResponsesFromGet != null)
         {
             LogRecipes("Actual", recipeResponsesFromGet);
-
-            recipeResponsesFromGet.Should().BeEquivalentTo(recipeResponsesFromAdd);
+            recipeResponsesFromGet.Should().BeEquivalentTo(recipesResponsesExpected);
         }
     }
 
@@ -99,25 +91,20 @@ public class RecipeServiceTest
     //First I will add few recipes; and then I'll search based on recipe name with some search string
     //It should return matching recipes
     [Fact]
-    public async Task GetFilteredRecipes_SearchByRecipeName()
+    public async Task GetFilteredRecipes_SearchByRecipeName_ToBeSuccessful()
     {
-        var recipeResponsesFromAdd = await ArrangeTwoRecipes("Italian Pizza", "American Pizza");
+        var recipes = await ArrangeRecipes("Italian Pizza", "American Pizza");
+        var recipeResponsesExpected = recipes.Select(recipe => recipe.ToRecipeResponse()).ToList();
 
-        LogRecipes("Expected", recipeResponsesFromAdd);
-
+        LogRecipes("Expected", recipeResponsesExpected);
+        _recipesRepositoryMock.Setup(t =>
+            t.GetFilteredRecipes(It.IsAny<Expression<Func<Recipe, bool>>>())).ReturnsAsync(recipes);
         var recipeResponsesFromGet =
             await _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "");
 
         if (recipeResponsesFromGet != null)
         {
             LogRecipes("Actual", recipeResponsesFromGet);
-
-            // foreach (var recipeResponseFromAdd in recipeResponsesFromAdd)
-            //     if (recipeResponseFromAdd.RecipeName != null &&
-            //         recipeResponseFromAdd.RecipeName.Contains("Pizza", StringComparison.InvariantCultureIgnoreCase) &&
-            //         recipeResponsesFromGet != null) 
-            //         Assert.Contains(recipeResponseFromAdd, recipeResponsesFromGet);
-
             recipeResponsesFromGet.Should().OnlyContain(t =>
                 t.RecipeName != null && t.RecipeName.Contains("Pizza", StringComparison.OrdinalIgnoreCase));
         }
@@ -128,28 +115,27 @@ public class RecipeServiceTest
     #region GetAllRecipes
 
     [Fact]
-    public async Task GetAllRecipes_EmptyList()
+    public async Task GetAllRecipes_ToBeEmptyList()
     {
+        _recipesRepositoryMock.Setup(t => t.GetAllRecipes()).ReturnsAsync(new List<Recipe>());
         var recipesList = await _recipesService.GetAllRecipes();
-        // if (recipesList != null) Assert.Empty(recipesList);
         recipesList.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task GetAllRecipes_ValidList()
+    public async Task GetAllRecipes_ValidList_ToBeSuccessful()
     {
-        var recipeResponsesFromAdd = await ArrangeTwoRecipes("Italian Pizza", "American Pizza");
+        var recipes = await ArrangeRecipes("Italian Pizza", "American Pizza");
+        var recipeResponsesExpected = recipes.Select(recipe => recipe.ToRecipeResponse()).ToList();
 
-        LogRecipes("Expected", recipeResponsesFromAdd);
+        LogRecipes("Expected", recipeResponsesExpected);
+        _recipesRepositoryMock.Setup(temp => temp.GetAllRecipes()).ReturnsAsync(recipes);
         var recipeResponsesFromGet = await _recipesService.GetAllRecipes();
 
         if (recipeResponsesFromGet != null)
         {
             LogRecipes("Actual", recipeResponsesFromGet);
-            // foreach (var recipeResponseFromAdd in recipeResponsesFromAdd)
-            // Assert.Contains(recipeResponseFromAdd, recipeResponsesFromGet);
-
-            recipeResponsesFromGet.Should().BeEquivalentTo(recipeResponsesFromAdd);
+            recipeResponsesFromGet.Should().BeEquivalentTo(recipeResponsesExpected);
         }
     }
 
@@ -159,33 +145,28 @@ public class RecipeServiceTest
 
     //If we supply null as RecipeId, it should return null as RecipeResponse
     [Fact]
-    public async Task GetRecipeById_RecipeIdIsNull()
+    public async Task GetRecipeById_RecipeIdIsNull_ToBeNull()
     {
         Guid? recipeId = null;
 
         var recipeResponse = await _recipesService.GetRecipeByRecipeId(recipeId);
-
-        // Assert.Null(recipeResponse);
         recipeResponse.Should().BeNull();
     }
 
     //If we supply valid recipe id, it should return the valid recipe details as RecipeResponse object
     [Fact]
-    public async Task GetRecipeById_RecipeIdIsValid()
+    public async Task GetRecipeById_RecipeIdIsValid_ToBeSuccessful()
     {
-        var countryAddRequest = _fixture.Create<CountryAddRequest>();
-        var countryResponse = await _countriesService.AddCountry(countryAddRequest);
-
-        var recipeAddRequest = _fixture.Build<RecipeAddRequest>()
-            .With(t => t.CountryId, countryResponse.CountryId)
+        var recipe = _fixture.Build<Recipe>()
             .With(t => t.AuthorMail, "test@gmail.com")
+            .With(temp => temp.Country, null as Country)
             .Create();
+        var recipeResponseExpected = recipe.ToRecipeResponse();
 
-        var recipeResponseFromAdd = await _recipesService.AddRecipe(recipeAddRequest);
-        var recipeResponseFromGet = await _recipesService.GetRecipeByRecipeId(recipeResponseFromAdd?.RecipeId);
+        _recipesRepositoryMock.Setup(temp => temp.GetRecipeById(It.IsAny<Guid>())).ReturnsAsync(recipe);
+        var recipeResponseFromGet = await _recipesService.GetRecipeByRecipeId(recipe.RecipeId);
 
-        // Assert.Equal(recipeResponseFromAdd, recipeResponseFromGet);
-        recipeResponseFromGet.Should().BeEquivalentTo(recipeResponseFromAdd);
+        recipeResponseFromGet.Should().BeEquivalentTo(recipeResponseExpected);
     }
 
     #endregion
@@ -193,10 +174,11 @@ public class RecipeServiceTest
     #region AddRecipe
 
     [Fact]
-    public async Task AddRecipe_RecipeIsNull()
+    public async Task AddRecipe_RecipeIsNull_ToBeArgumentNullException()
     {
         //Arrange
         RecipeAddRequest? recipeAddRequest = null;
+
         //Assert
         var action = async () =>
         {
@@ -204,37 +186,37 @@ public class RecipeServiceTest
             await _recipesService.AddRecipe(recipeAddRequest);
         };
         await action.Should().ThrowAsync<ArgumentNullException>();
-
-        // await Assert.ThrowsAsync<ArgumentNullException>
     }
 
     [Fact]
-    public async Task AddRecipe_RecipeNameIsNull()
+    public async Task AddRecipe_RecipeNameIsNull_ToBeArgumentException()
     {
         var recipeAddRequest = _fixture.Build<RecipeAddRequest>()
             .With(t => t.RecipeName, null as string)
             .Create();
+
         var action = async () => { await _recipesService.AddRecipe(recipeAddRequest); };
         await action.Should().ThrowAsync<ArgumentException>();
-
-        // await Assert.ThrowsAsync<ArgumentException>
     }
 
-
     [Fact]
-    public async Task AddRecipe_RecipeIsValid()
+    public async Task AddRecipe_FullRecipeDetails_ToBeSuccessful()
     {
+        //Arrange
         var recipeAddRequest = _fixture.Build<RecipeAddRequest>()
             .With(t => t.AuthorMail, "test@gmail.com")
             .Create();
+        var recipe = recipeAddRequest.ToRecipe();
+        var recipeResponseExpected = recipe.ToRecipeResponse();
+        _recipesRepositoryMock.Setup(temp => temp.AddRecipe(It.IsAny<Recipe>())).ReturnsAsync(recipe);
 
+        //Act
         var recipeResponse = await _recipesService.AddRecipe(recipeAddRequest);
-        var recipeResponseList = await _recipesService.GetAllRecipes();
+        recipeResponseExpected.RecipeId = recipeResponse!.RecipeId;
 
-        // Assert.True(recipeResponse?.RecipeId != Guid.Empty);
-        recipeResponse.Should().NotBe(Guid.Empty);
-        // if (recipeResponseList != null) Assert.Contains(recipeResponse, recipeResponseList);
-        recipeResponseList?.Should().Contain(recipeResponse);
+        //Assert
+        recipeResponse.RecipeId.Should().NotBe(Guid.Empty);
+        recipeResponse.Should().Be(recipeResponseExpected);
     }
 
     #endregion
@@ -243,11 +225,9 @@ public class RecipeServiceTest
 
     //When RecipeUpdateRequest is supplied as null, it should throw ArgumentNullException
     [Fact]
-    public async Task UpdateRecipe_RecipeIsNull()
+    public async Task UpdateRecipe_RecipeIsNull_ToBeArgumentNullException()
     {
         RecipeUpdateRequest? recipeUpdateRequest = null;
-
-        // await Assert.ThrowsAsync<ArgumentNullException>
         var action = async () => { await _recipesService.UpdateRecipe(recipeUpdateRequest); };
         await action.Should().ThrowAsync<ArgumentNullException>();
     }
@@ -255,62 +235,52 @@ public class RecipeServiceTest
 
     //When supplied id is invalid it should throw ArgumentException
     [Fact]
-    public async Task UpdateRecipe_InvalidRecipeId()
+    public async Task UpdateRecipe_InvalidRecipeId_ToBeArgumentException()
     {
         var recipeUpdateRequest = _fixture.Build<RecipeUpdateRequest>()
             .With(t => t.RecipeId, Guid.NewGuid())
             .With(t => t.AuthorMail, "test@gmail.com")
             .Create();
 
-        // await Assert.ThrowsAsync<ArgumentException>
+        _recipesRepositoryMock.Setup(t => t.GetRecipeById(It.IsAny<Guid>())).ReturnsAsync(null as Recipe);
         var action = async () => { await _recipesService.UpdateRecipe(recipeUpdateRequest); };
         await action.Should().ThrowAsync<ArgumentException>();
     }
 
     //When supplied Recipe name is null it should throw ArgumentException
     [Fact]
-    public async Task UpdateRecipe_RecipeNameIsNull()
+    public async Task UpdateRecipe_RecipeNameIsNull_ToBeArgumentException()
     {
-        var countryAddRequest = _fixture.Create<CountryAddRequest>();
-        var countryResponseFromAdd = await _countriesService.AddCountry(countryAddRequest);
-
-        var recipeAddRequest = _fixture.Build<RecipeAddRequest>()
-            .With(t => t.CountryId, countryResponseFromAdd.CountryId)
+        var recipe = _fixture.Build<Recipe>()
+            .With(t => t.AuthorMail, null as string)
             .With(t => t.AuthorMail, "test@gmail.com")
+            .With(t => t.Country, null as Country)
+            .With(t => t.Difficulty, nameof(DifficultyOptions.Easy))
             .Create();
-        var recipeResponseFromAdd = await _recipesService.AddRecipe(recipeAddRequest);
+        var recipeResponse = recipe.ToRecipeResponse();
+        var recipeUpdateRequest = recipeResponse.ToRecipeUpdateRequest();
 
-        var recipeUpdateRequest = recipeResponseFromAdd?.ToRecipeUpdateRequest();
-        recipeUpdateRequest?.RecipeName = null;
-
-        // await Assert.ThrowsAsync<ArgumentException>
         var action = async () => { await _recipesService.UpdateRecipe(recipeUpdateRequest); };
         await action.Should().ThrowAsync<ArgumentException>();
     }
 
     //First, add a new recipe and try to update the recipe name and author mail
     [Fact]
-    public async Task UpdateRecipe_RecipeIsValid()
+    public async Task UpdateRecipe_RecipeIsValid_ToBeSuccessful()
     {
         //Arrange 
-        var countryAddRequest = _fixture.Create<CountryAddRequest>();
-        var countryResponseFromAdd = await _countriesService.AddCountry(countryAddRequest);
-
-        var recipeAddRequest = _fixture.Build<RecipeAddRequest>()
-            .With(t => t.CountryId, countryResponseFromAdd.CountryId)
+        var recipe = _fixture.Build<Recipe>()
+            .With(t => t.Country, null as Country)
             .With(t => t.AuthorMail, "test@gmail.com")
+            .With(t => t.Difficulty, nameof(DifficultyOptions.Easy))
             .Create();
-        var recipeResponseFromAdd = await _recipesService.AddRecipe(recipeAddRequest);
-        var recipeUpdateRequest = recipeResponseFromAdd?.ToRecipeUpdateRequest();
+        var recipeResponseExpected = recipe.ToRecipeResponse();
+        var recipeUpdateRequest = recipeResponseExpected.ToRecipeUpdateRequest();
 
-        recipeUpdateRequest?.RecipeName = "Berlinki";
-        recipeUpdateRequest?.AuthorMail = "jakub@gmail.com";
-
+        _recipesRepositoryMock.Setup(t => t.UpdateRecipe(It.IsAny<Recipe>())).ReturnsAsync(recipe);
+        _recipesRepositoryMock.Setup(t => t.GetRecipeById(It.IsAny<Guid>())).ReturnsAsync(recipe);
         var recipeResponseFromUpdate = await _recipesService.UpdateRecipe(recipeUpdateRequest);
-        var recipeResponseFromGetId = await _recipesService.GetRecipeByRecipeId(recipeResponseFromUpdate?.RecipeId);
-
-        // Assert.Equal(recipeResponseFromUpdate, recipeResponseFromGetId);
-        recipeResponseFromGetId.Should().BeEquivalentTo(recipeResponseFromUpdate);
+        recipeResponseFromUpdate.Should().BeEquivalentTo(recipeResponseExpected);
     }
 
     #endregion
@@ -319,28 +289,25 @@ public class RecipeServiceTest
 
     //If supplied RecipeId is valid, it should return false
     [Fact]
-    public async Task DeleteRecipe_ValidRecipeId()
+    public async Task DeleteRecipe_ValidRecipeId_ToBeSuccessful()
     {
-        var countryAddRequest = _fixture.Create<CountryAddRequest>();
-        var countryResponseFromAdd = await _countriesService.AddCountry(countryAddRequest);
-
-        var recipeAddRequest = _fixture.Build<RecipeAddRequest>()
-            .With(t => t.CountryId, countryResponseFromAdd.CountryId)
+        var recipe = _fixture.Build<Recipe>()
+            .With(t => t.Country, null as Country)
             .With(t => t.AuthorMail, "test@gmail.com")
+            .With(t => t.Difficulty, nameof(DifficultyOptions.Easy))
             .Create();
-        var recipeResponse = await _recipesService.AddRecipe(recipeAddRequest);
-
-        var isDeleted = await _recipesService.DeleteRecipe(recipeResponse?.RecipeId);
-        // Assert.True(isDeleted);
+        _recipesRepositoryMock.Setup(t => t.DeleteRecipeById(It.IsAny<Guid>())).ReturnsAsync(true);
+        _recipesRepositoryMock.Setup(t => t.GetRecipeById(It.IsAny<Guid>())).ReturnsAsync(recipe);
+        var isDeleted = await _recipesService.DeleteRecipe(recipe.RecipeId);
         isDeleted.Should().BeTrue();
     }
 
     //If supplied RecipeId is invalid, it should return false
     [Fact]
-    public async Task DeleteRecipe_InvalidRecipeId()
+    public async Task DeleteRecipe_InvalidRecipeId_ToBeFalse()
     {
+        _recipesRepositoryMock.Setup(t => t.GetRecipeById(It.IsAny<Guid>())).ReturnsAsync(null as Recipe);
         var isDeleted = await _recipesService.DeleteRecipe(Guid.NewGuid());
-        // Assert.False(isDeleted);
         isDeleted.Should().BeFalse();
     }
 
@@ -348,35 +315,28 @@ public class RecipeServiceTest
 
     #region Helpers
 
-    private async Task<List<RecipeResponse>> ArrangeTwoRecipes(string recipeName1, string recipeName2)
+    private async Task<List<Recipe>> ArrangeRecipes(string recipeName1, string recipeName2)
     {
-        var countryAddRequest1 = _fixture.Create<CountryAddRequest>();
-        var countryAddRequest2 = _fixture.Create<CountryAddRequest>();
+        // var countryAddRequest1 = _fixture.Create<CountryAddRequest>();
+        // var countryAddRequest2 = _fixture.Create<CountryAddRequest>();
+        //
+        // var countryResponse1 = await _countriesService.AddCountry(countryAddRequest1);
+        // var countryResponse2 = await _countriesService.AddCountry(countryAddRequest2);
 
-        var countryResponse1 = await _countriesService.AddCountry(countryAddRequest1);
-        var countryResponse2 = await _countriesService.AddCountry(countryAddRequest2);
-
-        var recipesAddRequest1 = _fixture.Build<RecipeAddRequest>()
-            .With(t => t.RecipeName, recipeName1)
-            .With(t => t.CountryId, countryResponse1.CountryId)
-            .With(t => t.AuthorMail, "test@gmail.com")
-            .Create();
-        var recipesAddRequest2 = _fixture.Build<RecipeAddRequest>()
-            .With(t => t.RecipeName, recipeName2)
-            .With(t => t.CountryId, countryResponse2.CountryId)
-            .With(t => t.AuthorMail, "test@interia.pl")
-            .Create();
-
-        var recipeAddRequestList = new List<RecipeAddRequest> { recipesAddRequest1, recipesAddRequest2 };
-        var recipeResponses = new List<RecipeResponse>();
-        foreach (var recipeAddRequest in recipeAddRequestList)
+        var recipes = new List<Recipe>
         {
-            var recipeResponse = await _recipesService.AddRecipe(recipeAddRequest);
-            if (recipeResponse != null)
-                recipeResponses.Add(recipeResponse);
-        }
-
-        return recipeResponses;
+            _fixture.Build<Recipe>()
+                .With(t => t.RecipeName, recipeName1)
+                .With(t => t.AuthorMail, "test@gmail.com")
+                .With(t => t.Country, null as Country)
+                .Create(),
+            _fixture.Build<Recipe>()
+                .With(t => t.RecipeName, recipeName2)
+                .With(t => t.AuthorMail, "test@interia.pl")
+                .With(t => t.Country, null as Country)
+                .Create()
+        };
+        return recipes;
     }
 
     private void LogRecipes(string label, IEnumerable<RecipeResponse> recipes)
