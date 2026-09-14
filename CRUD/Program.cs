@@ -12,17 +12,20 @@ builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
 builder.Services.AddScoped<IRecipesRepository, RecipesRepository>();
 builder.Services.AddScoped<IRecipesService, RecipesService>();
 builder.Services.AddScoped<ICountriesService, CountriesService>();
-builder.Services.AddDbContext<AppDbContext>(options =>
+if (!builder.Environment.IsEnvironment("Test"))
 {
-    options.UseSqlServer(builder.Configuration["ConnectionStrings:DefaultConnection"]);
-});
-var browserFetcher = new BrowserFetcher();
-await browserFetcher.DownloadAsync();
-var browser = await Puppeteer.LaunchAsync(new LaunchOptions
-{
-    Headless = true
-});
-builder.Services.AddSingleton<IBrowser>(browser);
+    builder.Services.AddDbContext<AppDbContext>(options =>
+    {
+        options.UseSqlServer(builder.Configuration["ConnectionStrings:DefaultConnection"]);
+    });
+    var browserFetcher = new BrowserFetcher();
+    await browserFetcher.DownloadAsync();
+    var browser = await Puppeteer.LaunchAsync(new LaunchOptions
+    {
+        Headless = true
+    });
+    builder.Services.AddSingleton<IBrowser>(browser);
+}
 
 var app = builder.Build();
 
@@ -34,3 +37,8 @@ app.MapControllers();
 
 
 await app.RunAsync();
+
+//to make Program class accessible in Testst (top-level statements)
+public partial class Program
+{
+}

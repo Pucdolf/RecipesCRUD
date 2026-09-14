@@ -26,4 +26,7 @@
         <ProjectReference Include="..\CRUD.Services\CRUD.Services.csproj"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <InternalsVisibleTo Include="CRUD.Tests"/>
+    </ItemGroup>
 </Project>
