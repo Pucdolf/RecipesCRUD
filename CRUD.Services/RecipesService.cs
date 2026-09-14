@@ -15,7 +15,7 @@ namespace CRUD.Services;
 /// <summary>
 ///     Implements IRecipesService business logic for manipulating Recipe entities, backed by AppDbContext
 /// </summary>
-public class RecipeService : IRecipesService
+public class RecipesService : IRecipesService
 {
     private readonly IRecipesRepository _recipesRepository;
 
@@ -23,7 +23,7 @@ public class RecipeService : IRecipesService
     ///     Creates a new RecipeService using the given database context
     /// </summary>
     /// <param name="recipesRepository">Database context used to read and write Recipe entities</param>
-    public RecipeService(
+    public RecipesService(
         IRecipesRepository recipesRepository)
     {
         _recipesRepository = recipesRepository;

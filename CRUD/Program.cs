@@ -10,7 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
 builder.Services.AddScoped<IRecipesRepository, RecipesRepository>();
-builder.Services.AddScoped<IRecipesService, RecipeService>();
+builder.Services.AddScoped<IRecipesService, RecipesService>();
 builder.Services.AddScoped<ICountriesService, CountriesService>();
 builder.Services.AddDbContext<AppDbContext>(options =>
 {

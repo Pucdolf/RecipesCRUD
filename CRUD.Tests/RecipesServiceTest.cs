@@ -12,7 +12,7 @@ using Xunit.Abstractions;
 
 namespace CRUD.Tests;
 
-public class RecipeServiceTest
+public class RecipesServiceTest
 {
     private readonly IFixture _fixture;
     private readonly IRecipesRepository _recipesRepository;
@@ -20,13 +20,13 @@ public class RecipeServiceTest
     private readonly IRecipesService _recipesService;
     private readonly ITestOutputHelper _testOutputHelper;
 
-    public RecipeServiceTest(ITestOutputHelper testOutputHelper)
+    public RecipesServiceTest(ITestOutputHelper testOutputHelper)
     {
         _fixture = new Fixture();
         _recipesRepositoryMock = new Mock<IRecipesRepository>();
         _recipesRepository = _recipesRepositoryMock.Object;
         _testOutputHelper = testOutputHelper;
-        _recipesService = new RecipeService(_recipesRepository);
+        _recipesService = new RecipesService(_recipesRepository);
 
         // var countriesInitialData = new List<Country>();
         // var recipesInitialData = new List<Recipe>();
