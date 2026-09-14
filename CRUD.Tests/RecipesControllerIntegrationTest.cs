@@ -1,7 +1,10 @@
-﻿using FluentAssertions;
+﻿using Fizzler.Systems.HtmlAgilityPack;
+using FluentAssertions;
+using HtmlAgilityPack;
 
 namespace CRUD.Tests;
 
+//TODO Integration tests for the rest of routes
 public class RecipesControllerIntegrationTest : IClassFixture<CustomWebApplicationFactory>
 {
     private readonly HttpClient _client;
@@ -20,6 +23,13 @@ public class RecipesControllerIntegrationTest : IClassFixture<CustomWebApplicati
         var response = await _client.GetAsync("/Recipes/Index");
         //Assert
         response.Should().BeSuccessful();
+
+        var responseBody = await response.Content.ReadAsStringAsync();
+        var html = new HtmlDocument();
+        html.LoadHtml(responseBody);
+
+        var document = html.DocumentNode;
+        document.QuerySelectorAll("table.recipes").Should().NotBeNull();
     }
 
     #endregion
