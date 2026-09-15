@@ -3,6 +3,7 @@ using CRUD.Repositories;
 using CRUD.RepositoriesContracts;
 using CRUD.Services;
 using CRUD.ServicesContracts;
+using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.EntityFrameworkCore;
 using PuppeteerSharp;
 
@@ -29,15 +30,23 @@ if (!builder.Environment.IsEnvironment("Test"))
     builder.Services.AddSingleton<IBrowser>(browser);
 }
 
+builder.Services.AddHttpLogging(options =>
+{
+    options.LoggingFields = HttpLoggingFields.RequestProperties |
+                            HttpLoggingFields.ResponsePropertiesAndHeaders;
+});
+
 var app = builder.Build();
 
 if (builder.Environment.IsDevelopment()) app.UseDeveloperExceptionPage();
 
-app.Logger.LogDebug("Debug-message");
-app.Logger.LogInformation("Information-message");
-app.Logger.LogWarning("Warning-message");
-app.Logger.LogError("Error-message");
-app.Logger.LogCritical("Crtical-message");
+app.UseHttpLogging();
+
+// app.Logger.LogDebug("Debug-message");
+// app.Logger.LogInformation("Information-message");
+// app.Logger.LogWarning("Warning-message");
+// app.Logger.LogError("Error-message");
+// app.Logger.LogCritical("Crtical-message");
 
 app.UseStaticFiles();
 app.UseRouting();

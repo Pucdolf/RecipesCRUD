@@ -2,18 +2,22 @@
 using CRUD.Entities;
 using CRUD.RepositoriesContracts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace CRUD.Repositories;
-
 
 //TODO Create Unit of Work for SaveChangesAsync
 public class RecipesRepository : IRecipesRepository
 {
     private readonly AppDbContext _dbContext;
+    private readonly ILogger<RecipesRepository> _logger;
 
-    public RecipesRepository(AppDbContext dbContext)
+    public RecipesRepository(
+        AppDbContext dbContext,
+        ILogger<RecipesRepository> logger)
     {
         _dbContext = dbContext;
+        _logger = logger;
     }
 
     public async Task<Recipe> AddRecipe(Recipe recipe)
@@ -45,6 +49,7 @@ public class RecipesRepository : IRecipesRepository
 
     public async Task<List<Recipe>> GetFilteredRecipes(Expression<Func<Recipe, bool>> predicate)
     {
+        _logger.LogInformation("GetFilteredRecipes of RecipesRepository");
         return await _dbContext.Recipes.Include("Country")
             .Where(predicate)
             .ToListAsync();

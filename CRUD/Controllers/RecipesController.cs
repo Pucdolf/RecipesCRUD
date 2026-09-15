@@ -15,6 +15,7 @@ namespace CRUD.Api.Controllers;
 public class RecipesController : Controller
 {
     private readonly ICountriesService _countriesService;
+    private readonly ILogger<RecipesController> _logger;
     private readonly IRecipesService _recipesService;
 
     /// <summary>
@@ -22,11 +23,15 @@ public class RecipesController : Controller
     /// </summary>
     /// <param name="recipesService">Service used to read and write recipes</param>
     /// <param name="countriesService">Service used to read countries (for dropdowns)</param>
+    /// <param name="logger">Service used to log for recipes</param>
     public RecipesController(
-        IRecipesService recipesService, ICountriesService countriesService)
+        IRecipesService recipesService,
+        ICountriesService countriesService,
+        ILogger<RecipesController> logger)
     {
         _recipesService = recipesService;
         _countriesService = countriesService;
+        _logger = logger;
     }
 
     /// <summary>
@@ -46,6 +51,9 @@ public class RecipesController : Controller
         string? sortBy = nameof(RecipeResponse.RecipeName),
         SortOrderOptions sortOrder = SortOrderOptions.Asc)
     {
+        _logger.LogInformation("Index action method of RecipesController");
+        _logger.LogDebug($"searchBy:{searchBy}, searchString:{searchString}, sortBy:{sortBy}, sortOrder:{sortOrder}");
+
         ViewBag.SearchFields = new Dictionary<string, string>
         {
             [nameof(RecipeResponse.RecipeName)] = "Recipe Name",

@@ -7,6 +7,7 @@ using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
 using CsvHelper;
 using CsvHelper.Configuration;
+using Microsoft.Extensions.Logging;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 
@@ -17,16 +18,20 @@ namespace CRUD.Services;
 /// </summary>
 public class RecipesService : IRecipesService
 {
+    private readonly ILogger<RecipesService> _logger;
     private readonly IRecipesRepository _recipesRepository;
 
     /// <summary>
     ///     Creates a new RecipeService using the given database context
     /// </summary>
     /// <param name="recipesRepository">Database context used to read and write Recipe entities</param>
+    /// <param name="logger"></param>
     public RecipesService(
-        IRecipesRepository recipesRepository)
+        IRecipesRepository recipesRepository,
+        ILogger<RecipesService> logger)
     {
         _recipesRepository = recipesRepository;
+        _logger = logger;
     }
 
     /// <summary>
@@ -53,6 +58,7 @@ public class RecipesService : IRecipesService
     /// <returns>Returns a list of objects of RecipeResponse type</returns>
     public async Task<List<RecipeResponse>?> GetAllRecipes()
     {
+        _logger.LogInformation("GetAllRecipes of RecipesService");
         var recipes = await _recipesRepository.GetAllRecipes();
         return recipes.Select(r => r.ToRecipeResponse()).ToList();
     }
@@ -80,6 +86,7 @@ public class RecipesService : IRecipesService
     public async Task<List<RecipeResponse>?> GetFilteredRecipes(
         string searchBy, string? searchString)
     {
+        _logger.LogInformation("GetFilteredRecipes of RecipesService");
         var recipes = searchBy switch
         {
             nameof(RecipeResponse.RecipeName) =>
@@ -271,6 +278,7 @@ public class RecipesService : IRecipesService
         string sortBy,
         SortOrderOptions sortOrder)
     {
+        _logger.LogInformation("GetSortedRecipes of RecipesService");
         Func<RecipeResponse, IComparable?>? keySelector = sortBy switch
         {
             nameof(RecipeResponse.RecipeName) => recipe => recipe.RecipeName,
