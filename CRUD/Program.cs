@@ -7,6 +7,8 @@ using Microsoft.EntityFrameworkCore;
 using PuppeteerSharp;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.ClearProviders().AddConsole().AddDebug().AddEventLog();
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
 builder.Services.AddScoped<IRecipesRepository, RecipesRepository>();
@@ -30,6 +32,12 @@ if (!builder.Environment.IsEnvironment("Test"))
 var app = builder.Build();
 
 if (builder.Environment.IsDevelopment()) app.UseDeveloperExceptionPage();
+
+app.Logger.LogDebug("Debug-message");
+app.Logger.LogInformation("Information-message");
+app.Logger.LogWarning("Warning-message");
+app.Logger.LogError("Error-message");
+app.Logger.LogCritical("Crtical-message");
 
 app.UseStaticFiles();
 app.UseRouting();
