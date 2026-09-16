@@ -6,10 +6,16 @@ using CRUD.ServicesContracts;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.EntityFrameworkCore;
 using PuppeteerSharp;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Logging.ClearProviders().AddConsole().AddDebug().AddEventLog();
-
+// builder.Logging.ClearProviders().AddConsole().AddDebug().AddEventLog();
+builder.Host.UseSerilog((context, services, loggerConfiguration) =>
+{
+    loggerConfiguration
+        .ReadFrom.Configuration(context.Configuration)
+        .ReadFrom.Services(services);
+});
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
 builder.Services.AddScoped<IRecipesRepository, RecipesRepository>();
@@ -42,11 +48,11 @@ if (builder.Environment.IsDevelopment()) app.UseDeveloperExceptionPage();
 
 app.UseHttpLogging();
 
-// app.Logger.LogDebug("Debug-message");
-// app.Logger.LogInformation("Information-message");
-// app.Logger.LogWarning("Warning-message");
-// app.Logger.LogError("Error-message");
-// app.Logger.LogCritical("Crtical-message");
+app.Logger.LogDebug("Debug-message");
+app.Logger.LogInformation("Information-message");
+app.Logger.LogWarning("Warning-message");
+app.Logger.LogError("Error-message");
+app.Logger.LogCritical("Crtical-message");
 
 app.UseStaticFiles();
 app.UseRouting();
