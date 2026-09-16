@@ -18,4 +18,16 @@ public class Recipe
     [StringLength(500)] public string? Instructions { get; set; }
     public bool IsVegetarian { get; set; }
     public string? RecipeCode { get; set; }
+
+    public override string ToString()
+    {
+        return $"RecipeId: {RecipeId} " +
+               $"RecipeName: {RecipeName} " +
+               $"AuthorMail:{AuthorMail} " +
+               $"PublishedOn: {PublishedOn} " +
+               $"Difficulty: {Difficulty} " +
+               $"CountryId: {CountryId} " +
+               $"CountryName: {Country?.CountryName} " +
+               $"IsVegetarian: {IsVegetarian} ";
+    }
 }

@@ -10,6 +10,7 @@ using CsvHelper.Configuration;
 using Microsoft.Extensions.Logging;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
+using Serilog;
 
 namespace CRUD.Services;
 
@@ -18,6 +19,7 @@ namespace CRUD.Services;
 /// </summary>
 public class RecipesService : IRecipesService
 {
+    private readonly IDiagnosticContext _diagnosticContext;
     private readonly ILogger<RecipesService> _logger;
     private readonly IRecipesRepository _recipesRepository;
 
@@ -28,10 +30,12 @@ public class RecipesService : IRecipesService
     /// <param name="logger"></param>
     public RecipesService(
         IRecipesRepository recipesRepository,
-        ILogger<RecipesService> logger)
+        ILogger<RecipesService> logger,
+        IDiagnosticContext diagnosticContext)
     {
         _recipesRepository = recipesRepository;
         _logger = logger;
+        _diagnosticContext = diagnosticContext;
     }
 
     /// <summary>
@@ -123,6 +127,8 @@ public class RecipesService : IRecipesService
 
             _ => await _recipesRepository.GetAllRecipes()
         };
+
+        _diagnosticContext.Set("Recipes", recipes);
 
         return [.. recipes.Select(recipe => recipe.ToRecipeResponse())];
     }

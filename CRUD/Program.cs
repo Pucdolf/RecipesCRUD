@@ -47,12 +47,13 @@ var app = builder.Build();
 if (builder.Environment.IsDevelopment()) app.UseDeveloperExceptionPage();
 
 app.UseHttpLogging();
+app.UseSerilogRequestLogging();
 
-app.Logger.LogDebug("Debug-message");
-app.Logger.LogInformation("Information-message");
-app.Logger.LogWarning("Warning-message");
-app.Logger.LogError("Error-message");
-app.Logger.LogCritical("Crtical-message");
+// app.Logger.LogDebug("Debug-message");
+// app.Logger.LogInformation("Information-message");
+// app.Logger.LogWarning("Warning-message");
+// app.Logger.LogError("Error-message");
+// app.Logger.LogCritical("Crtical-message");
 
 app.UseStaticFiles();
 app.UseRouting();
