@@ -1,5 +1,6 @@
 ﻿using System.Drawing;
 using System.Globalization;
+using CRUD.Entities;
 using CRUD.RepositoriesContracts;
 using CRUD.Services.Helpers;
 using CRUD.ServicesContracts;
@@ -11,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using Serilog;
+using SerilogTimings;
 
 namespace CRUD.Services;
 
@@ -28,6 +30,7 @@ public class RecipesService : IRecipesService
     /// </summary>
     /// <param name="recipesRepository">Database context used to read and write Recipe entities</param>
     /// <param name="logger"></param>
+    /// <param name="diagnosticContext"></param>
     public RecipesService(
         IRecipesRepository recipesRepository,
         ILogger<RecipesService> logger,
@@ -90,43 +93,48 @@ public class RecipesService : IRecipesService
     public async Task<List<RecipeResponse>?> GetFilteredRecipes(
         string searchBy, string? searchString)
     {
-        _logger.LogInformation("GetFilteredRecipes of RecipesService");
-        var recipes = searchBy switch
+        List<Recipe> recipes;
+        using (Operation.Time("Time for Filtered Recipes from Database"))
         {
-            nameof(RecipeResponse.RecipeName) =>
-                await _recipesRepository.GetFilteredRecipes(recipe =>
-                    recipe.RecipeName != null && recipe.RecipeName.Contains(searchString ?? "")),
+            _logger.LogInformation("GetFilteredRecipes of RecipesService");
 
-            nameof(RecipeResponse.AuthorMail) =>
-                await _recipesRepository.GetFilteredRecipes(recipe =>
-                    recipe.AuthorMail != null && recipe.AuthorMail.Contains(searchString ?? "")),
+            recipes = searchBy switch
+            {
+                nameof(RecipeResponse.RecipeName) =>
+                    await _recipesRepository.GetFilteredRecipes(recipe =>
+                        recipe.RecipeName != null && recipe.RecipeName.Contains(searchString ?? "")),
 
-            nameof(RecipeResponse.PublishedOn) =>
-                await _recipesRepository.GetFilteredRecipes(recipe =>
-                    recipe.PublishedOn == null ||
-                    recipe.PublishedOn.Value.ToString("dd MM yyyy").Contains(
-                        searchString ?? "")),
+                nameof(RecipeResponse.AuthorMail) =>
+                    await _recipesRepository.GetFilteredRecipes(recipe =>
+                        recipe.AuthorMail != null && recipe.AuthorMail.Contains(searchString ?? "")),
 
-            nameof(RecipeResponse.Difficulty) =>
-                await _recipesRepository.GetFilteredRecipes(recipe =>
-                    string.IsNullOrEmpty(recipe.Difficulty) ||
-                    recipe.Difficulty.ToString().Contains(
-                        searchString ?? "")),
+                nameof(RecipeResponse.PublishedOn) =>
+                    await _recipesRepository.GetFilteredRecipes(recipe =>
+                        recipe.PublishedOn == null ||
+                        recipe.PublishedOn.Value.ToString("dd MM yyyy").Contains(
+                            searchString ?? "")),
 
-            nameof(RecipeResponse.CountryId) =>
-                await _recipesRepository.GetFilteredRecipes(recipe =>
-                    recipe.CountryId != null &&
-                    recipe.CountryId.Value.ToString().Contains(
-                        searchString ?? "")),
+                nameof(RecipeResponse.Difficulty) =>
+                    await _recipesRepository.GetFilteredRecipes(recipe =>
+                        string.IsNullOrEmpty(recipe.Difficulty) ||
+                        recipe.Difficulty.ToString().Contains(
+                            searchString ?? "")),
 
-            nameof(RecipeResponse.Instructions) =>
-                await _recipesRepository.GetFilteredRecipes(recipe =>
-                    string.IsNullOrEmpty(recipe.Instructions) ||
-                    recipe.Instructions.Contains(
-                        searchString ?? "")),
+                nameof(RecipeResponse.CountryId) =>
+                    await _recipesRepository.GetFilteredRecipes(recipe =>
+                        recipe.CountryId != null &&
+                        recipe.CountryId.Value.ToString().Contains(
+                            searchString ?? "")),
 
-            _ => await _recipesRepository.GetAllRecipes()
-        };
+                nameof(RecipeResponse.Instructions) =>
+                    await _recipesRepository.GetFilteredRecipes(recipe =>
+                        string.IsNullOrEmpty(recipe.Instructions) ||
+                        recipe.Instructions.Contains(
+                            searchString ?? "")),
+
+                _ => await _recipesRepository.GetAllRecipes()
+            };
+        }
 
         _diagnosticContext.Set("Recipes", recipes);
 

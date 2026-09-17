@@ -5,6 +5,7 @@ using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace CRUD.Tests;
@@ -15,6 +16,7 @@ public class RecipesControllerTest
     private readonly ICountriesService _countriesService;
     private readonly Mock<ICountriesService> _countriesServiceMock;
     private readonly IFixture _fixture;
+    private readonly ILogger<RecipesController> _logger;
     private readonly IRecipesService _recipesService;
     private readonly Mock<IRecipesService> _recipesServiceMock;
 
@@ -25,6 +27,7 @@ public class RecipesControllerTest
         _recipesService = _recipesServiceMock.Object;
         _countriesServiceMock = new Mock<ICountriesService>();
         _countriesService = _countriesServiceMock.Object;
+        _logger = new Mock<ILogger<RecipesController>>().Object;
     }
 
     #region Index
@@ -34,7 +37,7 @@ public class RecipesControllerTest
     {
         //Arrange
         var recipeResponses = _fixture.Create<List<RecipeResponse>>();
-        var recipesController = new RecipesController(_recipesService, _countriesService);
+        var recipesController = new RecipesController(_recipesService, _countriesService, _logger);
         _recipesServiceMock.Setup(t =>
                 t.GetFilteredRecipes(It.IsAny<string>(), It.IsAny<string>()))
             .ReturnsAsync(recipeResponses);
@@ -70,7 +73,7 @@ public class RecipesControllerTest
         var recipeAddRequest = _fixture.Create<RecipeAddRequest>();
         var recipeResponse = _fixture.Create<RecipeResponse>();
         var countries = _fixture.Create<List<CountryResponse>>();
-        var recipesController = new RecipesController(_recipesService, _countriesService);
+        var recipesController = new RecipesController(_recipesService, _countriesService, _logger);
 
         _countriesServiceMock.Setup(t => t.GetAllCountries()).ReturnsAsync(countries);
         _recipesServiceMock.Setup(t =>
@@ -92,7 +95,7 @@ public class RecipesControllerTest
         var recipeAddRequest = _fixture.Create<RecipeAddRequest>();
         var recipeResponse = _fixture.Create<RecipeResponse>();
         var countries = _fixture.Create<List<CountryResponse>>();
-        var recipesController = new RecipesController(_recipesService, _countriesService);
+        var recipesController = new RecipesController(_recipesService, _countriesService, _logger);
 
         _countriesServiceMock.Setup(t => t.GetAllCountries()).ReturnsAsync(countries);
         _recipesServiceMock.Setup(t =>

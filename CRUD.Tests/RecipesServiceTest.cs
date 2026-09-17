@@ -7,7 +7,9 @@ using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
 using FluentAssertions;
+using Microsoft.Extensions.Logging;
 using Moq;
+using Serilog;
 using Xunit.Abstractions;
 
 namespace CRUD.Tests;
@@ -23,10 +25,14 @@ public class RecipesServiceTest
     public RecipesServiceTest(ITestOutputHelper testOutputHelper)
     {
         _fixture = new Fixture();
+        _testOutputHelper = testOutputHelper;
+
         _recipesRepositoryMock = new Mock<IRecipesRepository>();
         _recipesRepository = _recipesRepositoryMock.Object;
-        _testOutputHelper = testOutputHelper;
-        _recipesService = new RecipesService(_recipesRepository);
+        var diagnosticContextMock = new Mock<IDiagnosticContext>();
+        var loggerMock = new Mock<ILogger<RecipesService>>();
+        _recipesService = new RecipesService(
+            _recipesRepository, loggerMock.Object, diagnosticContextMock.Object);
 
         // var countriesInitialData = new List<Country>();
         // var recipesInitialData = new List<Recipe>();
