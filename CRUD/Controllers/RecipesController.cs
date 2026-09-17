@@ -1,3 +1,4 @@
+using CRUD.Api.Filters.ActionFilters;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
@@ -45,6 +46,7 @@ public class RecipesController : Controller
     [HttpGet]
     [Route("[action]")]
     [Route("/")]
+    [TypeFilter(typeof(RecipesListActionFilter))]
     public async Task<IActionResult> Index(
         string? searchBy,
         string? searchString,
