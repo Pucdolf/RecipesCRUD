@@ -1,4 +1,5 @@
-﻿using CRUD.Services;
+﻿using CRUD.Api.Controllers;
+using CRUD.Services;
 using CRUD.ServicesContracts.DTO;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -17,35 +18,56 @@ public class RecipesListActionFilter : IActionFilter
     {
         _logger.LogInformation("RecipesListActionFilter.OnActionExecuting method");
 
-        if (context.ActionArguments.ContainsKey("searchBy"))
-        {
-            string? searchBy = context.ActionArguments["searchBy"].ToString();
-            if (!string.IsNullOrEmpty(searchBy))
-            {
-                var searchByOptions = new List<string>()
-                {
-                    nameof(RecipeResponse.RecipeName),
-                    nameof(RecipeResponse.AuthorMail),
-                    nameof(RecipeResponse.PublishedOn),
-                    nameof(RecipeResponse.CountryId),
-                    nameof(RecipeResponse.Difficulty),
-                    nameof(RecipeResponse.Instructions),
-                    nameof(RecipeResponse.IsVegetarian),
-                };
+        context.HttpContext.Items["arguments"] = context.ActionArguments;
 
-                if (searchByOptions.All(t => t != searchBy))
-                {
-                    _logger.LogInformation("searchBy actual value {searchBy}", searchBy);
-                    context.ActionArguments["searchBy"] = nameof(RecipeResponse.RecipeName);
-                    _logger.LogInformation("searchBy  value {searchBy}", context.ActionArguments["searchBy"]);
-                }
-            }
-        }
+        if (!context.ActionArguments.ContainsKey("searchBy")) return;
+        var searchBy = context.ActionArguments["searchBy"].ToString();
+
+        if (string.IsNullOrEmpty(searchBy)) return;
+        var searchByOptions = new List<string>
+        {
+            nameof(RecipeResponse.RecipeName),
+            nameof(RecipeResponse.AuthorMail),
+            nameof(RecipeResponse.PublishedOn),
+            nameof(RecipeResponse.CountryId),
+            nameof(RecipeResponse.Difficulty),
+            nameof(RecipeResponse.Instructions),
+            nameof(RecipeResponse.IsVegetarian)
+        };
+
+        if (searchByOptions.Any(t => t == searchBy)) return;
+        _logger.LogInformation("searchBy actual value {searchBy}", searchBy);
+        context.ActionArguments["searchBy"] = nameof(RecipeResponse.RecipeName);
+        _logger.LogInformation("searchBy  value {searchBy}", context.ActionArguments["searchBy"]);
     }
 
     public void OnActionExecuted(ActionExecutedContext context)
     {
         _logger.LogInformation("RecipesListActionFilter.OnActionExecuted method");
-        // throw new NotImplementedException();
+        var recipesController = (RecipesController)context.Controller;
+        var parameters = (IDictionary<string, object?>?)context.HttpContext.Items["arguments"];
+
+        if (parameters == null) return;
+        if (parameters.TryGetValue("searchBy", out var searchBy))
+            recipesController.ViewData["CurrentSearchBy"] = searchBy;
+
+        if (parameters.TryGetValue("searchString", out var searchString))
+            recipesController.ViewData["CurrentSearchString"] = searchString;
+
+        if (parameters.TryGetValue("sortBy", out var sortBy))
+            recipesController.ViewData["CurrentSortBy"] = sortBy;
+
+        if (parameters.TryGetValue("sortOrder", out var sortOrder))
+            recipesController.ViewData["CurrentSortOrder"] = sortOrder?.ToString();
+
+        recipesController.ViewBag.SearchFields = new Dictionary<string, string>
+        {
+            [nameof(RecipeResponse.RecipeName)] = "Recipe Name",
+            [nameof(RecipeResponse.AuthorMail)] = "Author Mail",
+            [nameof(RecipeResponse.PublishedOn)] = "Published On",
+            [nameof(RecipeResponse.Difficulty)] = "Difficulty",
+            [nameof(RecipeResponse.CountryName)] = "Country",
+            [nameof(RecipeResponse.Instructions)] = "Instructions"
+        };
     }
 }

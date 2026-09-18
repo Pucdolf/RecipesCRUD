@@ -56,25 +56,30 @@ public class RecipesController : Controller
         _logger.LogInformation("Index action method of RecipesController");
         _logger.LogDebug($"searchBy:{searchBy}, searchString:{searchString}, sortBy:{sortBy}, sortOrder:{sortOrder}");
 
-        ViewBag.SearchFields = new Dictionary<string, string>
-        {
-            [nameof(RecipeResponse.RecipeName)] = "Recipe Name",
-            [nameof(RecipeResponse.AuthorMail)] = "Author Mail",
-            [nameof(RecipeResponse.PublishedOn)] = "Published On",
-            [nameof(RecipeResponse.Difficulty)] = "Difficulty",
-            [nameof(RecipeResponse.CountryName)] = "Country",
-            [nameof(RecipeResponse.Instructions)] = "Instructions"
-        };
+        //Moved into RecipesListActionFilter
+        // ViewBag.SearchFields = new Dictionary<string, string>
+        // {
+        //     [nameof(RecipeResponse.RecipeName)] = "Recipe Name",
+        //     [nameof(RecipeResponse.AuthorMail)] = "Author Mail",
+        //     [nameof(RecipeResponse.PublishedOn)] = "Published On",
+        //     [nameof(RecipeResponse.Difficulty)] = "Difficulty",
+        //     [nameof(RecipeResponse.CountryName)] = "Country",
+        //     [nameof(RecipeResponse.Instructions)] = "Instructions"
+        // };
+        
         var recipes =
             await _recipesService.GetFilteredRecipes(searchBy!, searchString);
 
-        ViewBag.CurrentSearchBy = searchBy;
-        ViewBag.CurrentSearchString = searchString;
+        //Moved into RecipesListActionFilter
+        // ViewBag.CurrentSearchBy = searchBy;
+        // ViewBag.CurrentSearchString = searchString;
 
         var sortedRecipes =
             await _recipesService.GetSortedRecipes(recipes!, sortBy!, sortOrder);
-        ViewBag.CurrentSortBy = sortBy;
-        ViewBag.CurrentSortOrder = sortOrder.ToString();
+
+        //Moved into RecipesListActionFilter
+        // ViewBag.CurrentSortBy = sortBy;
+        // ViewBag.CurrentSortOrder = sortOrder.ToString();
 
         return View(sortedRecipes);
     }
