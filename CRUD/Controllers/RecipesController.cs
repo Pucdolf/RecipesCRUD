@@ -47,6 +47,8 @@ public class RecipesController : Controller
     [Route("[action]")]
     [Route("/")]
     [TypeFilter(typeof(RecipesListActionFilter))]
+    [TypeFilter(typeof(ResponseHeaderActionFilter),
+        Arguments = ["X-Custom-Key", "Custom-Value"])]
     public async Task<IActionResult> Index(
         string? searchBy,
         string? searchString,
@@ -75,6 +77,8 @@ public class RecipesController : Controller
     /// <returns>The Create view, with the countries dropdown populated</returns>
     [HttpGet]
     [Route("[action]")]
+    [TypeFilter(typeof(ResponseHeaderActionFilter),
+        Arguments = ["My-Key", "My-Value"])]
     public async Task<IActionResult> Create()
     {
         ViewBag.Countries = (await _countriesService.GetAllCountries())
