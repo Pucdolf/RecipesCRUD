@@ -49,7 +49,9 @@ public class RecipesRepository : IRecipesRepository
 
     public async Task<List<Recipe>> GetFilteredRecipes(Expression<Func<Recipe, bool>> predicate)
     {
-        _logger.LogInformation("GetFilteredRecipes of RecipesRepository");
+        _logger.LogInformation("{RepositoryName}.{MethodName} method",
+            nameof(RecipesRepository),
+            nameof(GetFilteredRecipes));
         return await _dbContext.Recipes.Include("Country")
             .Where(predicate)
             .ToListAsync();

@@ -16,7 +16,9 @@ public class RecipesListActionFilter : IActionFilter
 
     public void OnActionExecuting(ActionExecutingContext context)
     {
-        _logger.LogInformation("RecipesListActionFilter.OnActionExecuting method");
+        _logger.LogInformation("{FilterName}.{MethodName} method",
+            nameof(RecipesListActionFilter),
+            nameof(OnActionExecuting));
 
         context.HttpContext.Items["arguments"] = context.ActionArguments;
 
@@ -36,14 +38,18 @@ public class RecipesListActionFilter : IActionFilter
         };
 
         if (searchByOptions.Any(t => t == searchBy)) return;
-        _logger.LogInformation("searchBy actual value {searchBy}", searchBy);
+        _logger.LogInformation("Invalid {SearchBy} value, normalizing to {NormalizedSearchBy}",
+            searchBy,
+            nameof(RecipeResponse.RecipeName));
         context.ActionArguments["searchBy"] = nameof(RecipeResponse.RecipeName);
-        _logger.LogInformation("searchBy  value {searchBy}", context.ActionArguments["searchBy"]);
     }
 
     public void OnActionExecuted(ActionExecutedContext context)
     {
-        _logger.LogInformation("RecipesListActionFilter.OnActionExecuted method");
+        _logger.LogInformation("{FilterName}.{MethodName} method",
+            nameof(RecipesListActionFilter),
+            nameof(OnActionExecuted));
+
         var recipesController = (RecipesController)context.Controller;
         var parameters = (IDictionary<string, object?>?)context.HttpContext.Items["arguments"];
 

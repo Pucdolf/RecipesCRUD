@@ -65,7 +65,9 @@ public class RecipesService : IRecipesService
     /// <returns>Returns a list of objects of RecipeResponse type</returns>
     public async Task<List<RecipeResponse>?> GetAllRecipes()
     {
-        _logger.LogInformation("GetAllRecipes of RecipesService");
+        _logger.LogInformation("{ServiceName}.{MethodName} method",
+            nameof(RecipesService),
+            nameof(GetAllRecipes));
         var recipes = await _recipesRepository.GetAllRecipes();
         return recipes.Select(r => r.ToRecipeResponse()).ToList();
     }
@@ -96,7 +98,9 @@ public class RecipesService : IRecipesService
         List<Recipe> recipes;
         using (Operation.Time("Time for Filtered Recipes from Database"))
         {
-            _logger.LogInformation("GetFilteredRecipes of RecipesService");
+            _logger.LogInformation("{ServiceName}.{MethodName} method",
+                nameof(RecipesService),
+                nameof(GetFilteredRecipes));
 
             recipes = searchBy switch
             {
@@ -292,7 +296,9 @@ public class RecipesService : IRecipesService
         string sortBy,
         SortOrderOptions sortOrder)
     {
-        _logger.LogInformation("GetSortedRecipes of RecipesService");
+        _logger.LogInformation("{ServiceName}.{MethodName} method",
+            nameof(RecipesService),
+            nameof(GetSortedRecipes));
         Func<RecipeResponse, IComparable?>? keySelector = sortBy switch
         {
             nameof(RecipeResponse.RecipeName) => recipe => recipe.RecipeName,

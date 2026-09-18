@@ -53,33 +53,18 @@ public class RecipesController : Controller
         string? sortBy = nameof(RecipeResponse.RecipeName),
         SortOrderOptions sortOrder = SortOrderOptions.Asc)
     {
-        _logger.LogInformation("Index action method of RecipesController");
-        _logger.LogDebug($"searchBy:{searchBy}, searchString:{searchString}, sortBy:{sortBy}, sortOrder:{sortOrder}");
+        _logger.LogInformation("{ControllerName}.{MethodName} method",
+            nameof(RecipesController),
+            nameof(Index));
+        _logger.LogDebug(
+            "{SearchBy} {SearchString} {SortBy} {SortOrder}",
+            searchBy, searchString, sortBy, sortOrder);
 
-        //Moved into RecipesListActionFilter
-        // ViewBag.SearchFields = new Dictionary<string, string>
-        // {
-        //     [nameof(RecipeResponse.RecipeName)] = "Recipe Name",
-        //     [nameof(RecipeResponse.AuthorMail)] = "Author Mail",
-        //     [nameof(RecipeResponse.PublishedOn)] = "Published On",
-        //     [nameof(RecipeResponse.Difficulty)] = "Difficulty",
-        //     [nameof(RecipeResponse.CountryName)] = "Country",
-        //     [nameof(RecipeResponse.Instructions)] = "Instructions"
-        // };
-        
         var recipes =
             await _recipesService.GetFilteredRecipes(searchBy!, searchString);
 
-        //Moved into RecipesListActionFilter
-        // ViewBag.CurrentSearchBy = searchBy;
-        // ViewBag.CurrentSearchString = searchString;
-
         var sortedRecipes =
             await _recipesService.GetSortedRecipes(recipes!, sortBy!, sortOrder);
-
-        //Moved into RecipesListActionFilter
-        // ViewBag.CurrentSortBy = sortBy;
-        // ViewBag.CurrentSortOrder = sortOrder.ToString();
 
         return View(sortedRecipes);
     }
