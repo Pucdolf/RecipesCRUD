@@ -82,7 +82,7 @@ public class RecipesController : Controller
     [HttpGet]
     [Route("[action]")]
     [TypeFilter(typeof(ResponseHeaderActionFilter),
-        Arguments = ["My-ActionKey", "My-ActionValue"])]
+        Arguments = ["My-ActionKey", "My-ActionValue", 5])]
     public async Task<IActionResult> Create()
     {
         ViewBag.Countries = (await _countriesService.GetAllCountries())

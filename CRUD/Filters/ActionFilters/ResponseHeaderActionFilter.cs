@@ -2,7 +2,7 @@
 
 namespace CRUD.Api.Filters.ActionFilters;
 
-public class ResponseHeaderActionFilter : IActionFilter, IOrderedFilter
+public class ResponseHeaderActionFilter : IAsyncActionFilter, IOrderedFilter
 {
     private readonly string _key;
     private readonly ILogger<ResponseHeaderActionFilter> _logger;
@@ -18,18 +18,18 @@ public class ResponseHeaderActionFilter : IActionFilter, IOrderedFilter
         Order = order;
     }
 
-    public void OnActionExecuting(ActionExecutingContext context)
+    public async Task OnActionExecutionAsync(
+        ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        _logger.LogInformation("{FilterName}.{MethodName}",
-            nameof(ResponseHeaderActionFilter), nameof(OnActionExecuting));
-    }
+        _logger.LogInformation("{FilterName}.{MethodName} before",
+            nameof(ResponseHeaderActionFilter), nameof(OnActionExecutionAsync));
 
-    public void OnActionExecuted(ActionExecutedContext context)
-    {
-        _logger.LogInformation("{FilterName}.{MethodName}",
-            nameof(ResponseHeaderActionFilter), nameof(OnActionExecuted));
+        await next();
+
+        _logger.LogInformation("{FilterName}.{MethodName} after",
+            nameof(ResponseHeaderActionFilter), nameof(OnActionExecutionAsync));
         context.HttpContext.Response.Headers[_key] = _value;
     }
 
-    public int Order { get; set; }
+    public int Order { get; }
 }
