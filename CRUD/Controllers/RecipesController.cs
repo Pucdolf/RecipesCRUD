@@ -97,27 +97,14 @@ public class RecipesController : Controller
     /// <summary>
     ///     Handles submission of the recipe creation form
     /// </summary>
-    /// <param name="recipeAddRequest">The recipe data submitted by the user</param>
+    /// <param name="recipeRequest">The recipe data submitted by the user</param>
     /// <returns>Redirects to Index on success, otherwise redisplays the form with validation errors</returns>
     [HttpPost]
     [Route("[action]")]
-    public async Task<IActionResult> Create(RecipeAddRequest recipeAddRequest)
+    [TypeFilter(typeof(RecipeCreateAndEditPostActionFilter))]
+    public async Task<IActionResult> Create(RecipeAddRequest recipeRequest)
     {
-        if (!ModelState.IsValid)
-        {
-            ViewBag.Countries = (await _countriesService.GetAllCountries())
-                .Select(country => new SelectListItem
-                {
-                    Text = country.CountryName,
-                    Value = country.CountryId.ToString()
-                });
-            ViewBag.Errors = ModelState.Values.SelectMany(v => v.Errors)
-                .Select(e => e.ErrorMessage)
-                .ToList();
-            return View(recipeAddRequest);
-        }
-
-        var recipeResponse = await _recipesService.AddRecipe(recipeAddRequest);
+        var recipeResponse = await _recipesService.AddRecipe(recipeRequest);
         return RedirectToAction("Index", "Recipes");
     }
 
@@ -146,31 +133,18 @@ public class RecipesController : Controller
     /// <summary>
     ///     Handles submission of the recipe edit form
     /// </summary>
-    /// <param name="recipeUpdateRequest">The updated recipe data</param>
+    /// <param name="recipeRequest">The updated recipe data</param>
     /// <returns>Redirects to Index on success, otherwise redisplays the form with validation errors</returns>
     [HttpPost]
     [Route("[action]/{recipeId}")]
-    public async Task<IActionResult> Edit(RecipeUpdateRequest recipeUpdateRequest)
+    [TypeFilter(typeof(RecipeCreateAndEditPostActionFilter))]
+    public async Task<IActionResult> Edit(RecipeUpdateRequest recipeRequest)
     {
-        var recipeResponse = await _recipesService.GetRecipeByRecipeId(recipeUpdateRequest.RecipeId);
+        var recipeResponse = await _recipesService.GetRecipeByRecipeId(recipeRequest.RecipeId);
         if (recipeResponse == null) return RedirectToAction("Index");
 
-        if (ModelState.IsValid)
-        {
-            var recipeUpdateResponse = await _recipesService.UpdateRecipe(recipeUpdateRequest);
-            return RedirectToAction("Index", "Recipes");
-        }
-
-        ViewBag.Countries = (await _countriesService.GetAllCountries())
-            .Select(country => new SelectListItem
-            {
-                Text = country.CountryName,
-                Value = country.CountryId.ToString()
-            });
-        ViewBag.Errors = ModelState.Values.SelectMany(x => x.Errors)
-            .Select(x => x.ErrorMessage).ToList();
-
-        return View(recipeResponse.ToRecipeUpdateRequest());
+        var recipeUpdateResponse = await _recipesService.UpdateRecipe(recipeRequest);
+        return RedirectToAction("Index", "Recipes");
     }
 
     /// <summary>
