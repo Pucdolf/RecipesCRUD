@@ -1,3 +1,4 @@
+using CRUD.Api.Filters.ActionFilters;
 using CRUD.Entities;
 using CRUD.Repositories;
 using CRUD.RepositoriesContracts;
@@ -16,7 +17,13 @@ builder.Host.UseSerilog((context, services, loggerConfiguration) =>
         .ReadFrom.Configuration(context.Configuration)
         .ReadFrom.Services(services);
 });
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // options.Filters.Add<ResponseHeaderActionFilter>(5 );
+    var logger = builder.Services.BuildServiceProvider()
+        .GetRequiredService<ILogger<ResponseHeaderActionFilter>>();
+    options.Filters.Add(new ResponseHeaderActionFilter(logger, "Custom-GlobalKey", "Custom-GlobalValue", 2));
+});
 builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
 builder.Services.AddScoped<IRecipesRepository, RecipesRepository>();
 builder.Services.AddScoped<IRecipesService, RecipesService>();

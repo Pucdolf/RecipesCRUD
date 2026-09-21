@@ -13,6 +13,9 @@ namespace CRUD.Api.Controllers;
 ///     MVC controller handling the Recipes CRUD pages and PDF export
 /// </summary>
 [Route("[controller]")]
+[TypeFilter(typeof(ResponseHeaderActionFilter),
+    Arguments = ["X-Custom-ControllerKey", "Custom-ControllerValue", 3],
+    Order = 3)]
 public class RecipesController : Controller
 {
     private readonly ICountriesService _countriesService;
@@ -46,9 +49,10 @@ public class RecipesController : Controller
     [HttpGet]
     [Route("[action]")]
     [Route("/")]
-    [TypeFilter(typeof(RecipesListActionFilter))]
+    [TypeFilter(typeof(RecipesListActionFilter), Order = 4)]
     [TypeFilter(typeof(ResponseHeaderActionFilter),
-        Arguments = ["X-Custom-Key", "Custom-Value"])]
+        Arguments = ["X-Custom-ActionKey", "Custom-ActionValue", 1],
+        Order = 1)]
     public async Task<IActionResult> Index(
         string? searchBy,
         string? searchString,
@@ -78,7 +82,7 @@ public class RecipesController : Controller
     [HttpGet]
     [Route("[action]")]
     [TypeFilter(typeof(ResponseHeaderActionFilter),
-        Arguments = ["My-Key", "My-Value"])]
+        Arguments = ["My-ActionKey", "My-ActionValue"])]
     public async Task<IActionResult> Create()
     {
         ViewBag.Countries = (await _countriesService.GetAllCountries())
