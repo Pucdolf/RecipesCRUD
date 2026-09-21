@@ -1,4 +1,5 @@
 using CRUD.Api.Filters.ActionFilters;
+using CRUD.Api.Filters.ResultFilters;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
@@ -53,6 +54,7 @@ public class RecipesController : Controller
     [TypeFilter(typeof(ResponseHeaderActionFilter),
         Arguments = ["X-Custom-ActionKey", "Custom-ActionValue", 1],
         Order = 1)]
+    [TypeFilter(typeof(RecipesListResultFilter))]
     public async Task<IActionResult> Index(
         string? searchBy,
         string? searchString,
