@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
-namespace CRUD.Api.Filters.ResourceFilter;
+namespace CRUD.Api.Filters.ResourceFilters;
 
 public class FeatureDisabledResourceFilter : IAsyncResourceFilter
 {

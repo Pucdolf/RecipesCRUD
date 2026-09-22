@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
-namespace CRUD.Api.Filters.AuthorizationFilter;
+namespace CRUD.Api.Filters.AuthorizationFilters;
 
 public class TokenAuthorizationFilter : IAsyncAuthorizationFilter
 {

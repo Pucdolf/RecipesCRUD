@@ -1,6 +1,7 @@
 using CRUD.Api.Filters.ActionFilters;
-using CRUD.Api.Filters.AuthorizationFilter;
-using CRUD.Api.Filters.ResourceFilter;
+using CRUD.Api.Filters.AuthorizationFilters;
+using CRUD.Api.Filters.ExceptionFilters;
+using CRUD.Api.Filters.ResourceFilters;
 using CRUD.Api.Filters.ResultFilters;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
@@ -19,6 +20,7 @@ namespace CRUD.Api.Controllers;
 [TypeFilter(typeof(ResponseHeaderActionFilter),
     Arguments = ["X-Custom-ControllerKey", "Custom-ControllerValue", 3],
     Order = 3)]
+[TypeFilter(typeof(HandleExceptionFilter))]
 public class RecipesController : Controller
 {
     private readonly ICountriesService _countriesService;
