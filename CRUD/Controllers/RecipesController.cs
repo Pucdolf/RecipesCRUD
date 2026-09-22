@@ -1,4 +1,5 @@
 using CRUD.Api.Filters.ActionFilters;
+using CRUD.Api.Filters.ResourceFilter;
 using CRUD.Api.Filters.ResultFilters;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
@@ -104,6 +105,7 @@ public class RecipesController : Controller
     [HttpPost]
     [Route("[action]")]
     [TypeFilter(typeof(RecipeCreateAndEditPostActionFilter))]
+    [TypeFilter(typeof(FeatureDisabledResourceFilter), Arguments = [false])]
     public async Task<IActionResult> Create(RecipeAddRequest recipeRequest)
     {
         var recipeResponse = await _recipesService.AddRecipe(recipeRequest);
