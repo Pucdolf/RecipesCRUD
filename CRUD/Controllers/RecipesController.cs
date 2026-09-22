@@ -1,4 +1,5 @@
 using CRUD.Api.Filters.ActionFilters;
+using CRUD.Api.Filters.AuthorizationFilter;
 using CRUD.Api.Filters.ResourceFilter;
 using CRUD.Api.Filters.ResultFilters;
 using CRUD.ServicesContracts;
@@ -119,6 +120,7 @@ public class RecipesController : Controller
     /// <returns>The Edit view pre-filled with the recipe's data, or a redirect to Index if not found</returns>
     [HttpGet]
     [Route("[action]/{recipeId}")]
+    [TypeFilter(typeof(TokenResultFilter))]
     public async Task<IActionResult> Edit(Guid recipeId)
     {
         var recipe = await _recipesService.GetRecipeByRecipeId(recipeId);
@@ -142,6 +144,7 @@ public class RecipesController : Controller
     [HttpPost]
     [Route("[action]/{recipeId}")]
     [TypeFilter(typeof(RecipeCreateAndEditPostActionFilter))]
+    [TypeFilter(typeof(TokenAuthorizationFilter))]
     public async Task<IActionResult> Edit(RecipeUpdateRequest recipeRequest)
     {
         var recipeResponse = await _recipesService.GetRecipeByRecipeId(recipeRequest.RecipeId);
