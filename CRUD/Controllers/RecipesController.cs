@@ -21,7 +21,7 @@ namespace CRUD.Api.Controllers;
 // [TypeFilter(typeof(ResponseHeaderActionFilter),
 //     Arguments = ["X-Custom-ControllerKey", "Custom-ControllerValue", 3],
 //     Order = 3)]
-[ResponseHeaderActionFilter("X-Custom-ControllerKey", "Custom-ControllerValue", 3)]
+[ResponseHeaderFilterFactory("X-Custom-ControllerKey", "Custom-ControllerValue", 3)]
 [TypeFilter(typeof(HandleExceptionFilter))]
 [TypeFilter(typeof(RecipeAlwaysRunResultFilter))]
 public class RecipesController : Controller
@@ -61,7 +61,7 @@ public class RecipesController : Controller
     // [TypeFilter(typeof(ResponseHeaderActionFilter),
     //     Arguments = ["X-Custom-ActionKey", "Custom-ActionValue", 1],
     //     Order = 1)]
-    [ResponseHeaderActionFilter("X-Custom-ActionKey", "Custom-ActionValue", 1)]
+    [ResponseHeaderFilterFactory("X-Custom-ActionKey", "Custom-ActionValue", 1)]
     [ServiceFilter(typeof(RecipesListResultFilter))]
     [SkipFilter]
     public async Task<IActionResult> Index(
@@ -94,7 +94,7 @@ public class RecipesController : Controller
     [Route("[action]")]
     // [TypeFilter(typeof(ResponseHeaderActionFilter),
     //     Arguments = ["My-ActionKey", "My-ActionValue", 5])]
-    [ResponseHeaderActionFilter("My-ActionKey", "My-ActionValue", 5)]
+    [ResponseHeaderFilterFactory("My-ActionKey", "My-ActionValue", 5)]
     public async Task<IActionResult> Create()
     {
         ViewBag.Countries = (await _countriesService.GetAllCountries())
