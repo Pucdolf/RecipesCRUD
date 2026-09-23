@@ -18,9 +18,10 @@ namespace CRUD.Api.Controllers;
 ///     MVC controller handling the Recipes CRUD pages and PDF export
 /// </summary>
 [Route("[controller]")]
-[TypeFilter(typeof(ResponseHeaderActionFilter),
-    Arguments = ["X-Custom-ControllerKey", "Custom-ControllerValue", 3],
-    Order = 3)]
+// [TypeFilter(typeof(ResponseHeaderActionFilter),
+//     Arguments = ["X-Custom-ControllerKey", "Custom-ControllerValue", 3],
+//     Order = 3)]
+[ResponseHeaderActionFilter("X-Custom-ControllerKey", "Custom-ControllerValue", 3)]
 [TypeFilter(typeof(HandleExceptionFilter))]
 [TypeFilter(typeof(RecipeAlwaysRunResultFilter))]
 public class RecipesController : Controller
@@ -57,9 +58,10 @@ public class RecipesController : Controller
     [Route("[action]")]
     [Route("/")]
     [TypeFilter(typeof(RecipesListActionFilter), Order = 4)]
-    [TypeFilter(typeof(ResponseHeaderActionFilter),
-        Arguments = ["X-Custom-ActionKey", "Custom-ActionValue", 1],
-        Order = 1)]
+    // [TypeFilter(typeof(ResponseHeaderActionFilter),
+    //     Arguments = ["X-Custom-ActionKey", "Custom-ActionValue", 1],
+    //     Order = 1)]
+    [ResponseHeaderActionFilter("X-Custom-ActionKey", "Custom-ActionValue", 1)]
     [ServiceFilter(typeof(RecipesListResultFilter))]
     [SkipFilter]
     public async Task<IActionResult> Index(
@@ -90,8 +92,9 @@ public class RecipesController : Controller
     /// <returns>The Create view, with the countries dropdown populated</returns>
     [HttpGet]
     [Route("[action]")]
-    [TypeFilter(typeof(ResponseHeaderActionFilter),
-        Arguments = ["My-ActionKey", "My-ActionValue", 5])]
+    // [TypeFilter(typeof(ResponseHeaderActionFilter),
+    //     Arguments = ["My-ActionKey", "My-ActionValue", 5])]
+    [ResponseHeaderActionFilter("My-ActionKey", "My-ActionValue", 5)]
     public async Task<IActionResult> Create()
     {
         ViewBag.Countries = (await _countriesService.GetAllCountries())
