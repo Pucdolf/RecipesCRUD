@@ -8,10 +8,13 @@ namespace CRUD.Api.Filters.ActionFilters;
 public class RecipeCreateAndEditPostActionFilter : IAsyncActionFilter, IOrderedFilter
 {
     private readonly ICountriesService _countriesService;
+    private readonly ILogger<RecipeCreateAndEditPostActionFilter> _logger;
 
-    public RecipeCreateAndEditPostActionFilter(ICountriesService countriesService)
+    public RecipeCreateAndEditPostActionFilter(ICountriesService countriesService,
+        ILogger<RecipeCreateAndEditPostActionFilter> logger)
     {
         _countriesService = countriesService;
+        _logger = logger;
     }
 
     public async Task OnActionExecutionAsync(
@@ -42,6 +45,8 @@ public class RecipeCreateAndEditPostActionFilter : IAsyncActionFilter, IOrderedF
         {
             await next();
         }
+
+        _logger.LogInformation("In after logic of RecipeCreateAndEditPostActionFilter Action filter");
     }
 
     public int Order { get; }
