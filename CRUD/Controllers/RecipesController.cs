@@ -1,3 +1,4 @@
+using CRUD.Api.Filters;
 using CRUD.Api.Filters.ActionFilters;
 using CRUD.Api.Filters.AuthorizationFilters;
 using CRUD.Api.Filters.ExceptionFilters;
@@ -21,6 +22,7 @@ namespace CRUD.Api.Controllers;
     Arguments = ["X-Custom-ControllerKey", "Custom-ControllerValue", 3],
     Order = 3)]
 [TypeFilter(typeof(HandleExceptionFilter))]
+[TypeFilter(typeof(RecipeAlwaysRunResultFilter))]
 public class RecipesController : Controller
 {
     private readonly ICountriesService _countriesService;
@@ -59,6 +61,7 @@ public class RecipesController : Controller
         Arguments = ["X-Custom-ActionKey", "Custom-ActionValue", 1],
         Order = 1)]
     [TypeFilter(typeof(RecipesListResultFilter))]
+    [SkipFilter]
     public async Task<IActionResult> Index(
         string? searchBy,
         string? searchString,
