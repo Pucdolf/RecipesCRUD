@@ -1,4 +1,5 @@
 using CRUD.Api.Filters.ActionFilters;
+using CRUD.Api.Filters.ResultFilters;
 using CRUD.Entities;
 using CRUD.Repositories;
 using CRUD.RepositoriesContracts;
@@ -28,6 +29,8 @@ builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
 builder.Services.AddScoped<IRecipesRepository, RecipesRepository>();
 builder.Services.AddScoped<IRecipesService, RecipesService>();
 builder.Services.AddScoped<ICountriesService, CountriesService>();
+builder.Services.AddScoped<RecipesListResultFilter>();
+
 if (!builder.Environment.IsEnvironment("Test"))
 {
     builder.Services.AddDbContext<AppDbContext>(options =>

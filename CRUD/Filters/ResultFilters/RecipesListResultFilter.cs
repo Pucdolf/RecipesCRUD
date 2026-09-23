@@ -18,13 +18,14 @@ public class RecipesListResultFilter : IAsyncResultFilter
             nameof(RecipesListResultFilter),
             nameof(OnResultExecutionAsync));
 
+        // headers must be set before next() - after it the response body has already started
+        context.HttpContext.Response.Headers["Last-Modified"] =
+            DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+
         await next();
 
         _logger.LogInformation("{FilterName}.{MethodName} - after",
             nameof(RecipesListResultFilter),
             nameof(OnResultExecutionAsync));
-
-        context.HttpContext.Response.Headers["Last-Modified"] =
-            DateTime.Now.ToString("yyyy-MM-dd HH:mm");
     }
 }

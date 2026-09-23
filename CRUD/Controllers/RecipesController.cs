@@ -60,7 +60,7 @@ public class RecipesController : Controller
     [TypeFilter(typeof(ResponseHeaderActionFilter),
         Arguments = ["X-Custom-ActionKey", "Custom-ActionValue", 1],
         Order = 1)]
-    [TypeFilter(typeof(RecipesListResultFilter))]
+    [ServiceFilter(typeof(RecipesListResultFilter))]
     [SkipFilter]
     public async Task<IActionResult> Index(
         string? searchBy,
