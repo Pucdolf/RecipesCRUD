@@ -63,11 +63,16 @@ h3 {
 
 .container {
     width: 100%;
-    max-width: 1180px;
+    max-width: 1600px;
     margin-left: auto;
     margin-right: auto;
     padding-left: 16px;
     padding-right: 16px;
+}
+
+.body {
+    padding: 20px;
+    padding-top: 10px;
 }
 
 .page-content {
@@ -77,6 +82,21 @@ h3 {
 
 .full-size-height {
     min-height: 100vh;
+}
+
+.center-box {
+    margin: auto;
+    width: 90%;
+}
+
+.form-container {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    margin: auto;
+    width: 90%;
+    padding: 24px;
 }
 
 /* ---------- NAWIGACJA ---------- */
@@ -89,13 +109,22 @@ h3 {
     box-shadow: var(--shadow-sm);
 }
 
-.navbar-brand {
+.navbar-brand, .app-title {
     margin: 0px 30px 5px 5px;
     font-family: var(--font-display);
-    font-size: 1.15em;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: var(--herb-dark);
+}
+
+.navbar-brand {
+    font-size: 1.15em;
+}
+
+.app-title {
+    font-size: 1.6em;
+    margin-left: 4px;
+    justify-content: center;
 }
 
 .navbar > ul {
@@ -127,11 +156,29 @@ h3 {
 .nav-active,
 .navbar > ul > li > a.nav-active:link,
 .navbar > ul > li > a.nav-active:visited {
+    position: relative;
     background-color: var(--herb);
     color: var(--surface);
 }
 
+.login-button {
+    margin-right: 16px;
+}
+
+.account-links {
+    display: block;
+}
+
 /* ---------- TABELA ---------- */
+
+.table-container {
+    padding: 16px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    margin-top: 7px;
+}
 
 .table {
     border-collapse: separate;
@@ -145,9 +192,17 @@ h3 {
     margin: 18px auto;
 }
 
+.table-container .table {
+    border: none;
+    box-shadow: none;
+    border-radius: var(--radius);
+    margin: 0;
+}
+
 .table thead {
     background-color: var(--herb-dark);
     color: var(--surface);
+    text-align: left;
 }
 
 .table thead th {
@@ -160,13 +215,13 @@ h3 {
     white-space: nowrap;
 }
 
-.table thead th a:link, .table thead th a:visited {
+.table thead a:link, .table thead a:visited {
     color: var(--surface);
     text-decoration: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.35);
 }
 
-.table thead th a:hover {
+.table thead a:hover {
     color: var(--saffron);
     border-bottom-color: var(--saffron);
 }
@@ -196,6 +251,29 @@ h3 {
 }
 
 /* ---------- KARTY I LISTY ---------- */
+
+.card-container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.card {
+    flex: 1 0 300px;
+    max-width: 300px;
+    padding: 20px;
+    margin: 20px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.25s, transform 0.15s;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
 
 .box {
     margin: 14px 0px;
@@ -250,6 +328,22 @@ h3 {
     background-color: var(--herb);
     color: var(--surface);
     transform: translateX(3px);
+}
+
+.list a:link, .list a:visited {
+    color: inherit;
+    text-decoration: none;
+}
+
+.pill {
+    background-color: var(--herb-tint);
+    color: var(--herb-dark);
+    padding: 6px 12px;
+    border-radius: var(--radius);
+    margin: 7px 0px;
+    display: inline-block;
+    font-size: 0.9em;
+    font-weight: 600;
 }
 
 /* ---------- LINKI ---------- */
@@ -328,6 +422,114 @@ a.link-hover:hover {
     background-color: var(--clay-dark);
 }
 
+.button-panel {
+    margin-top: 20px;
+}
+
+a.button-link:link, a.button-link:visited {
+    display: inline-block;
+    padding: 9px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background-color: var(--surface);
+    color: var(--ink);
+    font-size: 0.95em;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+a.button-link:hover {
+    box-shadow: var(--shadow-sm);
+}
+
+a.button-link.button-blue-back:link, a.button-link.button-blue-back:visited {
+    background-color: var(--steel);
+    border-color: var(--steel);
+    color: var(--surface);
+}
+
+a.button-link.button-blue-back:hover {
+    background-color: var(--steel-dark);
+}
+
+a.button-link.button-green-back:link, a.button-link.button-green-back:visited {
+    background-color: var(--herb);
+    border-color: var(--herb);
+    color: var(--surface);
+}
+
+a.button-link.button-green-back:hover {
+    background-color: var(--herb-dark);
+}
+
+a.button-link.button-red-back:link, a.button-link.button-red-back:visited {
+    background-color: var(--clay);
+    border-color: var(--clay);
+    color: var(--surface);
+}
+
+a.button-link.button-red-back:hover {
+    background-color: var(--clay-dark);
+}
+
+/* ---------- PASEK WYSZUKIWANIA ---------- */
+
+.search-dropdown {
+    padding: 9px 14px;
+    font-family: inherit;
+    font-size: 0.95em;
+    color: var(--ink);
+    background-color: var(--surface);
+    border-radius: 999px 0px 0px 999px;
+    border: 1px solid var(--line);
+    border-right-style: none;
+    margin-right: 0px;
+    transition: box-shadow 0.2s;
+}
+
+.search-text {
+    padding: 9px 14px;
+    font-family: inherit;
+    font-size: 0.95em;
+    color: var(--ink);
+    background-color: var(--surface);
+    border-radius: 0px;
+    border: 1px solid var(--line);
+    border-left-style: none;
+    border-right-style: none;
+    margin-right: 0px;
+    transition: box-shadow 0.2s;
+    position: relative;
+    left: -5px;
+}
+
+.search-button {
+    padding: 9px 18px;
+    font-family: inherit;
+    font-size: 0.95em;
+    font-weight: 600;
+    color: var(--surface);
+    background-color: var(--herb);
+    border: 1px solid var(--herb);
+    border-radius: 0px 999px 999px 0px;
+    border-left-style: none;
+    cursor: pointer;
+    position: relative;
+    left: -10px;
+    transition: background-color 0.2s;
+}
+
+.search-button:hover {
+    background-color: var(--herb-dark);
+}
+
+.search-dropdown:focus, .search-text:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(47, 93, 69, 0.15);
+    z-index: 1;
+}
+
 /* ---------- FORMULARZE ---------- */
 
 .form-input {
@@ -388,6 +590,25 @@ input[type="checkbox"], input[type="radio"] {
     height: 17px;
     vertical-align: middle;
     cursor: pointer;
+}
+
+.form-field {
+    flex-direction: column;
+    margin-bottom: 6px;
+}
+
+.form-field > div:first-child {
+    flex: 1;
+    width: auto;
+}
+
+.form-field > div:nth-child(2) {
+    flex: 1;
+    width: auto;
+}
+
+.margin-bottom {
+    margin-bottom: 5px;
 }
 
 /* ---------- WALIDACJA ---------- */
@@ -454,8 +675,16 @@ input[type="checkbox"], input[type="radio"] {
     width: 25%;
 }
 
+.w-40 {
+    width: 40%;
+}
+
 .w-50 {
     width: 50%;
+}
+
+.w-60 {
+    width: 60%;
 }
 
 .w-75 {
@@ -470,9 +699,8 @@ input[type="checkbox"], input[type="radio"] {
     width: 100%;
 }
 
-.center-box {
-    width: 70%;
-    margin: auto;
+.m {
+    margin: 10px;
 }
 
 .mt {
@@ -484,11 +712,15 @@ input[type="checkbox"], input[type="radio"] {
 }
 
 .ml {
-    margin-left: 10px;
+    margin-left: 20px;
 }
 
 .mr {
     margin-right: 10px;
+}
+
+.p {
+    padding: 10px;
 }
 
 .pt {
@@ -519,12 +751,20 @@ input[type="checkbox"], input[type="radio"] {
     background-color: #d7e8f2;
 }
 
+.text-blue {
+    color: var(--steel);
+}
+
 .text-green {
     color: var(--success);
 }
 
 .text-red {
     color: var(--danger);
+}
+
+.text-grey {
+    color: var(--ink-soft);
 }
 
 .text-left {
@@ -539,6 +779,16 @@ input[type="checkbox"], input[type="radio"] {
     text-align: center;
 }
 
+.text-large {
+    font-size: 2.5em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-top: 30px;
+    margin-bottom: 10px;
+}
+
 .margin-auto {
     margin: auto;
 }
@@ -551,6 +801,28 @@ input[type="checkbox"], input[type="radio"] {
     clear: both;
 }
 
+.inline-block {
+    display: inline-block;
+}
+
+.border-bottom {
+    border-bottom: 2px solid var(--line);
+    margin-bottom: 6px;
+}
+
+.border-top {
+    border-top: 2px solid var(--line);
+    margin-top: 6px;
+}
+
+.border-left {
+    border-left: 1px solid var(--line);
+}
+
+.border-right {
+    border-right: 1px solid var(--line);
+}
+
 /* ---------- FLEX ---------- */
 
 .flex {
@@ -561,7 +833,11 @@ input[type="checkbox"], input[type="radio"] {
 }
 
 .flex > div {
-    padding: 15px;
+    padding: 4px;
+}
+
+.flex-direction-vertical {
+    flex-direction: column;
 }
 
 .flex-1 {
@@ -590,6 +866,100 @@ input[type="checkbox"], input[type="radio"] {
 
 .filter-bar {
     align-items: flex-end;
+}
+
+#top-bar-div {
+    flex-direction: column;
+}
+
+#app-title-div {
+    display: flex;
+    align-items: center;
+}
+
+#app-title-div .app-title {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+#search-box-div {
+    text-align: left;
+    padding-left: 15px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+/* ---------- SEKCJA STOCKSAPP ---------- */
+
+.stock {
+    margin-top: 20px;
+}
+
+.stock-title {
+    font-size: 2.2em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--herb-dark);
+}
+
+.stock-price {
+    font-size: 4.5em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.trading-panel {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+}
+
+.trading-panel-flex {
+    flex-direction: column;
+}
+
+.trading-button {
+    padding: 10px 15px;
+    margin-right: 20px;
+    cursor: pointer;
+}
+
+#trade-button {
+    margin-top: 30px;
+}
+
+#stock-price-panel {
+    width: 100%;
+    max-width: 100%;
+    flex: 1 0 auto;
+    padding-right: 20px;
+}
+
+#new-order-panel {
+    padding-left: 5px;
+    padding-bottom: 20px;
+    padding-top: 50px;
+    padding-right: 5px;
+    flex: 1 0 auto;
+    border-left: 1px solid var(--line);
+}
+
+.orders-list {
+    flex-direction: column;
+}
+
+#buy-orders-list, #sell-orders-list {
+    flex: 1 auto;
+}
+
+.stocks-list {
+    flex-direction: column;
+}
+
+#stocks-list {
+    min-width: 600px;
+    max-width: 700px;
 }
 
 /* ---------- DOSTEPNOSC ---------- */
@@ -622,6 +992,11 @@ input[type="checkbox"], input[type="radio"] {
     .page-content {
         padding: 18px 12px;
     }
+
+    .card {
+        margin: 10px 0px;
+        max-width: 100%;
+    }
 }
 
 @media screen and (min-width: 1000px) {
@@ -638,5 +1013,67 @@ input[type="checkbox"], input[type="radio"] {
     .navbar > ul > li {
         display: inline-block;
         width: auto;
+    }
+
+    .account-links {
+        display: inline-block;
+    }
+
+    .center-box {
+        width: 70%;
+        margin: auto;
+    }
+
+    .form-container {
+        width: 50%;
+        padding: 24px;
+    }
+
+    .form-field {
+        flex-direction: row;
+    }
+
+    .form-field > div {
+        padding: 15px !important;
+    }
+
+    .form-field > div:first-child {
+        flex: 1 !important;
+    }
+
+    .form-field > div:nth-child(2) {
+        flex: 3 !important;
+    }
+
+    #top-bar-div {
+        flex-direction: row;
+    }
+
+    #search-box-div {
+        padding-top: 0px;
+        text-align: right;
+    }
+
+    .trading-panel-flex {
+        flex-direction: row;
+    }
+
+    #stock-price-panel {
+        flex: 2 0 auto;
+        max-width: 65%;
+    }
+
+    #new-order-panel {
+        padding-left: 90px;
+        padding-top: 220px;
+        flex: 1 0 auto;
+    }
+
+    .orders-list {
+        flex-direction: row;
+    }
+
+    .stocks-list {
+        flex-direction: row;
     }
 }

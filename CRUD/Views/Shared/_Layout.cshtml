@@ -1,8 +1,3 @@
-
-@{
-    ViewData["Title"] = "_Layout";
-}
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,7 +5,7 @@
     <meta name="viewport"
           content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
+    <title>@ViewBag.Title</title>
     <link rel="icon" type="image/png" href="~/favicon/favicon-96x96.png" sizes="96x96"/>
     <link rel="icon" type="image/svg+xml" href="~/favicon/favicon.svg"/>
     <link rel="shortcut icon" href="~/favicon/favicon.ico"/>
@@ -25,21 +20,41 @@
 </head>
 <body>
 <div class="container">
-    <div class="navbar">
-        <div class="navbar-brand">
-            <img src="~/logo.svg" width="50px" asp-append-version="true"></img>
+    <div class="page-content">
+        <div class="margin-bottom">
+            <div class="flex" id="top-bar-div">
+                <div class="flex-1" id="app-title-div">
+                    <img src="~/logo.svg" width="50" alt="Logo" asp-append-version="true"/>
+                    <h1 class="app-title ml">
+                        Contact Manager
+                    </h1>
+                </div>
+                <div class="flex-1 pr" id="search-box-div">
+                    <div class="navbar account-links">
+                        <ul>
+                            <li>
+                                <a asp-controller="Account" asp-action="Register">Register</a>
+                                <a asp-controller="Account" asp-action="Login">Login</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
         </div>
-        <ul>
-            <li>
-                <a asp-controller="Recipes" asp-action="Index">Recipes</a>
-                <a asp-controller="Countries" asp-action="UploadFromExcel">Countries</a>
-            </li>
-        </ul>
-    </div>
-</div>
 
-<div class="page-content">
-    @RenderBody()
+        <div class="navbar mb">
+            <ul>
+                <li>
+                    <a asp-controller="Recipes" asp-action="Index">Recipes</a>
+                    <a asp-controller="Countries" asp-action="UploadFromExcel">Upload Countries</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="body">
+            @RenderBody()
+        </div>
+    </div>
 </div>
 @RenderSection("scripts", false)
 </body>
