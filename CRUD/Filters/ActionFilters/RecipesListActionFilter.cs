@@ -1,6 +1,7 @@
 ﻿using CRUD.Api.Controllers;
 using CRUD.Services;
 using CRUD.ServicesContracts.DTO;
+using CRUD.ServicesContracts.Enums;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace CRUD.Api.Filters.ActionFilters;
@@ -62,9 +63,13 @@ public class RecipesListActionFilter : IActionFilter
 
         if (parameters.TryGetValue("sortBy", out var sortBy))
             recipesController.ViewData["CurrentSortBy"] = sortBy;
+        else
+            recipesController.ViewData["CurrentSortBy"] = nameof(RecipeResponse.RecipeName);
 
         if (parameters.TryGetValue("sortOrder", out var sortOrder))
             recipesController.ViewData["CurrentSortOrder"] = sortOrder?.ToString();
+        else
+            recipesController.ViewData["CurrentSortOrder"] = nameof(SortOrderOptions.Asc);
 
         recipesController.ViewBag.SearchFields = new Dictionary<string, string>
         {
