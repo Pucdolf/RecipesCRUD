@@ -17,17 +17,45 @@ public class RecipesControllerTest
     private readonly Mock<ICountriesService> _countriesServiceMock;
     private readonly IFixture _fixture;
     private readonly ILogger<RecipesController> _logger;
-    private readonly IRecipesService _recipesService;
-    private readonly Mock<IRecipesService> _recipesServiceMock;
+    private readonly IRecipesAdderService _recipesAdderService;
+    private readonly Mock<IRecipesAdderService> _recipesAdderServiceMock;
+    private readonly IRecipesDeleterService _recipesDeleterService;
+    private readonly Mock<IRecipesDeleterService> _recipesDeleterServiceMock;
+    private readonly IRecipesGetterService _recipesGetterService;
+    private readonly Mock<IRecipesGetterService> _recipesGetterServiceMock;
+    private readonly IRecipesSorterService _recipesSorterService;
+    private readonly Mock<IRecipesSorterService> _recipesSorterServiceMock;
+    private readonly IRecipesUpdaterService _recipesUpdaterService;
+    private readonly Mock<IRecipesUpdaterService> _recipesUpdaterServiceMock;
 
     public RecipesControllerTest()
     {
         _fixture = new Fixture();
-        _recipesServiceMock = new Mock<IRecipesService>();
-        _recipesService = _recipesServiceMock.Object;
+        _recipesGetterServiceMock = new Mock<IRecipesGetterService>();
+        _recipesGetterService = _recipesGetterServiceMock.Object;
+        _recipesAdderServiceMock = new Mock<IRecipesAdderService>();
+        _recipesAdderService = _recipesAdderServiceMock.Object;
+        _recipesUpdaterServiceMock = new Mock<IRecipesUpdaterService>();
+        _recipesUpdaterService = _recipesUpdaterServiceMock.Object;
+        _recipesDeleterServiceMock = new Mock<IRecipesDeleterService>();
+        _recipesDeleterService = _recipesDeleterServiceMock.Object;
+        _recipesSorterServiceMock = new Mock<IRecipesSorterService>();
+        _recipesSorterService = _recipesSorterServiceMock.Object;
         _countriesServiceMock = new Mock<ICountriesService>();
         _countriesService = _countriesServiceMock.Object;
         _logger = new Mock<ILogger<RecipesController>>().Object;
+    }
+
+    private RecipesController CreateController()
+    {
+        return new RecipesController(
+            _recipesGetterService,
+            _recipesAdderService,
+            _recipesUpdaterService,
+            _recipesDeleterService,
+            _recipesSorterService,
+            _countriesService,
+            _logger);
     }
 
     #region Index
@@ -37,12 +65,12 @@ public class RecipesControllerTest
     {
         //Arrange
         var recipeResponses = _fixture.Create<List<RecipeResponse>>();
-        var recipesController = new RecipesController(_recipesService, _countriesService, _logger);
-        _recipesServiceMock.Setup(t =>
+        var recipesController = CreateController();
+        _recipesGetterServiceMock.Setup(t =>
                 t.GetFilteredRecipes(It.IsAny<string>(), It.IsAny<string>()))
             .ReturnsAsync(recipeResponses);
 
-        _recipesServiceMock.Setup(t =>
+        _recipesSorterServiceMock.Setup(t =>
                 t.GetSortedRecipes(
                     It.IsAny<List<RecipeResponse>>(),
                     It.IsAny<string>(),
@@ -73,10 +101,10 @@ public class RecipesControllerTest
         var recipeAddRequest = _fixture.Create<RecipeAddRequest>();
         var recipeResponse = _fixture.Create<RecipeResponse>();
         var countries = _fixture.Create<List<CountryResponse>>();
-        var recipesController = new RecipesController(_recipesService, _countriesService, _logger);
+        var recipesController = CreateController();
 
         _countriesServiceMock.Setup(t => t.GetAllCountries()).ReturnsAsync(countries);
-        _recipesServiceMock.Setup(t =>
+        _recipesAdderServiceMock.Setup(t =>
             t.AddRecipe(It.IsAny<RecipeAddRequest>())).ReturnsAsync(recipeResponse);
 
         //Act

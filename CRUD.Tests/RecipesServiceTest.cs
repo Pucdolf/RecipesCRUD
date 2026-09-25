@@ -14,7 +14,7 @@ using Xunit.Abstractions;
 
 namespace CRUD.Tests;
 
-public class RecipesGetterServiceTest
+public class RecipesServiceTest
 {
     private readonly IFixture _fixture;
     private readonly IRecipesAdderService _recipesAdderService;
@@ -26,7 +26,7 @@ public class RecipesGetterServiceTest
     private readonly IRecipesUpdaterService _recipesUpdaterService;
     private readonly ITestOutputHelper _testOutputHelper;
 
-    public RecipesGetterServiceTest(ITestOutputHelper testOutputHelper)
+    public RecipesServiceTest(ITestOutputHelper testOutputHelper)
     {
         _fixture = new Fixture();
         _testOutputHelper = testOutputHelper;
@@ -34,12 +34,27 @@ public class RecipesGetterServiceTest
         _recipesRepositoryMock = new Mock<IRecipesRepository>();
         _recipesRepository = _recipesRepositoryMock.Object;
         var diagnosticContextMock = new Mock<IDiagnosticContext>();
-        var loggerMock = new Mock<ILogger<RecipesGetterService>>();
-        _recipesGetterService = new RecipesGetterService(_recipesRepository, loggerMock.Object, diagnosticContextMock.Object);
-        _recipesAdderService = new RecipesAdderService(_recipesRepository, loggerMock.Object, diagnosticContextMock.Object);
-        _recipesUpdaterService = new RecipesUpdaterService(_recipesRepository, loggerMock.Object, diagnosticContextMock.Object);
-        _recipesDeleterService = new RecipesDeleterService(_recipesRepository, loggerMock.Object, diagnosticContextMock.Object);
-        _recipesSorterService = new RecipesSorterService(_recipesRepository, loggerMock.Object, diagnosticContextMock.Object);
+
+        _recipesGetterService = new RecipesGetterService(
+            _recipesRepository,
+            new Mock<ILogger<RecipesGetterService>>().Object,
+            diagnosticContextMock.Object);
+        _recipesAdderService = new RecipesAdderService(
+            _recipesRepository,
+            new Mock<ILogger<RecipesAdderService>>().Object,
+            diagnosticContextMock.Object);
+        _recipesUpdaterService = new RecipesUpdaterService(
+            _recipesRepository,
+            new Mock<ILogger<RecipesUpdaterService>>().Object,
+            diagnosticContextMock.Object);
+        _recipesDeleterService = new RecipesDeleterService(
+            _recipesRepository,
+            new Mock<ILogger<RecipesDeleterService>>().Object,
+            diagnosticContextMock.Object);
+        _recipesSorterService = new RecipesSorterService(
+            _recipesRepository,
+            new Mock<ILogger<RecipesSorterService>>().Object,
+            diagnosticContextMock.Object);
 
         // var countriesInitialData = new List<Country>();
         // var recipesInitialData = new List<Recipe>();
@@ -61,12 +76,12 @@ public class RecipesGetterServiceTest
 
         LogRecipes("Expected", recipeResponsesExpected);
         _recipesRepositoryMock.Setup(t => t.GetAllRecipes()).ReturnsAsync(recipes);
-        var allRecipes = await _recipesService.GetAllRecipes();
+        var allRecipes = await _recipesGetterService.GetAllRecipes();
 
         if (allRecipes != null)
         {
             var recipeResponsesFromGet =
-                await _recipesService.GetSortedRecipes(
+                await _recipesSorterService.GetSortedRecipes(
                     allRecipes, nameof(RecipeResponse.RecipeName), SortOrderOptions.Desc);
 
             if (recipeResponsesFromGet != null)
@@ -91,7 +106,7 @@ public class RecipesGetterServiceTest
         _recipesRepositoryMock.Setup(t =>
             t.GetFilteredRecipes(It.IsAny<Expression<Func<Recipe, bool>>>())).ReturnsAsync(recipes);
         var recipeResponsesFromGet =
-            await _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "st");
+            await _recipesGetterService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "st");
 
         if (recipeResponsesFromGet != null)
         {
@@ -113,7 +128,7 @@ public class RecipesGetterServiceTest
         _recipesRepositoryMock.Setup(t =>
             t.GetFilteredRecipes(It.IsAny<Expression<Func<Recipe, bool>>>())).ReturnsAsync(recipes);
         var recipeResponsesFromGet =
-            await _recipesService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "");
+            await _recipesGetterService.GetFilteredRecipes(nameof(RecipeResponse.RecipeName), "");
 
         if (recipeResponsesFromGet != null)
         {
@@ -131,7 +146,7 @@ public class RecipesGetterServiceTest
     public async Task GetAllRecipes_ToBeEmptyList()
     {
         _recipesRepositoryMock.Setup(t => t.GetAllRecipes()).ReturnsAsync(new List<Recipe>());
-        var recipesList = await _recipesService.GetAllRecipes();
+        var recipesList = await _recipesGetterService.GetAllRecipes();
         recipesList.Should().BeEmpty();
     }
 
@@ -143,7 +158,7 @@ public class RecipesGetterServiceTest
 
         LogRecipes("Expected", recipeResponsesExpected);
         _recipesRepositoryMock.Setup(temp => temp.GetAllRecipes()).ReturnsAsync(recipes);
-        var recipeResponsesFromGet = await _recipesService.GetAllRecipes();
+        var recipeResponsesFromGet = await _recipesGetterService.GetAllRecipes();
 
         if (recipeResponsesFromGet != null)
         {
@@ -162,7 +177,7 @@ public class RecipesGetterServiceTest
     {
         Guid? recipeId = null;
 
-        var recipeResponse = await _recipesService.GetRecipeByRecipeId(recipeId);
+        var recipeResponse = await _recipesGetterService.GetRecipeByRecipeId(recipeId);
         recipeResponse.Should().BeNull();
     }
 
@@ -177,7 +192,7 @@ public class RecipesGetterServiceTest
         var recipeResponseExpected = recipe.ToRecipeResponse();
 
         _recipesRepositoryMock.Setup(temp => temp.GetRecipeById(It.IsAny<Guid>())).ReturnsAsync(recipe);
-        var recipeResponseFromGet = await _recipesService.GetRecipeByRecipeId(recipe.RecipeId);
+        var recipeResponseFromGet = await _recipesGetterService.GetRecipeByRecipeId(recipe.RecipeId);
 
         recipeResponseFromGet.Should().BeEquivalentTo(recipeResponseExpected);
     }
@@ -196,7 +211,7 @@ public class RecipesGetterServiceTest
         var action = async () =>
         {
             //Act
-            await _recipesService.AddRecipe(recipeAddRequest);
+            await _recipesAdderService.AddRecipe(recipeAddRequest);
         };
         await action.Should().ThrowAsync<ArgumentNullException>();
     }
@@ -208,7 +223,7 @@ public class RecipesGetterServiceTest
             .With(t => t.RecipeName, null as string)
             .Create();
 
-        var action = async () => { await _recipesService.AddRecipe(recipeAddRequest); };
+        var action = async () => { await _recipesAdderService.AddRecipe(recipeAddRequest); };
         await action.Should().ThrowAsync<ArgumentException>();
     }
 
@@ -224,7 +239,7 @@ public class RecipesGetterServiceTest
         _recipesRepositoryMock.Setup(temp => temp.AddRecipe(It.IsAny<Recipe>())).ReturnsAsync(recipe);
 
         //Act
-        var recipeResponse = await _recipesService.AddRecipe(recipeAddRequest);
+        var recipeResponse = await _recipesAdderService.AddRecipe(recipeAddRequest);
         recipeResponseExpected.RecipeId = recipeResponse!.RecipeId;
 
         //Assert
@@ -241,7 +256,7 @@ public class RecipesGetterServiceTest
     public async Task UpdateRecipe_RecipeIsNull_ToBeArgumentNullException()
     {
         RecipeUpdateRequest? recipeUpdateRequest = null;
-        var action = async () => { await _recipesService.UpdateRecipe(recipeUpdateRequest); };
+        var action = async () => { await _recipesUpdaterService.UpdateRecipe(recipeUpdateRequest); };
         await action.Should().ThrowAsync<ArgumentNullException>();
     }
 
@@ -256,7 +271,7 @@ public class RecipesGetterServiceTest
             .Create();
 
         _recipesRepositoryMock.Setup(t => t.GetRecipeById(It.IsAny<Guid>())).ReturnsAsync(null as Recipe);
-        var action = async () => { await _recipesService.UpdateRecipe(recipeUpdateRequest); };
+        var action = async () => { await _recipesUpdaterService.UpdateRecipe(recipeUpdateRequest); };
         await action.Should().ThrowAsync<ArgumentException>();
     }
 
@@ -273,7 +288,7 @@ public class RecipesGetterServiceTest
         var recipeResponse = recipe.ToRecipeResponse();
         var recipeUpdateRequest = recipeResponse.ToRecipeUpdateRequest();
 
-        var action = async () => { await _recipesService.UpdateRecipe(recipeUpdateRequest); };
+        var action = async () => { await _recipesUpdaterService.UpdateRecipe(recipeUpdateRequest); };
         await action.Should().ThrowAsync<ArgumentException>();
     }
 
@@ -292,7 +307,7 @@ public class RecipesGetterServiceTest
 
         _recipesRepositoryMock.Setup(t => t.UpdateRecipe(It.IsAny<Recipe>())).ReturnsAsync(recipe);
         _recipesRepositoryMock.Setup(t => t.GetRecipeById(It.IsAny<Guid>())).ReturnsAsync(recipe);
-        var recipeResponseFromUpdate = await _recipesService.UpdateRecipe(recipeUpdateRequest);
+        var recipeResponseFromUpdate = await _recipesUpdaterService.UpdateRecipe(recipeUpdateRequest);
         recipeResponseFromUpdate.Should().BeEquivalentTo(recipeResponseExpected);
     }
 
@@ -311,7 +326,7 @@ public class RecipesGetterServiceTest
             .Create();
         _recipesRepositoryMock.Setup(t => t.DeleteRecipeById(It.IsAny<Guid>())).ReturnsAsync(true);
         _recipesRepositoryMock.Setup(t => t.GetRecipeById(It.IsAny<Guid>())).ReturnsAsync(recipe);
-        var isDeleted = await _recipesService.DeleteRecipe(recipe.RecipeId);
+        var isDeleted = await _recipesDeleterService.DeleteRecipe(recipe.RecipeId);
         isDeleted.Should().BeTrue();
     }
 
@@ -320,7 +335,7 @@ public class RecipesGetterServiceTest
     public async Task DeleteRecipe_InvalidRecipeId_ToBeFalse()
     {
         _recipesRepositoryMock.Setup(t => t.GetRecipeById(It.IsAny<Guid>())).ReturnsAsync(null as Recipe);
-        var isDeleted = await _recipesService.DeleteRecipe(Guid.NewGuid());
+        var isDeleted = await _recipesDeleterService.DeleteRecipe(Guid.NewGuid());
         isDeleted.Should().BeFalse();
     }
 
