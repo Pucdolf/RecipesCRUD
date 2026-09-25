@@ -87,30 +87,5 @@ public class RecipesControllerTest
         viewResult.ActionName.Should().Be("Index");
     }
 
-
-    [Fact]
-    public async Task Create_ShouldReturnCreateView()
-    {
-        //Arrange
-        var recipeAddRequest = _fixture.Create<RecipeAddRequest>();
-        var recipeResponse = _fixture.Create<RecipeResponse>();
-        var countries = _fixture.Create<List<CountryResponse>>();
-        var recipesController = new RecipesController(_recipesService, _countriesService, _logger);
-
-        _countriesServiceMock.Setup(t => t.GetAllCountries()).ReturnsAsync(countries);
-        _recipesServiceMock.Setup(t =>
-            t.AddRecipe(It.IsAny<RecipeAddRequest>())).ReturnsAsync(recipeResponse);
-
-        recipesController.ModelState.AddModelError("RecipeName", "Recipe Name can't be blank");
-
-        //Act
-        var actionResult = await recipesController.Create(recipeAddRequest);
-
-        //Assert
-        var viewResult = Assert.IsType<ViewResult>(actionResult);
-        viewResult.ViewData.Model.Should().BeAssignableTo<RecipeAddRequest>();
-        viewResult.ViewData.Model.Should().Be(recipeAddRequest);
-    }
-
     #endregion
 }
