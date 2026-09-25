@@ -8,7 +8,9 @@ public class ExceptionHandlingMiddleware
     private readonly ILogger<ExceptionHandlingMiddleware> _logger;
     private readonly RequestDelegate _next;
 
-    public ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger,
+    public ExceptionHandlingMiddleware(
+        RequestDelegate next,
+        ILogger<ExceptionHandlingMiddleware> logger,
         IDiagnosticContext diagnosticContext)
     {
         _next = next;
@@ -30,8 +32,10 @@ public class ExceptionHandlingMiddleware
                 _logger.LogError("{ExceptionType} {ExceptionMessage}", e.InnerException.GetType().ToString(),
                     e.Message);
 
-            context.Response.StatusCode = 500;
-            await context.Response.WriteAsync("Error occured");
+            // context.Response.StatusCode = 500;
+            // await context.Response.WriteAsync("Error occured");
+
+            throw;
         }
     }
 }

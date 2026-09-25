@@ -16,9 +16,15 @@ await builder.Services.ConfigureServices(builder.Configuration, builder.Environm
 
 var app = builder.Build();
 
-if (builder.Environment.IsDevelopment()) app.UseDeveloperExceptionPage();
+if (builder.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
 else
+{
+    app.UseExceptionHandler("/Error");
     app.UseExceptionHandlingMiddleware();
+}
 
 app.UseHttpLogging();
 app.UseSerilogRequestLogging();
