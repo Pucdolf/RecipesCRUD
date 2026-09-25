@@ -8,9 +8,9 @@ namespace CRUD.Api.Filters.ActionFilters;
 
 public class RecipesListActionFilter : IActionFilter
 {
-    private readonly ILogger<RecipesService> _logger;
+    private readonly ILogger<RecipesDeleterService> _logger;
 
-    public RecipesListActionFilter(ILogger<RecipesService> logger)
+    public RecipesListActionFilter(ILogger<RecipesDeleterService> logger)
     {
         _logger = logger;
     }

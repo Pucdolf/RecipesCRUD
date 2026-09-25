@@ -14,4 +14,9 @@
         <FrameworkReference Include="Microsoft.AspNetCore.App"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <Folder Include="CountryServices\"/>
+        <Folder Include="RecipeServices\"/>
+    </ItemGroup>
+
 </Project>

@@ -1,12 +1,9 @@
 ﻿using System.Drawing;
 using System.Globalization;
 using CRUD.Entities;
-using CRUD.Exceptions;
 using CRUD.RepositoriesContracts;
-using CRUD.Services.Helpers;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
-using CRUD.ServicesContracts.Enums;
 using CsvHelper;
 using CsvHelper.Configuration;
 using Microsoft.Extensions.Logging;
@@ -20,10 +17,10 @@ namespace CRUD.Services;
 /// <summary>
 ///     Implements IRecipesService business logic for manipulating Recipe entities, backed by AppDbContext
 /// </summary>
-public class RecipesService : IRecipesService
+public class RecipesGetterService : IRecipesGetterService
 {
     private readonly IDiagnosticContext _diagnosticContext;
-    private readonly ILogger<RecipesService> _logger;
+    private readonly ILogger<RecipesGetterService> _logger;
     private readonly IRecipesRepository _recipesRepository;
 
     /// <summary>
@@ -32,9 +29,9 @@ public class RecipesService : IRecipesService
     /// <param name="recipesRepository">Database context used to read and write Recipe entities</param>
     /// <param name="logger"></param>
     /// <param name="diagnosticContext"></param>
-    public RecipesService(
+    public RecipesGetterService(
         IRecipesRepository recipesRepository,
-        ILogger<RecipesService> logger,
+        ILogger<RecipesGetterService> logger,
         IDiagnosticContext diagnosticContext)
     {
         _recipesRepository = recipesRepository;
@@ -42,23 +39,6 @@ public class RecipesService : IRecipesService
         _diagnosticContext = diagnosticContext;
     }
 
-    /// <summary>
-    ///     Adds a recipe object to the existing list of recipes
-    /// </summary>
-    /// <param name="recipeAddRequest">Recipe to add</param>
-    /// <returns>Returns the same recipe details along with newly generated RecipeId</returns>
-    public async Task<RecipeResponse?> AddRecipe(RecipeAddRequest? recipeAddRequest)
-    {
-        if (recipeAddRequest == null)
-            throw new ArgumentNullException(nameof(recipeAddRequest), "Recipe cannot be null");
-
-        ValidationHelper.ModelValidation(recipeAddRequest);
-
-        var recipe = recipeAddRequest.ToRecipe();
-        recipe.RecipeId = Guid.NewGuid();
-        await _recipesRepository.AddRecipe(recipe);
-        return recipe.ToRecipeResponse();
-    }
 
     /// <summary>
     ///     Returns all existing recipes
@@ -67,7 +47,7 @@ public class RecipesService : IRecipesService
     public async Task<List<RecipeResponse>?> GetAllRecipes()
     {
         _logger.LogInformation("{ServiceName}.{MethodName} method",
-            nameof(RecipesService),
+            nameof(RecipesGetterService),
             nameof(GetAllRecipes));
         var recipes = await _recipesRepository.GetAllRecipes();
         return recipes.Select(r => r.ToRecipeResponse()).ToList();
@@ -100,7 +80,7 @@ public class RecipesService : IRecipesService
         using (Operation.Time("Time for Filtered Recipes from Database"))
         {
             _logger.LogInformation("{ServiceName}.{MethodName} method",
-                nameof(RecipesService),
+                nameof(RecipesGetterService),
                 nameof(GetFilteredRecipes));
 
             recipes = searchBy switch
@@ -144,21 +124,6 @@ public class RecipesService : IRecipesService
         _diagnosticContext.Set("Recipes", recipes);
 
         return [.. recipes.Select(recipe => recipe.ToRecipeResponse())];
-    }
-
-    /// <summary>
-    ///     Deletes recipe based on given id
-    /// </summary>
-    /// <param name="recipeId">The id of recipe to be deleted</param>
-    /// <returns>True if deletion is successful, false if not</returns>
-    public async Task<bool> DeleteRecipe(Guid? recipeId)
-    {
-        if (recipeId is null) throw new ArgumentNullException(nameof(recipeId));
-        var recipe = await _recipesRepository.GetRecipeById(recipeId.Value);
-        if (recipe == null) return false;
-        await _recipesRepository.DeleteRecipeById(recipeId.Value);
-
-        return true;
     }
 
     /// <summary>
@@ -257,67 +222,5 @@ public class RecipesService : IRecipesService
 
         memoryStream.Position = 0;
         return memoryStream;
-    }
-
-    /// <summary>
-    ///     Updates Recipe data based on given id
-    /// </summary>
-    /// <param name="recipeUpdateRequest">The updated recipe data, including the id of the recipe to update</param>
-    /// <returns>Returns updated recipe as RecipeResponse type</returns>
-    public async Task<RecipeResponse?> UpdateRecipe(RecipeUpdateRequest? recipeUpdateRequest)
-    {
-        if (recipeUpdateRequest == null) throw new ArgumentNullException(nameof(recipeUpdateRequest));
-
-        ValidationHelper.ModelValidation(recipeUpdateRequest);
-
-        var recipe = await _recipesRepository.GetRecipeById(recipeUpdateRequest.RecipeId);
-
-        if (recipe == null) throw new InvalidRecipeIdException("Given recipe id doesn't exist");
-
-        recipe.RecipeName = recipeUpdateRequest.RecipeName;
-        recipe.AuthorMail = recipeUpdateRequest.AuthorMail;
-        recipe.CountryId = recipeUpdateRequest.CountryId;
-        recipe.Difficulty = recipeUpdateRequest.Difficulty.ToString();
-        recipe.Instructions = recipeUpdateRequest.Instructions;
-        recipe.IsVegetarian = recipeUpdateRequest.IsVegetarian;
-        recipe.PublishedOn = recipeUpdateRequest.PublishedOn;
-        await _recipesRepository.UpdateRecipe(recipe);
-        return recipe.ToRecipeResponse();
-    }
-
-    /// <summary>
-    ///     Returns sorted list of Recipes based on given arguments
-    /// </summary>
-    /// <param name="allRecipes">List of recipes to sort</param>
-    /// <param name="sortBy">Name of the RecipeResponse property to sort by</param>
-    /// <param name="sortOrder">Ascending or descending sort order</param>
-    /// <returns>Returns list of RecipeResponses sorted based on sortBy and sortOrder</returns>
-    public async Task<List<RecipeResponse>?> GetSortedRecipes(
-        List<RecipeResponse> allRecipes,
-        string sortBy,
-        SortOrderOptions sortOrder)
-    {
-        _logger.LogInformation("{ServiceName}.{MethodName} method",
-            nameof(RecipesService),
-            nameof(GetSortedRecipes));
-        Func<RecipeResponse, IComparable?>? keySelector = sortBy switch
-        {
-            nameof(RecipeResponse.RecipeName) => recipe => recipe.RecipeName,
-            nameof(RecipeResponse.AuthorMail) => recipe => recipe.AuthorMail,
-            nameof(RecipeResponse.PublishedOn) => recipe => recipe.PublishedOn,
-            nameof(RecipeResponse.Difficulty) => recipe => recipe.Difficulty,
-            nameof(RecipeResponse.CountryName) => recipe => recipe.CountryName,
-            nameof(RecipeResponse.Instructions) => recipe => recipe.Instructions,
-            nameof(RecipeResponse.IsVegetarian) => recipe => recipe.IsVegetarian,
-            _ => null
-        };
-
-        if (keySelector is null) return allRecipes;
-
-        var sortedRecipes = sortOrder == SortOrderOptions.Desc
-            ? allRecipes.OrderByDescending(keySelector)
-            : allRecipes.OrderBy(keySelector);
-
-        return [.. sortedRecipes];
     }
 }

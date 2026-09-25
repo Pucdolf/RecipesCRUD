@@ -2,7 +2,6 @@
 using AutoFixture;
 using CRUD.Entities;
 using CRUD.RepositoriesContracts;
-using CRUD.Services;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
@@ -14,7 +13,7 @@ using Xunit.Abstractions;
 
 namespace CRUD.Tests;
 
-public class RecipesServiceTest
+public class RecipesGetterServiceTest
 {
     private readonly IFixture _fixture;
     private readonly IRecipesRepository _recipesRepository;
@@ -22,7 +21,7 @@ public class RecipesServiceTest
     private readonly IRecipesService _recipesService;
     private readonly ITestOutputHelper _testOutputHelper;
 
-    public RecipesServiceTest(ITestOutputHelper testOutputHelper)
+    public RecipesGetterServiceTest(ITestOutputHelper testOutputHelper)
     {
         _fixture = new Fixture();
         _testOutputHelper = testOutputHelper;

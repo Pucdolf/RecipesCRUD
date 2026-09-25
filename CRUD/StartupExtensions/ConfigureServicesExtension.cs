@@ -20,14 +20,18 @@ public static class ConfigureServicesExtension
         services.AddTransient<ResponseHeaderActionFilter>();
         services.AddControllersWithViews(options =>
         {
-            // options.Filters.Add<ResponseHeaderActionFilter>(5 );
+             // options.Filters.Add<ResponseHeaderActionFilter>(5 );
             // var logger = services.BuildServiceProvider()
             //     .GetRequiredService<ILogger<ResponseHeaderActionFilter>>();
             options.Filters.Add(new ResponseHeaderFilterFactoryAttribute("Custom-GlobalKey", "Custom-GlobalValue", 2));
         });
         services.AddScoped<ICountriesRepository, CountriesRepository>();
         services.AddScoped<IRecipesRepository, RecipesRepository>();
-        services.AddScoped<IRecipesService, RecipesService>();
+        services.AddScoped<IRecipesGetterService, RecipesGetterService>();
+        services.AddScoped<IRecipesAdderService, RecipesAdderService>();
+        services.AddScoped<IRecipesUpdaterService, RecipesUpdaterService>();
+        services.AddScoped<IRecipesDeleterService, RecipesDeleterService>();
+        services.AddScoped<IRecipesSorterService, RecipesSorterService>();
         services.AddScoped<ICountriesService, CountriesService>();
         services.AddScoped<RecipesListResultFilter>();
 

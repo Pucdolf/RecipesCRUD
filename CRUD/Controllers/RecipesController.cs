@@ -27,20 +27,36 @@ public class RecipesController : Controller
 {
     private readonly ICountriesService _countriesService;
     private readonly ILogger<RecipesController> _logger;
-    private readonly IRecipesService _recipesService;
+    private readonly IRecipesAdderService _recipesAdderService;
+    private readonly IRecipesDeleterService _recipesDeleterService;
+    private readonly IRecipesGetterService _recipesGetterService;
+    private readonly IRecipesSorterService _recipesSorterService;
+    private readonly IRecipesUpdaterService _recipesUpdaterService;
 
     /// <summary>
     ///     Creates a new RecipesController using the given services
     /// </summary>
-    /// <param name="recipesService">Service used to read and write recipes</param>
+    /// <param name="recipesGetterService">Service used to read and export recipes</param>
+    /// <param name="recipesAdderService">Service used to add recipes</param>
+    /// <param name="recipesUpdaterService">Service used to update recipes</param>
+    /// <param name="recipesDeleterService">Service used to delete recipes</param>
+    /// <param name="recipesSorterService">Service used to sort recipes</param>
     /// <param name="countriesService">Service used to read countries (for dropdowns)</param>
     /// <param name="logger">Service used to log for recipes</param>
     public RecipesController(
-        IRecipesService recipesService,
+        IRecipesGetterService recipesGetterService,
+        IRecipesAdderService recipesAdderService,
+        IRecipesUpdaterService recipesUpdaterService,
+        IRecipesDeleterService recipesDeleterService,
+        IRecipesSorterService recipesSorterService,
         ICountriesService countriesService,
         ILogger<RecipesController> logger)
     {
-        _recipesService = recipesService;
+        _recipesGetterService = recipesGetterService;
+        _recipesAdderService = recipesAdderService;
+        _recipesUpdaterService = recipesUpdaterService;
+        _recipesDeleterService = recipesDeleterService;
+        _recipesSorterService = recipesSorterService;
         _countriesService = countriesService;
         _logger = logger;
     }
@@ -77,10 +93,10 @@ public class RecipesController : Controller
             searchBy, searchString, sortBy, sortOrder);
 
         var recipes =
-            await _recipesService.GetFilteredRecipes(searchBy!, searchString);
+            await _recipesGetterService.GetFilteredRecipes(searchBy!, searchString);
 
         var sortedRecipes =
-            await _recipesService.GetSortedRecipes(recipes!, sortBy!, sortOrder);
+            await _recipesSorterService.GetSortedRecipes(recipes!, sortBy!, sortOrder);
 
         return View(sortedRecipes);
     }
@@ -116,7 +132,7 @@ public class RecipesController : Controller
     [TypeFilter(typeof(FeatureDisabledResourceFilter), Arguments = [false])]
     public async Task<IActionResult> Create(RecipeAddRequest recipeRequest)
     {
-        var recipeResponse = await _recipesService.AddRecipe(recipeRequest);
+        var recipeResponse = await _recipesAdderService.AddRecipe(recipeRequest);
         return RedirectToAction("Index", "Recipes");
     }
 
@@ -130,7 +146,7 @@ public class RecipesController : Controller
     [TypeFilter(typeof(TokenResultFilter))]
     public async Task<IActionResult> Edit(Guid recipeId)
     {
-        var recipe = await _recipesService.GetRecipeByRecipeId(recipeId);
+        var recipe = await _recipesGetterService.GetRecipeByRecipeId(recipeId);
         if (recipe == null) return RedirectToAction("Index");
         var recipeUpdateRequest = recipe.ToRecipeUpdateRequest();
         ViewBag.Countries = (await _countriesService.GetAllCountries())
@@ -154,10 +170,10 @@ public class RecipesController : Controller
     [TypeFilter(typeof(TokenAuthorizationFilter))]
     public async Task<IActionResult> Edit(RecipeUpdateRequest recipeRequest)
     {
-        var recipeResponse = await _recipesService.GetRecipeByRecipeId(recipeRequest.RecipeId);
+        var recipeResponse = await _recipesGetterService.GetRecipeByRecipeId(recipeRequest.RecipeId);
         if (recipeResponse == null) return RedirectToAction("Index");
 
-        var recipeUpdateResponse = await _recipesService.UpdateRecipe(recipeRequest);
+        var recipeUpdateResponse = await _recipesUpdaterService.UpdateRecipe(recipeRequest);
         return RedirectToAction("Index", "Recipes");
     }
 
@@ -170,7 +186,7 @@ public class RecipesController : Controller
     [Route("[action]/{recipeId}")]
     public async Task<IActionResult> Delete(Guid? recipeId)
     {
-        var recipeResponse = await _recipesService.GetRecipeByRecipeId(recipeId);
+        var recipeResponse = await _recipesGetterService.GetRecipeByRecipeId(recipeId);
         if (recipeResponse == null) return RedirectToAction("Index");
 
         return View(recipeResponse);
@@ -186,10 +202,10 @@ public class RecipesController : Controller
     public async Task<IActionResult> Delete(
         RecipeUpdateRequest recipeUpdateRequest)
     {
-        var recipeResponse = await _recipesService.GetRecipeByRecipeId(recipeUpdateRequest.RecipeId);
+        var recipeResponse = await _recipesGetterService.GetRecipeByRecipeId(recipeUpdateRequest.RecipeId);
         if (recipeResponse is null) return RedirectToAction("Index");
 
-        await _recipesService.DeleteRecipe(recipeUpdateRequest.RecipeId);
+        await _recipesDeleterService.DeleteRecipe(recipeUpdateRequest.RecipeId);
         return RedirectToAction("Index", "Recipes");
     }
 
@@ -200,7 +216,7 @@ public class RecipesController : Controller
     [Route("RecipesHtml")]
     public async Task<IActionResult> RecipesHtml()
     {
-        var recipes = await _recipesService.GetAllRecipes();
+        var recipes = await _recipesGetterService.GetAllRecipes();
         return View("RecipesPDF", recipes);
     }
 
@@ -247,7 +263,7 @@ public class RecipesController : Controller
     [Route("RecipesCSV")]
     public async Task<IActionResult> RecipesCSV()
     {
-        var memoryStream = await _recipesService.GetRecipesCSV();
+        var memoryStream = await _recipesGetterService.GetRecipesCSV();
         return File(memoryStream, "application/octet-stream",
             $"csv_{DateTime.Now:yyyyMMdd_HHmmss}.csv");
     }
@@ -260,7 +276,7 @@ public class RecipesController : Controller
     [Route("RecipesExcel")]
     public async Task<IActionResult> RecipesExcel()
     {
-        var memoryStream = await _recipesService.GetRecipesExcel();
+        var memoryStream = await _recipesGetterService.GetRecipesExcel();
         return File(memoryStream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             $"xlsx_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
     }
