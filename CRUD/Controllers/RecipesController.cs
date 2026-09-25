@@ -1,7 +1,6 @@
 using CRUD.Api.Filters;
 using CRUD.Api.Filters.ActionFilters;
 using CRUD.Api.Filters.AuthorizationFilters;
-using CRUD.Api.Filters.ExceptionFilters;
 using CRUD.Api.Filters.ResourceFilters;
 using CRUD.Api.Filters.ResultFilters;
 using CRUD.ServicesContracts;
@@ -22,7 +21,7 @@ namespace CRUD.Api.Controllers;
 //     Arguments = ["X-Custom-ControllerKey", "Custom-ControllerValue", 3],
 //     Order = 3)]
 [ResponseHeaderFilterFactory("X-Custom-ControllerKey", "Custom-ControllerValue", 3)]
-[TypeFilter(typeof(HandleExceptionFilter))]
+// [TypeFilter(typeof(HandleExceptionFilter))]
 [TypeFilter(typeof(RecipeAlwaysRunResultFilter))]
 public class RecipesController : Controller
 {

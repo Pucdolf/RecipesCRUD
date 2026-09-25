@@ -1,3 +1,4 @@
+using CRUD.Api.Middleware;
 using CRUD.Api.StartupExtensions;
 using Serilog;
 
@@ -16,6 +17,8 @@ await builder.Services.ConfigureServices(builder.Configuration, builder.Environm
 var app = builder.Build();
 
 if (builder.Environment.IsDevelopment()) app.UseDeveloperExceptionPage();
+else
+    app.UseExceptionHandlingMiddleware();
 
 app.UseHttpLogging();
 app.UseSerilogRequestLogging();
