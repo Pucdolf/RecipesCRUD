@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="CRUD.Contracts/CRUD.ServicesContracts.csproj" Id="d3923bde-1334-4a09-8c22-c2aadecb3262" />
   <Project Path="CRUD.Entities/CRUD.Entities.csproj" Id="8e4dce03-9f49-47ba-acce-b95e9a2dc19b" />
+  <Project Path="CRUD.Exceptions/CRUD.Exceptions.csproj" />
   <Project Path="CRUD.Repositories/CRUD.Repositories.csproj" />
   <Project Path="CRUD.RepositoriesContracts/CRUD.RepositoriesContracts.csproj" />
   <Project Path="CRUD.Services/CRUD.Services.csproj" Id="4d5ca12d-cc7f-452e-b58e-beb26fcc2377" />

@@ -1,6 +1,7 @@
 ﻿using System.Drawing;
 using System.Globalization;
 using CRUD.Entities;
+using CRUD.Exceptions;
 using CRUD.RepositoriesContracts;
 using CRUD.Services.Helpers;
 using CRUD.ServicesContracts;
@@ -271,7 +272,7 @@ public class RecipesService : IRecipesService
 
         var recipe = await _recipesRepository.GetRecipeById(recipeUpdateRequest.RecipeId);
 
-        if (recipe == null) throw new ArgumentException("Given recipe id doesn't exist");
+        if (recipe == null) throw new InvalidRecipeIdException("Given recipe id doesn't exist");
 
         recipe.RecipeName = recipeUpdateRequest.RecipeName;
         recipe.AuthorMail = recipeUpdateRequest.AuthorMail;
