@@ -7,8 +7,11 @@ namespace CRUD.Api.Controllers;
 public class HomeController : Controller
 {
     [Route("[action]")]
-    public IActionResult Error()
+    public IActionResult Error(int? statusCode)
     {
+        if (statusCode == StatusCodes.Status404NotFound)
+            return View("NotFound");
+
         var exceptionHandlerPathFeature = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
         if (exceptionHandlerPathFeature != null)
             ViewBag.ErrorMessage = exceptionHandlerPathFeature.Error.Message;
