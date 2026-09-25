@@ -44,7 +44,7 @@ public class RecipesGetterService : IRecipesGetterService
     ///     Returns all existing recipes
     /// </summary>
     /// <returns>Returns a list of objects of RecipeResponse type</returns>
-    public async Task<List<RecipeResponse>?> GetAllRecipes()
+    public virtual async Task<List<RecipeResponse>?> GetAllRecipes()
     {
         _logger.LogInformation("{ServiceName}.{MethodName} method",
             nameof(RecipesGetterService),
@@ -58,7 +58,7 @@ public class RecipesGetterService : IRecipesGetterService
     /// </summary>
     /// <param name="id">The id of the recipe being searched</param>
     /// <returns>RecipeResponse object with given id</returns>
-    public async Task<RecipeResponse?> GetRecipeByRecipeId(Guid? id)
+    public virtual async Task<RecipeResponse?> GetRecipeByRecipeId(Guid? id)
     {
         if (id == null) return null;
 
@@ -73,7 +73,7 @@ public class RecipesGetterService : IRecipesGetterService
     /// <param name="searchBy">Search field to search</param>
     /// <param name="searchString">Search string to search</param>
     /// <returns>Returns all matching recipes based on the given search field and search string</returns>
-    public async Task<List<RecipeResponse>?> GetFilteredRecipes(
+    public virtual async Task<List<RecipeResponse>?> GetFilteredRecipes(
         string searchBy, string? searchString)
     {
         List<Recipe> recipes;
@@ -130,7 +130,7 @@ public class RecipesGetterService : IRecipesGetterService
     ///     Exports all recipes as a CSV file
     /// </summary>
     /// <returns>A MemoryStream containing the CSV representation of all recipes</returns>
-    public async Task<MemoryStream> GetRecipesCSV()
+    public virtual async Task<MemoryStream> GetRecipesCSV()
     {
         var memoryStream = new MemoryStream();
         var streamWriter = new StreamWriter(memoryStream);
@@ -174,7 +174,7 @@ public class RecipesGetterService : IRecipesGetterService
     ///     Exports all recipes as an Excel (.xlsx) file
     /// </summary>
     /// <returns>A MemoryStream containing the Excel representation of all recipes</returns>
-    public async Task<MemoryStream> GetRecipesExcel()
+    public virtual async Task<MemoryStream> GetRecipesExcel()
     {
         var memoryStream = new MemoryStream();
         ExcelPackage.License.SetNonCommercialPersonal("Pucdolf");

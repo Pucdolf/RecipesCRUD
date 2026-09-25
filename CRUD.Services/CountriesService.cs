@@ -10,6 +10,7 @@ namespace CRUD.Services;
 /// <summary>
 ///     Implements ICountriesService business logic for manipulating Country entities, backed by AppDbContext
 /// </summary>
+//TODO Split this interface like the one for recipes to satisfy ISP 
 public class CountriesService : ICountriesService
 {
     private readonly ICountriesRepository _countriesRepository;

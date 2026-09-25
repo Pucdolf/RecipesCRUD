@@ -27,7 +27,8 @@ public static class ConfigureServicesExtension
         });
         services.AddScoped<ICountriesRepository, CountriesRepository>();
         services.AddScoped<IRecipesRepository, RecipesRepository>();
-        services.AddScoped<IRecipesGetterService, RecipesGetterService>();
+        // services.AddScoped<IRecipesGetterService, RecipesGetterService>();
+        services.AddScoped<IRecipesGetterService, RecipesGetterServiceWithFewExcelFields>();
         services.AddScoped<IRecipesAdderService, RecipesAdderService>();
         services.AddScoped<IRecipesUpdaterService, RecipesUpdaterService>();
         services.AddScoped<IRecipesDeleterService, RecipesDeleterService>();
