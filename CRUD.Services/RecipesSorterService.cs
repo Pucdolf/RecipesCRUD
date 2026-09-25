@@ -13,7 +13,7 @@ namespace CRUD.Services;
 public class RecipesSorterService : IRecipesSorterService
 {
     private readonly IDiagnosticContext _diagnosticContext;
-    private readonly ILogger<RecipesDeleterService> _logger;
+    private readonly ILogger<RecipesSorterService> _logger;
     private readonly IRecipesRepository _recipesRepository;
 
     /// <summary>
@@ -24,7 +24,7 @@ public class RecipesSorterService : IRecipesSorterService
     /// <param name="diagnosticContext"></param>
     public RecipesSorterService(
         IRecipesRepository recipesRepository,
-        ILogger<RecipesDeleterService> logger,
+        ILogger<RecipesSorterService> logger,
         IDiagnosticContext diagnosticContext)
     {
         _recipesRepository = recipesRepository;

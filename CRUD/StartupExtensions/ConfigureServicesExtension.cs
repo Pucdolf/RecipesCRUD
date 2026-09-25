@@ -20,7 +20,7 @@ public static class ConfigureServicesExtension
         services.AddTransient<ResponseHeaderActionFilter>();
         services.AddControllersWithViews(options =>
         {
-             // options.Filters.Add<ResponseHeaderActionFilter>(5 );
+            // options.Filters.Add<ResponseHeaderActionFilter>(5 );
             // var logger = services.BuildServiceProvider()
             //     .GetRequiredService<ILogger<ResponseHeaderActionFilter>>();
             options.Filters.Add(new ResponseHeaderFilterFactoryAttribute("Custom-GlobalKey", "Custom-GlobalValue", 2));

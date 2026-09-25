@@ -2,6 +2,7 @@
 using AutoFixture;
 using CRUD.Entities;
 using CRUD.RepositoriesContracts;
+using CRUD.Services;
 using CRUD.ServicesContracts;
 using CRUD.ServicesContracts.DTO;
 using CRUD.ServicesContracts.Enums;
@@ -16,9 +17,13 @@ namespace CRUD.Tests;
 public class RecipesGetterServiceTest
 {
     private readonly IFixture _fixture;
+    private readonly IRecipesAdderService _recipesAdderService;
+    private readonly IRecipesDeleterService _recipesDeleterService;
+    private readonly IRecipesGetterService _recipesGetterService;
     private readonly IRecipesRepository _recipesRepository;
     private readonly Mock<IRecipesRepository> _recipesRepositoryMock;
-    private readonly IRecipesService _recipesService;
+    private readonly IRecipesSorterService _recipesSorterService;
+    private readonly IRecipesUpdaterService _recipesUpdaterService;
     private readonly ITestOutputHelper _testOutputHelper;
 
     public RecipesGetterServiceTest(ITestOutputHelper testOutputHelper)
@@ -29,9 +34,12 @@ public class RecipesGetterServiceTest
         _recipesRepositoryMock = new Mock<IRecipesRepository>();
         _recipesRepository = _recipesRepositoryMock.Object;
         var diagnosticContextMock = new Mock<IDiagnosticContext>();
-        var loggerMock = new Mock<ILogger<RecipesService>>();
-        _recipesService = new RecipesService(
-            _recipesRepository, loggerMock.Object, diagnosticContextMock.Object);
+        var loggerMock = new Mock<ILogger<RecipesGetterService>>();
+        _recipesGetterService = new RecipesGetterService(_recipesRepository, loggerMock.Object, diagnosticContextMock.Object);
+        _recipesAdderService = new RecipesAdderService(_recipesRepository, loggerMock.Object, diagnosticContextMock.Object);
+        _recipesUpdaterService = new RecipesUpdaterService(_recipesRepository, loggerMock.Object, diagnosticContextMock.Object);
+        _recipesDeleterService = new RecipesDeleterService(_recipesRepository, loggerMock.Object, diagnosticContextMock.Object);
+        _recipesSorterService = new RecipesSorterService(_recipesRepository, loggerMock.Object, diagnosticContextMock.Object);
 
         // var countriesInitialData = new List<Country>();
         // var recipesInitialData = new List<Recipe>();
