@@ -1,5 +1,7 @@
 ﻿using System.Text.Json;
 using Cookbook.Core.Domain.Entities;
+using Cookbook.Core.Domain.IdentityEntities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,7 +10,7 @@ namespace Cookbook.Infrastructure.DbContext;
 /// <summary>
 ///     EF Core database context for the application, exposing the Countries and Recipes tables
 /// </summary>
-public class AppDbContext : Microsoft.EntityFrameworkCore.DbContext
+public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
 {
     /// <summary>
     ///     Creates a new AppDbContext with the given options (connection string, provider, etc.)
