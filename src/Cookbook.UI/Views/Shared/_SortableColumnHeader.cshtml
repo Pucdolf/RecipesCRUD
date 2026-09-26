@@ -1,0 +1,19 @@
+﻿@model Cookbook.UI.Models.SortableColumnViewModel
+
+@{
+    var isCurrent = (string)ViewBag.CurrentSortBy == Model.SortByField;
+    var isAsc = (string)ViewBag.CurrentSortOrder == nameof(SortOrderOptions.Asc);
+    var nextOrder = isCurrent && isAsc ? nameof(SortOrderOptions.Desc) : nameof(SortOrderOptions.Asc);
+    var icon = isCurrent ? isAsc ? "fa-sort-up" : "fa-sort-down" : "";
+}
+
+<th>
+    <a asp-controller="Recipes" asp-action="Index"
+       asp-route-searchBy="@ViewBag.CurrentSearchBy"
+       asp-route-searchString="@ViewBag.CurrentSearchString"
+       asp-route-sortBy="@Model.SortByField"
+       asp-route-sortOrder="@nextOrder">
+        @Model.Label
+    </a>
+    <i class="fa-solid @icon"></i>
+</th>
