@@ -156,8 +156,24 @@ h3 {
 .navbar > ul > li > a.nav-active:link,
 .navbar > ul > li > a.nav-active:visited {
     position: relative;
+    background-color: transparent;
+    color: var(--herb-dark);
+    font-weight: 600;
+}
+
+.navbar > ul > li > a.nav-active:hover {
+    background-color: transparent;
+}
+
+.nav-active::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px;
     background-color: var(--herb);
-    color: var(--surface);
 }
 
 .login-button {
