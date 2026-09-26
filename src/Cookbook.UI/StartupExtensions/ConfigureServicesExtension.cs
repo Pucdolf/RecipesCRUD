@@ -1,4 +1,5 @@
-﻿using Cookbook.Core.Domain.RepositoryContracts;
+﻿using Cookbook.Core.Domain.IdentityEntities;
+using Cookbook.Core.Domain.RepositoryContracts;
 using Cookbook.Core.ServiceContracts;
 using Cookbook.Core.Services;
 using Cookbook.Infrastructure.DbContext;
@@ -6,6 +7,8 @@ using Cookbook.Infrastructure.Repositories;
 using Cookbook.UI.Filters.ActionFilters;
 using Cookbook.UI.Filters.ResultFilters;
 using Microsoft.AspNetCore.HttpLogging;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PuppeteerSharp;
 
@@ -52,6 +55,12 @@ public static class ConfigureServicesExtension
             });
             services.AddSingleton<IBrowser>(browser);
         }
+
+        services.AddIdentity<ApplicationUser, ApplicationRole>()
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddDefaultTokenProviders()
+            .AddUserStore<UserStore<ApplicationUser, ApplicationRole, AppDbContext, Guid>>()
+            .AddRoleStore<RoleStore<ApplicationRole, AppDbContext, Guid>>();
 
         services.AddHttpLogging(options =>
         {
