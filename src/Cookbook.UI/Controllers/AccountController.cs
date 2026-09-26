@@ -9,11 +9,14 @@ namespace Cookbook.UI.Controllers;
 [Route("[controller]/[action]")]
 public class AccountController : Controller
 {
+    private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public AccountController(UserManager<ApplicationUser> userManager)
+    public AccountController(
+        UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
     {
         _userManager = userManager;
+        _signInManager = signInManager;
     }
 
     [HttpGet]
@@ -23,7 +26,7 @@ public class AccountController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Register(RegisterDTO registerDTO)
+    public async Task<IActionResult> Register(RegisterDTO registerDto)
     {
         if (!ModelState.IsValid)
         {
@@ -32,22 +35,27 @@ public class AccountController : Controller
                 .Select(e => e.ErrorMessage)
                 .ToList();
 
-            return View(registerDTO);
+            return View(registerDto);
         }
 
         var user = new ApplicationUser
         {
-            PersonName = registerDTO.PersonName,
-            Email = registerDTO.Email,
-            UserName = registerDTO.Email,
-            PhoneNumber = registerDTO.PhoneNumber
+            PersonName = registerDto.PersonName,
+            Email = registerDto.Email,
+            UserName = registerDto.Email,
+            PhoneNumber = registerDto.PhoneNumber
         };
 
-        var result = await _userManager.CreateAsync(user, registerDTO.Password);
-        if (result.Succeeded) return RedirectToAction(nameof(RecipesController.Index), "Recipes");
+        var result = await _userManager.CreateAsync(user, registerDto.Password);
+        if (result.Succeeded)
+        {
+            await _signInManager.SignInAsync(user, false);
+            return RedirectToAction(nameof(RecipesController.Index), "Recipes");
+        }
+
         foreach (var error in result.Errors) ModelState.AddModelError("Register", error.Description);
 
-        return View(registerDTO);
+        return View(registerDto);
     }
 }
 // [HttpGet]
