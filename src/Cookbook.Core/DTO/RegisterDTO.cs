@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Cookbook.Core.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cookbook.Core.DTO;
@@ -28,4 +29,6 @@ public class RegisterDTO
     [Compare("Password",
         ErrorMessage = "The password and confirmation password do not match")]
     public string ConfirmPassword { get; set; }
+
+    public UserTypeOptions UserType { get; set; } = UserTypeOptions.User;
 }

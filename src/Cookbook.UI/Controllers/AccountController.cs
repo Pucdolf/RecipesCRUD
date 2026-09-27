@@ -1,5 +1,6 @@
 ﻿using Cookbook.Core.Domain.IdentityEntities;
 using Cookbook.Core.DTO;
+using Cookbook.Core.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -11,14 +12,17 @@ namespace Cookbook.UI.Controllers;
 [AllowAnonymous]
 public class AccountController : Controller
 {
+    private readonly RoleManager<ApplicationRole> _roleManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
 
     public AccountController(
-        UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+        UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager,
+        RoleManager<ApplicationRole> roleManager)
     {
         _userManager = userManager;
         _signInManager = signInManager;
+        _roleManager = roleManager;
     }
 
     [HttpGet]
@@ -51,6 +55,13 @@ public class AccountController : Controller
         var result = await _userManager.CreateAsync(user, registerDto.Password);
         if (result.Succeeded)
         {
+            var roleName = registerDto.UserType.ToString();
+
+            if (await _roleManager.FindByNameAsync(roleName) is null)
+                await _roleManager.CreateAsync(new ApplicationRole { Name = roleName });
+
+            await _userManager.AddToRoleAsync(user, roleName);
+
             await _signInManager.SignInAsync(user, false);
             return RedirectToAction(nameof(RecipesController.Index), "Recipes");
         }
