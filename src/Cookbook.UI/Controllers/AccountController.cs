@@ -96,4 +96,11 @@ public class AccountController : Controller
         await _signInManager.SignOutAsync();
         return RedirectToAction(nameof(RecipesController.Index), "Recipes");
     }
+
+    public async Task<IActionResult> IsEmailAlreadyRegistered(string email)
+    {
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user != null) return Json(false);
+        return Json(true);
+    }
 }

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Cookbook.Core.DTO;
 
@@ -10,6 +11,7 @@ public class RegisterDTO
     [Required(ErrorMessage = "{0} is required")]
     [EmailAddress(ErrorMessage = "{0} should be in a proper email address format")]
     [DataType(DataType.EmailAddress)]
+    [Remote("IsEmailAlreadyRegistered", "Account", ErrorMessage = "This email is already registered")]
     public string Email { get; set; }
 
     [Required(ErrorMessage = "{0} is required")]
