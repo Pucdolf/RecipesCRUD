@@ -1,4 +1,5 @@
 using Cookbook.Core.ServiceContracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cookbook.UI.Controllers;
@@ -7,6 +8,7 @@ namespace Cookbook.UI.Controllers;
 ///     MVC controller handling the Countries Excel upload page
 /// </summary>
 [Route("[controller]")]
+[Authorize]
 public class CountriesController : Controller
 {
     private readonly ICountriesService _countriesService;

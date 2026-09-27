@@ -1,5 +1,6 @@
 ﻿using Cookbook.Core.Domain.IdentityEntities;
 using Cookbook.Core.DTO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,6 +8,7 @@ namespace Cookbook.UI.Controllers;
 
 [Controller]
 [Route("[controller]/[action]")]
+[AllowAnonymous]
 public class AccountController : Controller
 {
     private readonly SignInManager<ApplicationUser> _signInManager;

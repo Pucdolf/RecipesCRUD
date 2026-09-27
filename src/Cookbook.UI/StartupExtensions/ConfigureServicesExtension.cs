@@ -6,6 +6,7 @@ using Cookbook.Infrastructure.DbContext;
 using Cookbook.Infrastructure.Repositories;
 using Cookbook.UI.Filters.ActionFilters;
 using Cookbook.UI.Filters.ResultFilters;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -55,6 +56,14 @@ public static class ConfigureServicesExtension
             });
             services.AddSingleton<IBrowser>(browser);
         }
+
+        services.AddAuthorization(options =>
+        {
+            options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                .RequireAuthenticatedUser().Build();
+        });
+
+        services.ConfigureApplicationCookie(options => { options.LoginPath = "/Account/Login"; });
 
         services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
             {

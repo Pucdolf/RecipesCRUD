@@ -30,8 +30,9 @@ else
 app.UseHttpLogging();
 app.UseSerilogRequestLogging();
 app.UseStaticFiles();
-app.UseAuthentication();
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 await app.RunAsync();

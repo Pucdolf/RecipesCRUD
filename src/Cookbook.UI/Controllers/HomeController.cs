@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cookbook.UI.Controllers;
 
 [Controller]
+[AllowAnonymous]
 public class HomeController : Controller
 {
     [Route("[action]")]

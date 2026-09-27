@@ -6,6 +6,7 @@ using Cookbook.UI.Filters.ActionFilters;
 using Cookbook.UI.Filters.AuthorizationFilters;
 using Cookbook.UI.Filters.ResourceFilters;
 using Cookbook.UI.Filters.ResultFilters;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PuppeteerSharp;
@@ -23,6 +24,7 @@ namespace Cookbook.UI.Controllers;
 [ResponseHeaderFilterFactory("X-Custom-ControllerKey", "Custom-ControllerValue", 3)]
 // [TypeFilter(typeof(HandleExceptionFilter))]
 [TypeFilter(typeof(RecipeAlwaysRunResultFilter))]
+[Authorize]
 public class RecipesController : Controller
 {
     private readonly ICountriesService _countriesService;
