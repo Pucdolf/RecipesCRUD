@@ -67,7 +67,7 @@ public class AccountController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Login(LoginDTO loginDto)
+    public async Task<IActionResult> Login(LoginDTO loginDto, string? returnUrl)
     {
         if (!ModelState.IsValid)
         {
@@ -81,7 +81,11 @@ public class AccountController : Controller
         var result = await _signInManager.PasswordSignInAsync(
             loginDto.Email, loginDto.Password, false, false);
 
-        if (result.Succeeded) return RedirectToAction(nameof(RecipesController.Index), "Recipes");
+        if (result.Succeeded)
+        {
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);
+            return RedirectToAction(nameof(RecipesController.Index), "Recipes");
+        }
 
         ModelState.AddModelError("Login", "Invalid email or password");
         return View(loginDto);
