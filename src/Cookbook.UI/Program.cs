@@ -29,6 +29,8 @@ else
 
 app.UseHttpLogging();
 app.UseSerilogRequestLogging();
+app.UseHsts();
+app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();

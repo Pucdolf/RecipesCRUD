@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PuppeteerSharp;
 
@@ -28,6 +29,7 @@ public static class ConfigureServicesExtension
             // var logger = services.BuildServiceProvider()
             //     .GetRequiredService<ILogger<ResponseHeaderActionFilter>>();
             options.Filters.Add(new ResponseHeaderFilterFactoryAttribute("Custom-GlobalKey", "Custom-GlobalValue", 2));
+            options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
         });
         services.AddScoped<ICountriesRepository, CountriesRepository>();
         services.AddScoped<IRecipesRepository, RecipesRepository>();

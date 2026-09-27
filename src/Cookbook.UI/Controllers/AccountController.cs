@@ -34,6 +34,7 @@ public class AccountController : Controller
 
     [HttpPost]
     [Authorize("NotAuthenticated")]
+    // [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterDTO registerDto)
     {
         if (!ModelState.IsValid)
