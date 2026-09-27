@@ -36,11 +36,13 @@ app.UseAuthorization();
 app.MapControllers();
 
 //Convetional routing
-// app.UseEndpoints(endpoints =>
-// {
-//     endpoints.MapControllerRoute(
-//         "default", "{controller}/{action}");
-// });
+app.UseEndpoints(endpoints =>
+{
+    endpoints.MapControllerRoute(
+        "areas", "{area:exists}/{controller=Home}/{action=Index}");
+    endpoints.MapControllerRoute(
+        "default", "{controller}/{action}");
+});
 await app.RunAsync();
 
 //to make Program class accessible in Testst (top-level statements)

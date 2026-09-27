@@ -35,4 +35,8 @@
         <InternalsVisibleTo Include="Cookbook.IntegrationTests"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <Folder Include="Areas\Admin\Models\"/>
+    </ItemGroup>
+
 </Project>
