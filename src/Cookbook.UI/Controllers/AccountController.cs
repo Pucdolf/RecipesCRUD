@@ -9,7 +9,7 @@ namespace Cookbook.UI.Controllers;
 
 [Controller]
 [Route("[controller]/[action]")]
-[AllowAnonymous]
+// [AllowAnonymous]
 public class AccountController : Controller
 {
     private readonly RoleManager<ApplicationRole> _roleManager;
@@ -26,12 +26,14 @@ public class AccountController : Controller
     }
 
     [HttpGet]
+    [Authorize("NotAuthenticated")]
     public IActionResult Register()
     {
         return View();
     }
 
     [HttpPost]
+    [Authorize("NotAuthenticated")]
     public async Task<IActionResult> Register(RegisterDTO registerDto)
     {
         if (!ModelState.IsValid)
@@ -72,12 +74,14 @@ public class AccountController : Controller
     }
 
     [HttpGet]
+    [Authorize("NotAuthenticated")]
     public IActionResult Login()
     {
         return View();
     }
 
     [HttpPost]
+    [Authorize("NotAuthenticated")]
     public async Task<IActionResult> Login(LoginDTO loginDto, string? returnUrl)
     {
         if (!ModelState.IsValid)
@@ -113,6 +117,7 @@ public class AccountController : Controller
         return RedirectToAction(nameof(RecipesController.Index), "Recipes");
     }
 
+    [AllowAnonymous]
     public async Task<IActionResult> IsEmailAlreadyRegistered(string email)
     {
         var user = await _userManager.FindByEmailAsync(email);

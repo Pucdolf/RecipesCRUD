@@ -61,6 +61,15 @@ public static class ConfigureServicesExtension
         {
             options.FallbackPolicy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser().Build();
+
+            options.AddPolicy("NotAuthenticated",
+                policy =>
+                {
+                    policy.RequireAssertion(context =>
+                    {
+                        return context.User.Identity is not { IsAuthenticated: true };
+                    });
+                });
         });
 
         services.ConfigureApplicationCookie(options => { options.LoginPath = "/Account/Login"; });
